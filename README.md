@@ -14,5 +14,8 @@ There is no application. The Bare Bones are in planning.
 - More fleshed out client, a menu, playercount selection
 - Game MVP, cards get dealt (server) / displayed (client)
 - Show the game on a table (client), choose a nickname and view card hand (server/client)
-- ...
 - Playable first round
+
+## Future Maybes:
+
+- Assets instead of placeholders
