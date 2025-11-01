@@ -1,11 +1,6 @@
-package server;
 
-public class Server
-{
-    //TODO: actually build the server (lmao)
+package zoff_im_zoo.src.main.java.server;
 
-    public static void main(String[] args)
-    {
-        System.out.println("Server Startup placeholder.");
-    }
+public class Server{
+    
 }
