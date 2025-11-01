@@ -31,4 +31,8 @@ public class Server{
         System.out.println("Server stopped.");
     }
 
+    public static void main(String[] args)
+    {
+        System.out.println("Server startup placeholder.");
+    }
 }
