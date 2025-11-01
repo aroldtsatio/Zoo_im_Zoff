@@ -68,7 +68,6 @@ public class Client implements Runnable
         try
         {
             outStream.writeObject(packet);
-
         }
         catch(IOException e)
         {

@@ -9,10 +9,12 @@ public class PacketHandler
         if(packet instanceof ConnectPlayerPacket)
         {
             ConnectPlayerPacket connPack = (ConnectPlayerPacket)packet;
+            //TODO: handle player connection via PlayerHandler
         }
         else if(packet instanceof DisconnectPlayerPacket)
         {
             DisconnectPlayerPacket removePack = (DisconnectPlayerPacket)packet;
+            //TODO: handle player disconnect via PlayerHandler
         }
     }
 }
