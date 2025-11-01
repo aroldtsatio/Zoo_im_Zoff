@@ -22,7 +22,8 @@ There is no application. The Bare Bones are in planning.
 
 ## TO BUILD FROM SOURCE:
 
-Make sure you have `maven` and a capable `JRE` (23+) installed.
+Make sure you have `maven` and a capable `JRE` (23+) installed. The following commands are assumed
+to be run from the project root folder (where the `pom.xml` file is located).
 
 To compile & package the project correctly:
 ```shell
