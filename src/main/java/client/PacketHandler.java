@@ -1,6 +1,6 @@
-package client;
+package zoff_im_zoo.src.main.java.client;
 
-import packets.*;
+import zoff_im_zoo.src.main.java.packets.*;
 
 public class PacketHandler
 {
