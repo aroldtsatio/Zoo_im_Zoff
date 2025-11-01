@@ -2,12 +2,13 @@
 
 ## Current State of the Application
 
-There is no application. The Bare Bones are in planning.
+There are placeholders for both the client and server application.
+The packet and I/O stream structure is there.
 
 ## In Progress
 
-- WIP: Basic Server Prototype, get/send data from/to client
-- WIP: Basic Client Application, GUI/buttons, fetching/uploading simple data from/to server
+- WIP: Basic Server, get/send data from/to client
+- WIP: Basic Client, GUI/buttons, fetching/uploading simple data from/to server
 
 ## Future Plans:
 
