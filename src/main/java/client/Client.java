@@ -49,6 +49,8 @@ public class Client implements Runnable
         try
         {
             running = false;
+            DisconnectedPlayerPacket packet = new DisconnectPlayerPacket();
+            sendObject(packet);
             inStream.close();
             outStream.close();
             socket.close();
