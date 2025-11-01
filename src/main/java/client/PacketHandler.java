@@ -1,6 +1,6 @@
 package client;
 
-import server.*;
+import packets.*;
 
 public class PacketHandler
 {
