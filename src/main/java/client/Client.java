@@ -1,5 +1,7 @@
 package client;
 
+import packets.*;
+
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
@@ -14,7 +16,7 @@ public class Client implements Runnable
     private Socket socket;
     private ObjectInputStream  inStream;
     private ObjectOutputStream outStream;
-    private EventListener eventListener;
+    private PacketHandler packetHandler;
     private boolean running = false;
 
     public Client(String _host, int _port)
@@ -30,7 +32,7 @@ public class Client implements Runnable
             socket = new Socket(host, port);
             inStream  = new ObjectInputStream(socket.getInputStream());
             outStream = new ObjectOutputStream(socket.getOutputStream());
-            eventListener = new EventListener();
+            packetHandler = new PacketHandler();
             new Thread(this).start();
         }
         catch(ConnectException e)
@@ -49,7 +51,7 @@ public class Client implements Runnable
         try
         {
             running = false;
-            DisconnectedPlayerPacket packet = new DisconnectPlayerPacket();
+            DisconnectPlayerPacket packet = new DisconnectPlayerPacket();
             sendObject(packet);
             inStream.close();
             outStream.close();
@@ -86,7 +88,7 @@ public class Client implements Runnable
                 try
                 {
                     Object packet = inStream.readObject();
-                    eventListener.receivePacket(packet);
+                    packetHandler.receivePacket(packet);
                 }
                 catch(ClassNotFoundException e)
                 {
