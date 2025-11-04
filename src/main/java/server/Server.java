@@ -18,6 +18,8 @@ public class Server{
     public void start() throws IOException{
         serverSocket = new ServerSocket(port);
         running = true;
+        System.out.println("Server started on port " + port);
+
 
         while (running) {
             Socket clientSocket = serverSocket.accept();
@@ -26,6 +28,10 @@ public class Server{
     }
 
     public void stop() throws IOException {
+        if (!running) {
+            System.out.println("Server is already stopped.");
+            return;
+        }
         running = false;
         if (serverSocket != null) serverSocket.close();
         System.out.println("Server stopped.");
