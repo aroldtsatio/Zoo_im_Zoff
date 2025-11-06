@@ -1,5 +1,5 @@
 
-package zoff_im_zoo.src.main.java.server;
+package server;
 
 import java.io.IOException;
 import java.net.ServerSocket;

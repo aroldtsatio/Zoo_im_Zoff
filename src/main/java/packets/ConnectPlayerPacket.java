@@ -1,4 +1,4 @@
-package zoff_im_zoo.src.main.java.packets;
+package packets;
 
 import java.io.Serializable;
 

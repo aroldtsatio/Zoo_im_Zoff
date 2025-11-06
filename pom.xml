@@ -94,7 +94,7 @@
                             <configuration>
                                 <archive>
                                     <manifest>
-                                        <mainClass>zoff_im_zoo.src.main.java.client.Client</mainClass>
+                                        <mainClass>client.Client</mainClass>
                                     </manifest>
                                 </archive>
                                 <descriptorRefs>
@@ -113,7 +113,7 @@
                             <configuration>
                                 <archive>
                                     <manifest>
-                                        <mainClass>zoff_im_zoo.src.main.java.server.Server</mainClass>
+                                        <mainClass>server.Server</mainClass>
                                     </manifest>
                                 </archive>
                                 <descriptorRefs>
