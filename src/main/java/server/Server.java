@@ -37,6 +37,16 @@ public class Server{
         System.out.println("Server stopped.");
     }
 
+    public Thread getServerThread(){ // for testing purposes
+        return new Thread(() -> {
+            try {
+                start();
+            }catch(IOException e){
+                e.printStackTrace();
+            }
+        });
+    }
+
     public static void main(String[] args)
     {
         System.out.println("Server startup placeholder.");

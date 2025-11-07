@@ -24,7 +24,7 @@ public class ServerConnectionTest {
     public void startServer() throws IOException{
         port = 1025;
         server = new Server(port);
-        serverThread = new Thread(() -> { try { server.start(); } catch (IOException e) { e.printStackTrace(); } });
+        serverThread = server.getServerThread();
         serverThread.start();
 
         try {
