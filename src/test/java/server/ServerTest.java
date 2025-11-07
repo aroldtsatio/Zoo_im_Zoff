@@ -2,26 +2,21 @@
 package server;
 
 import static org.junit.Assert.assertTrue;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.net.Socket;
 
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
 
+@TestInstance(TestInstance.Lifecycle.PER_CLASS) // instead of typing `static` before almost everything
 public class ServerTest {
 
     private int port;
     private Server server;
-    private Thread serverThread = new Thread(() -> {
-            try {
-                server.start();
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-        });
+    private Thread serverThread;
     private Socket socket;
     private boolean serverIsRunning;
 
@@ -29,6 +24,7 @@ public class ServerTest {
     public void startServer() throws IOException{
         port = 1025;
         server = new Server(port);
+        serverThread = new Thread(() -> { try { server.start(); } catch (IOException e) { e.printStackTrace(); } });
         serverThread.start();
 
         try {
