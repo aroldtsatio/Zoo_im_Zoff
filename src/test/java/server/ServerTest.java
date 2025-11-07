@@ -5,7 +5,7 @@ import java.io.IOException;
 import java.net.Socket;
 
 
-public class ServerconnectionTest {
+public class ServerTest {
     public static void main(String[] args) {
         int port = 1025;
         Server server = new Server(port);
