@@ -1,24 +1,24 @@
 
 package server;
 
-import static org.junit.Assert.assertTrue;
-
 import java.io.IOException;
 import java.net.Socket;
 
+import static org.junit.Assert.assertTrue;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS) // instead of typing `static` before almost everything
-public class ServerTest {
+public class ServerConnectionTest {
 
     private int port;
     private Server server;
     private Thread serverThread;
     private Socket socket;
     private boolean serverIsRunning;
+    private Client client;
 
     @BeforeAll
     public void startServer() throws IOException{
