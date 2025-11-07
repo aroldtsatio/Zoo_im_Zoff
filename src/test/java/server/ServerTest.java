@@ -1,24 +1,36 @@
 
 package server;
-import zoff_im_zoo.src.main.java.server.Server;
+
+import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.Test;
+
 import java.io.IOException;
 import java.net.Socket;
 
 
 public class ServerTest {
-    public static void main(String[] args) {
-        int port = 1025;
-        Server server = new Server(port);
 
-        Thread serverThread = new Thread(() -> {
+    private int port;
+    private Server server;
+    private Thread serverThread = new Thread(() -> {
             try {
                 server.start();
             } catch (IOException e) {
                 e.printStackTrace();
             }
         });
+    private Socket socket;
+    private boolean serverIsRunning;
 
+    @BeforeAll
+    public void startServer() throws IOException{
+        port = 1025;
+        server = new Server(port);
         serverThread.start();
+
         try {
             Thread.sleep(1000);
         } catch (InterruptedException e) {
@@ -26,15 +38,24 @@ public class ServerTest {
         }
 
         try {
-            Socket socket = new Socket("localhost", port);
-            System.out.println("Client connected to server on port" + port);
-            socket.close();
-
+            socket = new Socket("localhost", port);
+            serverIsRunning = true;
         } catch (IOException e) {
             System.out.print("Connection failed:" + e.getMessage());
+            serverIsRunning = false;
         }
-        try {
+    }
+
+    @Test
+    public void serverIsRunningTest(){
+        assertTrue(serverIsRunning);
+    }
+
+    @AfterAll
+    public void stopServer(){
+        try{
             server.stop();
+            serverThread.interrupt();
             System.out.println(" Server stopped.");
         } catch (IOException e) {
             e.printStackTrace();
