@@ -2,15 +2,22 @@
 package server;
 
 import java.io.IOException;
+import java.io.ObjectOutputStream;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Iterator;
 
 public class Server{
 
     private int port;
     private ServerSocket serverSocket;
     private boolean running = false;
+    private final List<ObjectOutputStream> clientStreams = Collections.synchronizedList(new ArrayList<>());
+
 
     public Server(int _port){
         this.port = _port;
@@ -29,8 +36,10 @@ public class Server{
         while (running) {
             try{
                 Socket clientSocket = serverSocket.accept();
-                new Thread(new ClientHandler(clientSocket)).start();
-            }catch(SocketException e){ 
+                ObjectOutputStream out = new ObjectOutputStream(clientSocket.getOutputStream());
+                clientStreams.add(out);
+                new Thread(new ClientHandler(clientSocket, out)).start();
+            }catch(SocketException e){
                 if(running){ // die in piece
                     e.printStackTrace();
                 }
@@ -60,6 +69,23 @@ public class Server{
         return new Thread(() -> {
             start();
         });
+    }
+
+    // from chatgpt
+    public void broadcast(Object message) {
+        synchronized (clientStreams) {
+            Iterator<ObjectOutputStream> it = clientStreams.iterator();
+            while (it.hasNext()) {
+                ObjectOutputStream out = it.next();
+                try {
+                    out.writeObject(message);
+                    out.flush();
+                } catch (IOException e) {
+                    e.printStackTrace();
+                    it.remove(); // remove disconnected client
+                }
+            }
+        }
     }
 
     public static void main(String[] args)
