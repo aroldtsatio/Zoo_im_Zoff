@@ -25,24 +25,27 @@ public class Client implements Runnable
         this.port = _port;
     }
 
-    public void connect()
+    public boolean connect()
     {
         try
         {
             socket = new Socket(host, port);
-            inStream  = new ObjectInputStream(socket.getInputStream());
             outStream = new ObjectOutputStream(socket.getOutputStream());
+            inStream  = new ObjectInputStream(socket.getInputStream());
             packetHandler = new PacketHandler();
             new Thread(this).start();
+            return true;
         }
         catch(ConnectException e)
         {
             System.out.println("Failed to establish server connection.");
             e.printStackTrace();
+            return false;
         }
         catch(IOException e)
         {
             e.printStackTrace();
+            return false;
         }
     }
 
