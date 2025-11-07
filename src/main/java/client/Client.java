@@ -28,6 +28,7 @@ public class Client implements Runnable
     private ObjectInputStream  inStream;
     private ObjectOutputStream outStream;
     private PacketHandler packetHandler;
+    private Object lastReceivedMessage;
     private boolean running = false;
 
     public Client(String _host, int _port)
@@ -77,6 +78,10 @@ public class Client implements Runnable
         }
     }
 
+    public Object getLastReceivedMessage() {
+        return lastReceivedMessage;
+    }
+
     public void sendObject(Object packet)
     {
         try
@@ -101,6 +106,7 @@ public class Client implements Runnable
                 try
                 {
                     Object packet = inStream.readObject();
+                    lastReceivedMessage = packet;
                     packetHandler.receivePacket(packet);
                 }
                 catch(ClassNotFoundException e)
