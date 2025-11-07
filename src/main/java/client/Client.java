@@ -2,12 +2,23 @@ package client;
 
 import packets.*;
 
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.ConnectException;
 import java.net.Socket;
 import java.net.SocketException;
+
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JTextField;
 
 public class Client implements Runnable
 {
@@ -110,6 +121,47 @@ public class Client implements Runnable
 
     public static void main(String[] args)
     {
-        System.out.println("Client startup placeholder.");
+        final JFrame frame   = new JFrame();
+        JPanel inputPanel    = new JPanel();
+        JPanel buttonPanel   = new JPanel();
+        JLabel portLabel     = new JLabel("Enter server port number:");
+        JLabel nameLabel     = new JLabel("Enter your username:");
+        JTextField portField = new JTextField();
+        JTextField nameField = new JTextField();
+        JButton doneButton   = new JButton("Done");
+        JButton cancelButton = new JButton("Cancel");
+
+        inputPanel.setLayout(new BoxLayout(inputPanel, BoxLayout.PAGE_AXIS));
+        buttonPanel.setLayout(new FlowLayout());
+
+        inputPanel.add(portLabel);
+        inputPanel.add(portField);
+        inputPanel.add(nameLabel);
+        inputPanel.add(nameField);
+        buttonPanel.add(cancelButton);
+        buttonPanel.add(doneButton);
+
+        frame.add(inputPanel, BorderLayout.PAGE_START);
+        frame.add(buttonPanel, BorderLayout.PAGE_END);
+
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.pack();
+        frame.setVisible(true);
+
+        cancelButton.addActionListener(new ActionListener(){
+            public void actionPerformed(ActionEvent event)
+            {
+                System.out.println("User cancelled.");
+                System.exit(0);
+            }
+        });
+
+        doneButton.addActionListener(new ActionListener(){
+            public void actionPerformed(ActionEvent event)
+            {
+                //TODO: user has confirmed data,
+                //proceed with connection attempt to server
+            }
+        });
     }
 }
