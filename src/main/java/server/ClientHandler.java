@@ -22,14 +22,24 @@ public class ClientHandler implements Runnable{
             inStream = new ObjectInputStream(clientSocket.getInputStream()); 
             outStream = new ObjectOutputStream(clientSocket.getOutputStream());
 
-            Object received;
-            while((received = inStream.readObject()) != null){
-                // TODO
+            Object objReceived;
+            while((objReceived = inStream.readObject()) != null){
+                if(objReceived instanceof String textReceived){
+                    System.out.println("Received text: " + textReceived);
+                    send(objReceived);
+                }else{
+                    // TODO
+                }
             }
         } catch (IOException | ClassNotFoundException e) {
             e.printStackTrace();
         } finally {
             try { clientSocket.close(); } catch (IOException ignored) {}
         }
+    }
+    
+    public void send(Object obj) throws IOException{
+        outStream.writeObject(obj);
+        outStream.flush();
     }
 }

@@ -4,6 +4,7 @@ package server;
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.net.SocketException;
 
 public class Server{
 
@@ -22,8 +23,14 @@ public class Server{
 
 
         while (running) {
-            Socket clientSocket = serverSocket.accept();
-            new Thread(new ClientHandler(clientSocket)).start();
+            try{
+                Socket clientSocket = serverSocket.accept();
+                new Thread(new ClientHandler(clientSocket)).start();
+            }catch(SocketException e){
+                if(running){
+                    e.printStackTrace();
+                }
+            }
         }
     }
 
@@ -35,6 +42,16 @@ public class Server{
         running = false;
         if (serverSocket != null) serverSocket.close();
         System.out.println("Server stopped.");
+    }
+
+    public Thread getServerThread(){ // for testing purposes
+        return new Thread(() -> {
+            try {
+                start();
+            }catch(IOException e){
+                e.printStackTrace();
+            }
+        });
     }
 
     public static void main(String[] args)
