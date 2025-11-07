@@ -4,6 +4,7 @@ package server;
 import java.io.IOException;
 import java.net.Socket;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -62,11 +63,26 @@ public class ServerConnectionTest {
 
     @Test
     public void connectOneClientToServerTest(){
-        System.out.println("connecting ...");
-
         Client client1 = new Client("localhost", port);
         boolean isConnected = client1.connect();
         assertTrue(isConnected);
+    }
+
+    @Test 
+    public void connectManyClientsToServerTest(){
+        Client client1 = new Client("localhost", port);
+        Client client2 = new Client("localhost", port);
+        Client client3 = new Client("localhost", port);
+
+        assertTrue(client1.connect());
+        assertTrue(client2.connect());
+        assertTrue(client3.connect());
+
+        String msg = "MESSAGE_TO_BROADCAST";
+        server.broadcast(msg);
+        assertEquals(client1.getLastReceivedMessage(), msg);
+        assertEquals(client2.getLastReceivedMessage(), msg);
+        assertEquals(client3.getLastReceivedMessage(), msg);
     }
 
 }
