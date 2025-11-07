@@ -4,11 +4,13 @@ package server;
 import java.io.IOException;
 import java.net.Socket;
 
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
+
+import client.Client;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS) // instead of typing `static` before almost everything
 public class ServerConnectionTest {
@@ -28,7 +30,7 @@ public class ServerConnectionTest {
         serverThread.start();
 
         try {
-            Thread.sleep(1000);
+             Thread.sleep(1000);
         } catch (InterruptedException e) {
             e.printStackTrace();
         }
@@ -42,21 +44,30 @@ public class ServerConnectionTest {
         }
     }
 
+    @AfterAll
+    public void stopServer(){
+        System.out.println("stopping server");
+        try{
+            server.stop();
+            serverThread.interrupt();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
     @Test
     public void serverIsRunningTest(){
         assertTrue(serverIsRunning);
     }
 
-    @AfterAll
-    public void stopServer(){
-        try{
-            server.stop();
-            serverThread.interrupt();
-            System.out.println(" Server stopped.");
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+    @Test
+    public void connectOneClientToServerTest(){
+        System.out.println("connecting ...");
 
+        Client client1 = new Client("localhost", port);
+        boolean isConnected = client1.connect();
+        assertTrue(isConnected);
     }
+
 }
 
