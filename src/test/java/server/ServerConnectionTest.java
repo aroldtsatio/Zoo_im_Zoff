@@ -23,6 +23,14 @@ public class ServerConnectionTest {
     private boolean serverIsRunning;
     private Client client;
 
+    private void sleepOneSecond(){
+        try {
+             Thread.sleep(1000);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+    }
+
     @BeforeAll
     public void startServer() throws IOException{
         port = 1025;
@@ -30,11 +38,7 @@ public class ServerConnectionTest {
         serverThread = server.getServerThread();
         serverThread.start();
 
-        try {
-             Thread.sleep(1000);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        }
+        sleepOneSecond();
 
         try {
             socket = new Socket("localhost", port);
@@ -80,9 +84,10 @@ public class ServerConnectionTest {
 
         String msg = "MESSAGE_TO_BROADCAST";
         server.broadcast(msg);
-        assertEquals(client1.getLastReceivedMessage(), msg);
-        assertEquals(client2.getLastReceivedMessage(), msg);
-        assertEquals(client3.getLastReceivedMessage(), msg);
+        sleepOneSecond();
+        assertEquals(msg, client1.getLastReceivedMessage());
+        assertEquals(msg, client2.getLastReceivedMessage());
+        assertEquals(msg, client3.getLastReceivedMessage());
     }
 
 }
