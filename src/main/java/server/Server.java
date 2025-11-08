@@ -16,8 +16,12 @@ public class Server{
         this.port = _port;
     }
 
-    public void start() throws IOException{
-        serverSocket = new ServerSocket(port);
+    public void start(){
+        try{
+            serverSocket = new ServerSocket(port);
+        }catch(IOException e){
+            e.printStackTrace();
+        }
         running = true;
         System.out.println("Server started on port " + port);
 
@@ -26,31 +30,35 @@ public class Server{
             try{
                 Socket clientSocket = serverSocket.accept();
                 new Thread(new ClientHandler(clientSocket)).start();
-            }catch(SocketException e){
-                if(running){
+            }catch(SocketException e){ 
+                if(running){ // die in piece
                     e.printStackTrace();
                 }
+            }catch(IOException e){
+                e.printStackTrace();
             }
         }
     }
 
-    public void stop() throws IOException {
+    public void stop(){
         if (!running) {
             System.out.println("Server is already stopped.");
             return;
         }
         running = false;
-        if (serverSocket != null) serverSocket.close();
+        if (serverSocket != null){
+            try{
+                serverSocket.close();
+            }catch(IOException e){
+                e.printStackTrace();
+            }
+        } 
         System.out.println("Server stopped.");
     }
 
     public Thread getServerThread(){ // for testing purposes
         return new Thread(() -> {
-            try {
-                start();
-            }catch(IOException e){
-                e.printStackTrace();
-            }
+            start();
         });
     }
 
