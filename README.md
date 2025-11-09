@@ -2,13 +2,14 @@
 
 ## Current State of the Application
 
-There are placeholders for both the client and server application.
-The packet and I/O stream structure is there.
+The Server/Client structure is there.
+There's a functional server that can connect clients and they can communicate by sending packets.
+The Client Prototype GUI/functionality is there.
 
 ## In Progress
 
-- WIP: Basic Server, get/send data from/to client
-- WIP: Basic Client, GUI/buttons, fetching/uploading simple data from/to server
+- Finishing Client/Server basics, actually connect the two outside of tests
+- Card basics
 
 ## Future Plans:
 
