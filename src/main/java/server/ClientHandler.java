@@ -13,16 +13,15 @@ public class ClientHandler implements Runnable{
     private ObjectOutputStream outStream;
 
 
-    public ClientHandler(Socket socket, ObjectOutputStream outStream){
+    public ClientHandler(Socket socket){
         this.clientSocket = socket;
-        this.outStream = outStream;
     }
 
     @Override
     public void run(){
         try {
             inStream = new ObjectInputStream(clientSocket.getInputStream()); 
-            // outStream = new ObjectOutputStream(clientSocket.getOutputStream());
+            outStream = new ObjectOutputStream(clientSocket.getOutputStream());
 
             Object objReceived;
             while((objReceived = inStream.readObject()) != null){
