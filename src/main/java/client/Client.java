@@ -28,6 +28,7 @@ public class Client implements Runnable
     private ObjectInputStream  inStream;
     private ObjectOutputStream outStream;
     private PacketHandler packetHandler;
+    private Object lastReceivedMessage;
     private boolean running = false;
 
     public Client(String _host, int _port)
@@ -62,19 +63,30 @@ public class Client implements Runnable
 
     public void close()
     {
-        try
-        {
             running = false;
             DisconnectPlayerPacket packet = new DisconnectPlayerPacket();
-            sendObject(packet);
-            inStream.close();
-            outStream.close();
-            socket.close();
-        }
-        catch(IOException e)
-        {
-            e.printStackTrace();
-        }
+            if(!socket.isClosed()) { sendObject(packet); }
+            try {
+                Thread.sleep(3000);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+
+        try{
+            if(inStream != null) inStream.close();
+        } catch(IOException ignored) {}
+
+        try{
+            if(outStream != null) outStream.close();
+        } catch(IOException ignored) {}
+
+        try{
+            if(socket != null && !socket.isClosed()) socket.close();
+        } catch(IOException ignored){};
+    }
+
+    public Object getLastReceivedMessage() {
+        return lastReceivedMessage;
     }
 
     public void sendObject(Object packet)
@@ -82,6 +94,11 @@ public class Client implements Runnable
         try
         {
             outStream.writeObject(packet);
+            outStream.flush();
+        }
+        catch(SocketException e)
+        {
+            System.out.println("could not send packet");
         }
         catch(IOException e)
         {
@@ -101,6 +118,7 @@ public class Client implements Runnable
                 try
                 {
                     Object packet = inStream.readObject();
+                    lastReceivedMessage = packet;
                     packetHandler.receivePacket(packet);
                 }
                 catch(ClassNotFoundException e)

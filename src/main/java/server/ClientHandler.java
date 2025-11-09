@@ -1,5 +1,6 @@
 package server;
 
+import java.io.EOFException;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
@@ -12,15 +13,16 @@ public class ClientHandler implements Runnable{
     private ObjectOutputStream outStream;
 
 
-    public ClientHandler(Socket socket){
+    public ClientHandler(Socket socket, ObjectOutputStream outStream){
         this.clientSocket = socket;
+        this.outStream = outStream;
     }
 
     @Override
     public void run(){
         try {
             inStream = new ObjectInputStream(clientSocket.getInputStream()); 
-            outStream = new ObjectOutputStream(clientSocket.getOutputStream());
+            // outStream = new ObjectOutputStream(clientSocket.getOutputStream());
 
             Object objReceived;
             while((objReceived = inStream.readObject()) != null){
@@ -31,6 +33,8 @@ public class ClientHandler implements Runnable{
                     // TODO
                 }
             }
+        } catch (EOFException e) {
+            System.out.println("Client " + clientSocket.getInetAddress().getHostAddress()+ " left chat");
         } catch (IOException | ClassNotFoundException e) {
             e.printStackTrace();
         } finally {
