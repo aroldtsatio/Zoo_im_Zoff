@@ -63,22 +63,26 @@ public class Client implements Runnable
 
     public void close()
     {
-        
             running = false;
             DisconnectPlayerPacket packet = new DisconnectPlayerPacket();
-            sendObject(packet);
+            if(!socket.isClosed()) { sendObject(packet); }
             try {
                 Thread.sleep(3000);
             } catch (InterruptedException e) {
                 e.printStackTrace();
             }
-            // inStream.close();
-            // outStream.close();
-            // socket.close();
-        
-        try { if (inStream != null) inStream.close(); } catch (IOException ignored) {}
-        try { if (outStream != null) outStream.close(); } catch (IOException ignored) {}
-        try { if (socket != null && !socket.isClosed()) socket.close(); } catch (IOException ignored){};
+
+        try{
+            if(inStream != null) inStream.close();
+        } catch(IOException ignored) {}
+
+        try{
+            if(outStream != null) outStream.close();
+        } catch(IOException ignored) {}
+
+        try{
+            if(socket != null && !socket.isClosed()) socket.close();
+        } catch(IOException ignored){};
     }
 
     public Object getLastReceivedMessage() {
