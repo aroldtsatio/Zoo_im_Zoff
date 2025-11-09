@@ -36,6 +36,7 @@ public class ClientHandler implements Runnable{
             }
         } catch (EOFException e) {
             System.out.println("Client " + clientSocket.getInetAddress().getHostAddress()+ " left chat");
+            // TODO remove client from clientsHandler
         } catch (IOException | ClassNotFoundException e) {
             e.printStackTrace();
         } finally {

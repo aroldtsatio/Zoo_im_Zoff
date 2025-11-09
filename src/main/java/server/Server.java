@@ -5,20 +5,20 @@ import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketException;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 public class Server{
 
+    private final ClientsHandler clientsHandler = new ClientsHandler();
     private int port;
     private ServerSocket serverSocket;
     private boolean running = false;
-    private int clientId = 1;
-    // Concurrent is for managing concurrent modification.
-    private final Map<Integer, ClientHandler> clients = new ConcurrentHashMap<>();
 
     public Server(int _port){
         this.port = _port;
+    }
+
+    public ClientsHandler getClientsHandler(){
+        return clientsHandler;
     }
 
     public void start(){
@@ -34,10 +34,7 @@ public class Server{
         while (running) {
             try{
                 Socket clientSocket = serverSocket.accept();
-                System.out.println("Client " + clientSocket.getInetAddress().getHostAddress() + " with id (" + clientId + ") joined chat");
-                ClientHandler client = new ClientHandler(clientSocket, clientId);
-                new Thread(client).start();
-                clients.put(clientId++, client);
+                clientsHandler.addClient(clientSocket);
             }catch(SocketException e){
                 if(running){ // die in piece
                     e.printStackTrace();
@@ -68,12 +65,6 @@ public class Server{
         return new Thread(() -> {
             start();
         });
-    }
-
-    public void broadcast(Object message) {
-        for(ClientHandler client : clients.values()){
-            client.send(message);
-        }
     }
 
     public static void main(String[] args)
