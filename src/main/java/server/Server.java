@@ -34,7 +34,7 @@ public class Server{
         while (running) {
             try{
                 Socket clientSocket = serverSocket.accept();
-                System.out.println("Client " + clientSocket.getInetAddress().getHostAddress()+ " joined chat");
+                System.out.println("Client " + clientSocket.getInetAddress().getHostAddress() + " with id (" + clientId + ") joined chat");
                 ClientHandler client = new ClientHandler(clientSocket, clientId);
                 new Thread(client).start();
                 clients.put(clientId++, client);

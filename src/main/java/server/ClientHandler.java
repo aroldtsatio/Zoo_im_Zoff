@@ -22,8 +22,8 @@ public class ClientHandler implements Runnable{
     @Override
     public void run(){
         try {
-            inStream = new ObjectInputStream(clientSocket.getInputStream()); 
             outStream = new ObjectOutputStream(clientSocket.getOutputStream());
+            inStream = new ObjectInputStream(clientSocket.getInputStream()); 
 
             Object objReceived;
             while((objReceived = inStream.readObject()) != null){
