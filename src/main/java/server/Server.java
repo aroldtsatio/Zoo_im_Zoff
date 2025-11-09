@@ -31,7 +31,6 @@ public class Server{
         running = true;
         System.out.println("Server started on port " + port);
 
-
         while (running) {
             try{
                 Socket clientSocket = serverSocket.accept();

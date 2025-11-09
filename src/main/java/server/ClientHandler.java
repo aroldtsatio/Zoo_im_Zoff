@@ -9,13 +9,12 @@ import java.io.ObjectOutputStream;
 import java.net.Socket;
 
 public class ClientHandler implements Runnable{
-    
+
     private final ClientsHandler clientsHandler;
     private Socket clientSocket;
     private ObjectInputStream inStream;
     private ObjectOutputStream outStream;
     private int id;
-
 
     public ClientHandler(Socket socket, ClientsHandler clientsHandler){
         this.clientSocket = socket;
@@ -27,7 +26,7 @@ public class ClientHandler implements Runnable{
     public void run(){
         try {
             outStream = new ObjectOutputStream(clientSocket.getOutputStream());
-            inStream = new ObjectInputStream(clientSocket.getInputStream()); 
+            inStream = new ObjectInputStream(clientSocket.getInputStream());
 
             Object objReceived;
             while((objReceived = inStream.readObject()) != null){
@@ -50,7 +49,7 @@ public class ClientHandler implements Runnable{
             try { clientSocket.close(); } catch (IOException ignored) {}
         }
     }
-    
+
     public void send(Object obj){
         try{
             outStream.writeObject(obj);
