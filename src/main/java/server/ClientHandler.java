@@ -11,10 +11,12 @@ public class ClientHandler implements Runnable{
     private Socket clientSocket;
     private ObjectInputStream inStream;
     private ObjectOutputStream outStream;
+    private int id;
 
 
-    public ClientHandler(Socket socket){
+    public ClientHandler(Socket socket, int id){
         this.clientSocket = socket;
+        this.id = id;
     }
 
     @Override
@@ -41,8 +43,13 @@ public class ClientHandler implements Runnable{
         }
     }
     
-    public void send(Object obj) throws IOException{
-        outStream.writeObject(obj);
-        outStream.flush();
+    public void send(Object obj){
+        try{
+            outStream.writeObject(obj);
+            outStream.flush();
+        }catch(IOException e){
+            System.out.println("could not send message to Client " + id);
+            e.printStackTrace();
+        }
     }
 }
