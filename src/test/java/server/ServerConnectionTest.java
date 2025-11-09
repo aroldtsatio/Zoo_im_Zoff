@@ -25,7 +25,7 @@ public class ServerConnectionTest {
 
     private void sleepOneSecond(){
         try {
-             Thread.sleep(1000);
+            Thread.sleep(1000);
         } catch (InterruptedException e) {
             e.printStackTrace();
         }
@@ -54,7 +54,7 @@ public class ServerConnectionTest {
         System.out.println("stopping server");
         server.stop();
         serverThread.interrupt();
-        
+
     }
 
     @Test
@@ -69,7 +69,7 @@ public class ServerConnectionTest {
         assertTrue(isConnected);
     }
 
-    @Test 
+    @Test
     public void connectManyClientsToServerTest(){
         Client client1 = new Client("localhost", port);
         Client client2 = new Client("localhost", port);
@@ -87,5 +87,12 @@ public class ServerConnectionTest {
         assertEquals(msg, client3.getLastReceivedMessage());
     }
 
-}
+    @Test
+    public void disconnetClientFromServerTest() {
+        Client client1 = new Client("localhost", port);
+        assertTrue(client1.connect()); 
+        sleepOneSecond();
+        client1.close();
+    }
 
+}
