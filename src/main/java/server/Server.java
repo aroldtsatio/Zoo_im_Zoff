@@ -22,7 +22,7 @@ public class Server{
         return clientsHandler;
     }
 
-    private void start(){
+    public void start(){
         try{
             serverSocket = new ServerSocket(port);
         }catch(IOException e){
