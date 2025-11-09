@@ -88,11 +88,10 @@ public class ServerConnectionTest {
     }
 
     @Test
-    public void disconnetClientFromServerTest() {
+    public void disconnectClientFromServerTest() {
         Client client1 = new Client("localhost", port);
-        assertTrue(client1.connect()); 
+        assertTrue(client1.connect());
         sleepOneSecond();
         client1.close();
     }
-
 }
