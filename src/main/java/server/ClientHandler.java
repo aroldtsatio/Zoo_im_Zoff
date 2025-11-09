@@ -1,5 +1,6 @@
 package server;
 
+import java.io.EOFException;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
@@ -32,6 +33,8 @@ public class ClientHandler implements Runnable{
                     // TODO
                 }
             }
+        } catch (EOFException e) {
+            System.out.println("Client " + clientSocket.getInetAddress().getHostAddress()+ " left chat");
         } catch (IOException | ClassNotFoundException e) {
             e.printStackTrace();
         } finally {
