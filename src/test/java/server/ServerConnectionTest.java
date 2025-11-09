@@ -52,12 +52,9 @@ public class ServerConnectionTest {
     @AfterAll
     public void stopServer(){
         System.out.println("stopping server");
-        try{
-            server.stop();
-            serverThread.interrupt();
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+        server.stop();
+        serverThread.interrupt();
+        
     }
 
     @Test
