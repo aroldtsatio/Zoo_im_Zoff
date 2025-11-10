@@ -9,7 +9,6 @@ import java.io.ObjectOutputStream;
 import java.net.Socket;
 
 public class ClientHandler implements Runnable{
-
     private final ClientsHandler clientsHandler;
     private Socket clientSocket;
     private ObjectInputStream inStream;
