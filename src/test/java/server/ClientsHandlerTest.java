@@ -1,7 +1,11 @@
 
 package server;
 
+import java.io.IOException;
+import java.net.Socket;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -13,11 +17,12 @@ public class ClientsHandlerTest {
     private int port;
     private Server server;
     private Thread serverThread;
+    private Socket socket;
     private ClientsHandler clientsHanlder;
 
     private void sleepOneSecond(){
         try {
-            Thread.sleep(100);
+            Thread.sleep(1000);
         } catch (InterruptedException e) {
             e.printStackTrace();
         }
@@ -40,7 +45,7 @@ public class ClientsHandlerTest {
     @Test
     public void connectOneClientTest(){
         new Client("localhost", port).connect();
-        
+
         assertEquals(1, clientsHanlder.getClientCount());
     }
 
@@ -62,7 +67,7 @@ public class ClientsHandlerTest {
         sleepOneSecond();
         assertEquals(0, clientsHanlder.getClientCount());
     }
-    
+
     @Test
     public void disconnectManyClientsFromServerTest() {
         Client client1 = new Client("localhost", port);
@@ -86,6 +91,9 @@ public class ClientsHandlerTest {
 
         String msg = "MESSAGE_TO_SEND";
         clientsHanlder.sendMessage(msg, 1);
+
+        assertTrue(client1.connect());
+
         sleepOneSecond();
         assertEquals(msg, client1.getLastReceivedMessage());
     }
@@ -96,9 +104,9 @@ public class ClientsHandlerTest {
         Client client2 = new Client("localhost", port);
         Client client3 = new Client("localhost", port);
 
-        client1.connect();
-        client2.connect();
-        client3.connect();
+        assertTrue(client1.connect());
+        assertTrue(client2.connect());
+        assertTrue(client3.connect());
 
         String msg = "MESSAGE_TO_BROADCAST";
         clientsHanlder.broadcast(msg);
@@ -106,5 +114,13 @@ public class ClientsHandlerTest {
         assertEquals(msg, client1.getLastReceivedMessage());
         assertEquals(msg, client2.getLastReceivedMessage());
         assertEquals(msg, client3.getLastReceivedMessage());
+    }
+
+    @Test
+    public void disconnectClientFromServerTest() {
+        Client client1 = new Client("localhost", port);
+        assertTrue(client1.connect());
+        sleepOneSecond();
+        client1.close();
     }
 }
