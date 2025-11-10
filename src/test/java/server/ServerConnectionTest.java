@@ -4,7 +4,6 @@ package server;
 import java.io.IOException;
 import java.net.Socket;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.AfterEach;
@@ -17,15 +16,6 @@ public class ServerConnectionTest {
     private int port;
     private Server server;
     private Thread serverThread;
-    private Socket socket;
-
-    private void sleepOneSecond(){
-        try {
-            Thread.sleep(1000);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        }
-    }
 
     @BeforeEach
     public void startServer(){
@@ -47,7 +37,7 @@ public class ServerConnectionTest {
     public void serverIsRunningTest(){
         boolean serverIsRunning;
         try {
-            socket = new Socket("localhost", port);
+            Socket _ = new Socket("localhost", port);
             serverIsRunning = true;
         } catch (IOException e) {
             System.out.print("Connection failed:" + e.getMessage());
