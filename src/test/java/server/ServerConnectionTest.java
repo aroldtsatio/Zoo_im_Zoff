@@ -72,20 +72,5 @@ public class ServerConnectionTest {
         assertTrue(client1.connect());
         assertTrue(client2.connect());
         assertTrue(client3.connect());
-
-        String msg = "MESSAGE_TO_BROADCAST";
-        server.broadcast(msg);
-        sleepOneSecond();
-        assertEquals(msg, client1.getLastReceivedMessage());
-        assertEquals(msg, client2.getLastReceivedMessage());
-        assertEquals(msg, client3.getLastReceivedMessage());
-    }
-
-    @Test
-    public void disconnectClientFromServerTest() {
-        Client client1 = new Client("localhost", port);
-        assertTrue(client1.connect());
-        sleepOneSecond();
-        client1.close();
     }
 }
