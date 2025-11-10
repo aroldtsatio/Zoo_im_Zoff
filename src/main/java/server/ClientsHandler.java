@@ -3,7 +3,6 @@ package server;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-// TODO should be able to connect and disconnect clients.
 public class ClientsHandler {
     private int id = 1;
     // Concurrent is for managing concurrent modification.
@@ -26,9 +25,17 @@ public class ClientsHandler {
         return clients.get(id-1);
     }
 
+    public void sendMessage(Object message, int id){
+        clients.get(id).send(message);
+    }
+
     public void broadcast(Object message) {
         for(ClientHandler client : clients.values()){
             client.send(message);
         }
+    }
+
+    public int getClientCount(){
+        return clients.size();
     }
 }
