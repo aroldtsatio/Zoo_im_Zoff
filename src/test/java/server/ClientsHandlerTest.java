@@ -1,11 +1,7 @@
 
 package server;
 
-import java.io.IOException;
-import java.net.Socket;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -17,7 +13,6 @@ public class ClientsHandlerTest {
     private int port;
     private Server server;
     private Thread serverThread;
-    private Socket socket;
     private ClientsHandler clientsHanlder;
 
     private void sleepOneSecond(){
