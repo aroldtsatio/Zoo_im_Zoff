@@ -1,6 +1,5 @@
 package server;
 
-import java.net.Socket;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -10,14 +9,16 @@ public class ClientsHandler {
     // Concurrent is for managing concurrent modification.
     private final Map<Integer, ClientHandler> clients = new ConcurrentHashMap<>();
 
-    public void addClient(Socket clientSocket){
-        System.out.println("Client " + clientSocket.getInetAddress().getHostAddress() + " with id (" + id + ") joined chat");
-        ClientHandler client = new ClientHandler(clientSocket, id);
-        new Thread(client).start();
-        clients.put(id++, client);
+    public int addClient(ClientHandler clientHandler){
+        System.out.println("Client " + clientHandler.getIP() + " with id (" + id + ") joined chat");
+        int assignedId = id;
+        clients.put(id++, clientHandler);
+        return assignedId;
+
     }
 
     public void removeClient(int id){
+        System.out.println("Client " + clients.get(id).getIP() + " left chat");
         clients.remove(id);
     }
 

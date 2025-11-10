@@ -8,15 +8,17 @@ import java.net.Socket;
 
 public class ClientHandler implements Runnable{
     
+    private final ClientsHandler clientsHandler;
     private Socket clientSocket;
     private ObjectInputStream inStream;
     private ObjectOutputStream outStream;
     private int id;
 
 
-    public ClientHandler(Socket socket, int id){
+    public ClientHandler(Socket socket, ClientsHandler clientsHandler){
         this.clientSocket = socket;
-        this.id = id;
+        this.clientsHandler = clientsHandler;
+        this.id = clientsHandler.addClient(this);
     }
 
     @Override
@@ -35,8 +37,7 @@ public class ClientHandler implements Runnable{
                 }
             }
         } catch (EOFException e) {
-            System.out.println("Client " + clientSocket.getInetAddress().getHostAddress()+ " left chat");
-            // TODO remove client from clientsHandler
+            clientsHandler.removeClient(this.id);
         } catch (IOException | ClassNotFoundException e) {
             e.printStackTrace();
         } finally {
@@ -52,5 +53,9 @@ public class ClientHandler implements Runnable{
             System.out.println("could not send message to Client " + id);
             e.printStackTrace();
         }
+    }
+
+    public String getIP(){
+        return clientSocket.getInetAddress().getHostAddress();
     }
 }
