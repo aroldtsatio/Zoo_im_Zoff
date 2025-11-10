@@ -85,6 +85,48 @@ public class ClientsHandlerTest {
     }
 
     @Test
+    public void connectOneClientTest(){
+        new Client("localhost", port).connect();
+
+        assertEquals(1, clientsHanlder.getClientCount());
+    }
+
+    @Test
+    public void connectManyClientsTest(){
+        new Client("localhost", port).connect();
+        new Client("localhost", port).connect();
+        new Client("localhost", port).connect();
+
+        assertEquals(3, clientsHanlder.getClientCount());
+    }
+
+    @Test
+    public void disconnectOneClientFromServerTest() {
+        Client client1 = new Client("localhost", port);
+        client1.connect();
+        sleepOneSecond();
+        client1.close();
+        sleepOneSecond();
+        assertEquals(0, clientsHanlder.getClientCount());
+    }
+
+    @Test
+    public void disconnectManyClientsFromServerTest() {
+        Client client1 = new Client("localhost", port);
+        Client client2 = new Client("localhost", port);
+        Client client3 = new Client("localhost", port);
+        client1.connect();
+        client2.connect();
+        client3.connect();
+        sleepOneSecond();
+        client1.close();
+        client2.close();
+        client3.close();
+        sleepOneSecond();
+        assertEquals(0, clientsHanlder.getClientCount());
+    }
+
+    @Test
     public void sendMessageToOneClientTest(){
         Client client1 = new Client("localhost", port);
         client1.connect();
@@ -104,9 +146,9 @@ public class ClientsHandlerTest {
         Client client2 = new Client("localhost", port);
         Client client3 = new Client("localhost", port);
 
-        assertTrue(client1.connect());
-        assertTrue(client2.connect());
-        assertTrue(client3.connect());
+        client1.connect();
+        client2.connect();
+        client3.connect();
 
         String msg = "MESSAGE_TO_BROADCAST";
         clientsHanlder.broadcast(msg);
@@ -114,13 +156,5 @@ public class ClientsHandlerTest {
         assertEquals(msg, client1.getLastReceivedMessage());
         assertEquals(msg, client2.getLastReceivedMessage());
         assertEquals(msg, client3.getLastReceivedMessage());
-    }
-
-    @Test
-    public void disconnectClientFromServerTest() {
-        Client client1 = new Client("localhost", port);
-        assertTrue(client1.connect());
-        sleepOneSecond();
-        client1.close();
     }
 }
