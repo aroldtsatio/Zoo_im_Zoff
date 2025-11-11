@@ -50,18 +50,25 @@ public class Gametable extends JFrame {
     private void createMainArea() {
         mainPanel = new JPanel();
         mainPanel.setBackground(Color.LIGHT_GRAY);
+        mainPanel.setPreferredSize(new Dimension(1200,300));
         add(mainPanel, BorderLayout.CENTER);
     }
 
     private void createPlayerHandPanel() {
         playerHandPanel = new JPanel();
         playerHandPanel.setBackground(Color.WHITE);
-        //Bsp
-        /*
-        for (int i = 1; i <= 5, i++) {
-            final Card card = new Card(i);
-        }
-        */
+        playerHandPanel.setPreferredSize(new Dimension(1200,300));
+        playerHandPanel.setLayout(new BorderLayout());
+
+        JButton startButton = new JButton("Start");
+        startButton.addActionListener(e -> {
+            System.out.println("Test");
+        });
+
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        buttonPanel.add(startButton);
+
+        playerHandPanel.add(buttonPanel, BorderLayout.NORTH);
 
         add(playerHandPanel, BorderLayout.SOUTH);
 
@@ -70,7 +77,11 @@ public class Gametable extends JFrame {
     private void createOpponentPanels() {
         opponentPanels = new JPanel();
         opponentPanels.setBackground(Color.WHITE);
+        opponentPanels.setPreferredSize(new Dimension (1200, 200));
+        opponentPanels.setLayout(new GridLayout(1,7, 10, 0));
+        opponentPanels.add(new JLabel("Deine Gegner:"));
         add(opponentPanels, BorderLayout.NORTH);
+
     }
 
 
