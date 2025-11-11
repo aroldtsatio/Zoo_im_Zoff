@@ -1,15 +1,17 @@
 package client;
 
-public class PlayerHand {
-    private String name;
-    private int cardsCount;
+import java.util.ArrayList;
+import assets.*;
 
-    public PlayerHand (String name, int cardsCount) {
-        this.name = name;
-        this.cardsCount = cardsCount;
+
+public class PlayerHand {
+    private ArrayList<Card> cards;
+
+    public PlayerHand (ArrayList<Card> cards) {
+        this.cards = cards;
     }
 
-    public void setCardsCount(int cardsCount) {
-
+    public ArrayList<Card> getCards() {
+        return cards;
     }
 }

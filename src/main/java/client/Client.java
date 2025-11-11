@@ -27,7 +27,7 @@ public class Client implements Runnable
     private Socket socket;
     private ObjectInputStream  inStream;
     private ObjectOutputStream outStream;
-    private PacketHandler packetHandler;
+    private static PacketHandler packetHandler;
     private Object lastReceivedMessage;
     private boolean running = false;
 
@@ -183,12 +183,13 @@ public class Client implements Runnable
                     Client client = new Client("localhost", port);
                     if (client.connect()) {
                         //packet senden?
+                        client.sendObject(new ConnectPlayerPacket());
 
                         frame.dispose();
                         //Spieletisch anzeigen
                         Gametable gametable = new Gametable(client,username);
                         gametable.setVisible(true);
-
+                        packetHandler.setGametable(gametable);
                     }
                     else {
                         System.out.println("Failed to connect to the server.");

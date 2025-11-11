@@ -1,5 +1,6 @@
 package client;
 
+import assets.Card;
 import packets.StartGamePacket;
 
 import javax.swing.*;
@@ -16,6 +17,7 @@ public class Gametable extends JFrame {
     private JPanel mainPanel; //Hauptpanel
     private JPanel playerHandPanel;//Panel der eigenen Hand ("issue: Es können nur die eigenen Karten gesehen werden")
     private JPanel opponentPanels; //andere Spieler
+    private JPanel cardsTextPanel;
 
     public Gametable(Client client, String username) {
         this.client = client;
@@ -64,8 +66,8 @@ public class Gametable extends JFrame {
 
         JButton startButton = new JButton("Start");
         startButton.addActionListener(e -> {
-            System.out.println("Test");
-            client.sendObject(new StartGamePacket());
+            System.out.println("Starting Game");
+            client.sendObject(new StartGamePacket(4));
         });
 
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
@@ -73,7 +75,12 @@ public class Gametable extends JFrame {
 
         playerHandPanel.add(buttonPanel, BorderLayout.NORTH);
 
+        cardsTextPanel = new JPanel();
+        cardsTextPanel.setBackground(Color.WHITE);
+
         add(playerHandPanel, BorderLayout.SOUTH);
+
+
 
     }
 
@@ -83,6 +90,8 @@ public class Gametable extends JFrame {
         opponentPanels.setPreferredSize(new Dimension (1200, 200));
         opponentPanels.setLayout(new GridLayout(1,7, 10, 0));
         opponentPanels.add(new JLabel("Deine Gegner:"));
+
+
         add(opponentPanels, BorderLayout.NORTH);
 
     }
@@ -92,8 +101,14 @@ public class Gametable extends JFrame {
         //Packet erstellen und senden
         //PlayCardPacket packet = new PlayCardPacket(username, card);
         //client.sendObject(packet);
+    }
 
-
+    public void updateCards(ArrayList<Card> cards) {
+        String cardsString = cards.toString();
+        System.out.println("Cards received:" + cardsString);
+        JTextField textField = new JTextField(cardsString);
+        textField.setEditable(true);
+        playerHandPanel.add(textField, BorderLayout.WEST);
     }
 
 }
