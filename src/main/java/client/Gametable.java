@@ -104,8 +104,11 @@ public class Gametable extends JFrame {
     }
 
     public void updateCards(ArrayList<Card> cards) {
-        String cardsString = cards.toString();
-        System.out.println("Cards received:" + cardsString);
+        String cardsString = "";
+        for(Card card : cards){
+            cardsString += card.getName() + ",cardsString ";
+        }
+        System.out.println("Cards received: " + cardsString);
         JTextField textField = new JTextField(cardsString);
         textField.setEditable(true);
         playerHandPanel.add(textField, BorderLayout.WEST);

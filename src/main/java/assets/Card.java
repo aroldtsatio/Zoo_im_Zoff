@@ -25,4 +25,9 @@ public class Card implements Serializable {
     public ArrayList<Integer> getEnemies() {
         return enemies;
     }
+
+    @Override
+    public String toString(){
+        return name;
+    }
 }
