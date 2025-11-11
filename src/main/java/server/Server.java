@@ -26,7 +26,7 @@ public class Server{
         return clientsHandler;
     }
 
-    public void start(){
+    private void start(){
         try{
             serverSocket = new ServerSocket(port);
         }catch(IOException e){
@@ -70,12 +70,6 @@ public class Server{
             }
         }
         System.out.println("Server stopped.");
-    }
-
-    public Thread getServerThread(){ // for testing purposes
-        return new Thread(() -> {
-            start();
-        });
     }
 
     public static void main(String[] args)
