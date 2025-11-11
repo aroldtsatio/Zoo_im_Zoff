@@ -89,7 +89,6 @@ public class Gametable extends JFrame {
         opponentPanels.setPreferredSize(new Dimension (1200, 200));
         opponentPanels.setLayout(new GridLayout(1,7, 10, 0));
         opponentPanels.add(new JLabel("Deine Gegner:"));
-
         add(opponentPanels, BorderLayout.NORTH);
 
     }
