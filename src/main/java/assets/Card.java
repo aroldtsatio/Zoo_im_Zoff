@@ -1,8 +1,9 @@
 package assets;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 
-public class Card {
+public class Card implements Serializable {
     int id;
     String name;
     ArrayList<Integer> enemies;
@@ -23,5 +24,10 @@ public class Card {
 
     public ArrayList<Integer> getEnemies() {
         return enemies;
+    }
+
+    @Override
+    public String toString(){
+        return name;
     }
 }
