@@ -2,6 +2,7 @@ package server;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 
 import assets.Card;
 
@@ -13,9 +14,10 @@ public class Deck {
     }
 
     private void cardsInit() {
-        cards = new ArrayList<>();
+        this.cards = new ArrayList<>();
+        ArrayList<Card> cards = new ArrayList<>();
         ArrayList<Integer> enemies = new ArrayList<>();
-        
+
         //Maus(0)
         enemies.add(1);
         enemies.add(2);
@@ -134,6 +136,12 @@ public class Deck {
         for(int i=0;i<1;i++) {
             cards.add(new Card(12,"Chamäleon",enemies));
         }
+
+        for(Card card:cards) {
+            System.out.println("ID: " + card.getId() + ", Name: " +  card.getName());
+        }
+
+        this.cards = cards;
     }
 
    public ArrayList<ArrayList<Card>> dealCards(int playersCount){
