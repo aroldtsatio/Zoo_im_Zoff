@@ -15,22 +15,18 @@ public class ServerConnectionTest {
 
     private int port;
     private Server server;
-    private Thread serverThread;
 
     @BeforeEach
     public void startServer(){
         port = 1025;
         server = new Server(port);
-        serverThread = server.getServerThread();
-        serverThread.start();   
+        server.startServer();
     }
 
     @AfterEach
     public void stopServer(){
         System.out.println("stopping server");
-        server.stop();
-        serverThread.interrupt();
-
+        server.stopServer();
     }
 
     @Test

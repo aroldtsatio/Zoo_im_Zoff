@@ -27,17 +27,14 @@ public class ClientsHandlerTest {
     public void startServerAndClientsHandler(){
         port = 1025;
         server = new Server(port);
-        serverThread = server.getServerThread();
-        serverThread.start();   
+        server.startServer();
         clientsHanlder = server.getClientsHandler();
     }
 
     @AfterEach
     public void stopServer(){
         System.out.println("stopping server");
-        server.stop();
-        serverThread.interrupt();
-
+        server.stopServer();
     }
 
     @Test

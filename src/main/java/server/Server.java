@@ -12,6 +12,7 @@ public class Server{
     private int port;
     private ServerSocket serverSocket;
     private boolean running = false;
+    Thread thread;
 
     public Server(int _port){
         this.port = _port;
@@ -21,7 +22,7 @@ public class Server{
         return clientsHandler;
     }
 
-    public void start(){
+    private void start(){
         try{
             serverSocket = new ServerSocket(port);
         }catch(IOException e){
@@ -45,7 +46,14 @@ public class Server{
         }
     }
 
-    public void stop(){
+    public void startServer(){
+        this.thread = new Thread(() -> {
+            start();
+        });
+        thread.start();
+    }
+
+    public void stopServer(){
         if (!running) {
             System.out.println("Server is already stopped.");
             return;
@@ -57,18 +65,13 @@ public class Server{
             }catch(IOException e){
                 e.printStackTrace();
             }
-        } 
+        }
         System.out.println("Server stopped.");
-    }
-
-    public Thread getServerThread(){ // for testing purposes
-        return new Thread(() -> {
-            start();
-        });
     }
 
     public static void main(String[] args)
     {
-        System.out.println("Server startup placeholder.");
+        Server server = new Server(8888);
+        server.startServer();
     }
 }
