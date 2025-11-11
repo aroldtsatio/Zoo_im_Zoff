@@ -5,16 +5,16 @@
 The Server/Client structure is there.
 There's a functional server that can connect clients and they can communicate by sending packets.
 The Client Prototype GUI/functionality is there.
+A game can be started and the Cards are dealt.
 
 ## In Progress
 
-- Finishing Client/Server basics, actually connect the two outside of tests
 - Card basics
 
 ## Future Plans:
 
 - More fleshed out client, a menu, playercount selection
-- Game MVP, cards get dealt (server) / displayed (client)
+- Game MVP, cards get displayed (client)
 - Show the game on a table (client), choose a nickname and view card hand (server/client)
 - Playable first round
 
@@ -41,3 +41,4 @@ To run the server application from the command line:
 ```shell
 java -jar ./target/Server-runnable.jar
 ```
+The server runs on port 1234
