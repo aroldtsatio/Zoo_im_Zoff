@@ -1,6 +1,7 @@
 package server;
 
 import assets.Card;
+import packets.InitialHandPacket;
 
 import java.util.ArrayList;
 import java.util.Map;
@@ -43,10 +44,14 @@ public class ClientsHandler {
     }
 
     public void startGame(int playersCount){
+        // TODO Handle playersCount > clients.size()
         Deck deck = new Deck();
         ArrayList<ArrayList<Card>> cardsInHand = deck.dealCards(playersCount);
+        int i = 0;
         for(ClientHandler client : clients.values()){
-            client.send(message);
+            client.send(new InitialHandPacket(cardsInHand.get(i)));
+            i++;
+            System.out.println("Sent to client " + client.getIP() + ": " + cardsInHand.get(i));
         }
     }
 }

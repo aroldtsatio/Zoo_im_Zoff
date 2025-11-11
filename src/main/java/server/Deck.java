@@ -1,6 +1,7 @@
 package server;
 
 import java.util.ArrayList;
+import java.util.Collections;
 
 import assets.Card;
 
@@ -135,7 +136,21 @@ public class Deck {
         }
     }
 
-    public ArrayList<ArrayList<Card>> dealCards(int playersCount){
-        // TODO
+   public ArrayList<ArrayList<Card>> dealCards(int playersCount){
+        ArrayList<Card> shuffled = new ArrayList<>(cards);
+        Collections.shuffle(shuffled);
+
+        // Create separate hands for each player
+        ArrayList<ArrayList<Card>> splits = new ArrayList<>();
+        for (int i = 0; i < playersCount; i++) {
+            splits.add(new ArrayList<>());
+        }
+
+        // Deal cards
+        for (int i = 0; i < shuffled.size(); i++) {
+            int playerIndex = i % playersCount;
+            splits.get(playerIndex).add(shuffled.get(i));
+        }
+        return splits;
     }
 }
