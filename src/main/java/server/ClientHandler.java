@@ -1,5 +1,7 @@
 package server;
 
+import packets.StartGamePacket;
+
 import java.io.EOFException;
 import java.io.IOException;
 import java.io.ObjectInputStream;
@@ -33,6 +35,10 @@ public class ClientHandler implements Runnable{
                     System.out.println("Received text: " + textReceived);
                     send(objReceived);
                 }else{
+                    if(objReceived instanceof StartGamePacket){
+                        System.out.println("Game has started");
+                        clientsHandler.startGame();
+                    }
                     // TODO
                 }
             }

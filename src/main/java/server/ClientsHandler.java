@@ -1,5 +1,8 @@
 package server;
 
+import assets.Card;
+
+import java.util.ArrayList;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -37,5 +40,13 @@ public class ClientsHandler {
 
     public int getClientCount(){
         return clients.size();
+    }
+
+    public void startGame(){
+        Deck deck = new Deck();
+        ArrayList<ArrayList<Card>> cardsInHand = deck.dealCards(getClientCount());
+        for(ClientHandler client : clients.values()){
+            client.send(message);
+        }
     }
 }

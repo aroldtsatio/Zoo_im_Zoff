@@ -141,4 +141,7 @@ public class Deck {
         this.cards = cards;
     }
 
+    public ArrayList<ArrayList<Card>> dealCards(int playersCount){
+        // TODO
+    }
 }
