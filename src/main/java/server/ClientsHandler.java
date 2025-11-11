@@ -48,7 +48,6 @@ public class ClientsHandler {
         Deck deck = new Deck();
         ArrayList<ArrayList<Card>> cardsInHand = deck.dealCards(playersCount);
         System.out.println("Starting game with " + playersCount + " players");
-        System.out.println("test:" + clients.size() + " " + playersCount);
         int i = 0;
         for(ClientHandler client : clients.values()){
             client.send(new InitialHandPacket(cardsInHand.get(i)));
