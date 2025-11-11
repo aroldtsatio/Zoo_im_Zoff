@@ -106,14 +106,14 @@ public class Gametable extends JFrame {
     }
 
     public void updateCards(ArrayList<Card> cards) {
-        String cardsString = "";
-        for(Card card : cards){
-            cardsString += card.getName() + ",cardsString ";
-        }
+        String cardsString = cards.toString();
         System.out.println("Cards received: " + cardsString);
         JTextField textField = new JTextField(cardsString);
-        textField.setEditable(true);
-        playerHandPanel.add(textField, BorderLayout.WEST);
+        textField.setEditable(false);
+        playerHandPanel.removeAll();
+        playerHandPanel.add(textField, BorderLayout.CENTER);
+        playerHandPanel.revalidate();
+        playerHandPanel.repaint();
     }
 
 }
