@@ -144,8 +144,10 @@ public class Client implements Runnable
         JPanel buttonPanel   = new JPanel();
         JLabel portLabel     = new JLabel("Enter server port number:");
         JLabel nameLabel     = new JLabel("Enter your username:");
+        JLabel playerCountLabel = new JLabel("Enter your number of players:");
         JTextField portField = new JTextField();
         JTextField nameField = new JTextField();
+        JTextField playerCountField = new JTextField();
         JButton doneButton   = new JButton("Done");
         JButton cancelButton = new JButton("Cancel");
 
@@ -156,6 +158,8 @@ public class Client implements Runnable
         inputPanel.add(portField);
         inputPanel.add(nameLabel);
         inputPanel.add(nameField);
+        inputPanel.add(playerCountLabel);
+        inputPanel.add(playerCountField);
         buttonPanel.add(cancelButton);
         buttonPanel.add(doneButton);
 
@@ -179,6 +183,7 @@ public class Client implements Runnable
             {   try {
                     int port = Integer.parseInt(portField.getText());
                     String username = nameField.getText();
+                    int playerCount =  Integer.parseInt(playerCountField.getText());
 
                     Client client = new Client("localhost", port);
                     if (client.connect()) {
@@ -187,7 +192,7 @@ public class Client implements Runnable
 
                         frame.dispose();
                         //Spieletisch anzeigen
-                        Gametable gametable = new Gametable(client,username);
+                        Gametable gametable = new Gametable(client,username, playerCount);
                         gametable.setVisible(true);
                         packetHandler.setGametable(gametable);
                     }

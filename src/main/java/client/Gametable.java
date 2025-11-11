@@ -13,15 +13,17 @@ import java.util.List;
 public class Gametable extends JFrame {
     private Client client;
     private String username;
+    private int playerCount;
 
     private JPanel mainPanel; //Hauptpanel
     private JPanel playerHandPanel;//Panel der eigenen Hand ("issue: Es können nur die eigenen Karten gesehen werden")
     private JPanel opponentPanels; //andere Spieler
     private JPanel cardsTextPanel;
 
-    public Gametable(Client client, String username) {
+    public Gametable(Client client, String username, int playerCount) {
         this.client = client;
         this.username = username;
+        this.playerCount = playerCount;
 
         openUI();
 
@@ -67,7 +69,7 @@ public class Gametable extends JFrame {
         JButton startButton = new JButton("Start");
         startButton.addActionListener(e -> {
             System.out.println("Starting Game");
-            client.sendObject(new StartGamePacket(4));
+            client.sendObject(new StartGamePacket(playerCount));
         });
 
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));

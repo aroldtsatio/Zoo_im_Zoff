@@ -47,6 +47,7 @@ public class ClientsHandler {
         // TODO Handle playersCount > clients.size()
         Deck deck = new Deck();
         ArrayList<ArrayList<Card>> cardsInHand = deck.dealCards(playersCount);
+        System.out.println("Starting game with " + playersCount + " players");
         int i = 0;
         for(ClientHandler client : clients.values()){
             client.send(new InitialHandPacket(cardsInHand.get(i)));
