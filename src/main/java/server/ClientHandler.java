@@ -8,21 +8,24 @@ import java.net.Socket;
 
 public class ClientHandler implements Runnable{
     
+    private final ClientsHandler clientsHandler;
     private Socket clientSocket;
     private ObjectInputStream inStream;
     private ObjectOutputStream outStream;
+    private int id;
 
 
-    public ClientHandler(Socket socket, ObjectOutputStream outStream){
+    public ClientHandler(Socket socket, ClientsHandler clientsHandler){
         this.clientSocket = socket;
-        this.outStream = outStream;
+        this.clientsHandler = clientsHandler;
+        this.id = clientsHandler.addClient(this);
     }
 
     @Override
     public void run(){
         try {
+            outStream = new ObjectOutputStream(clientSocket.getOutputStream());
             inStream = new ObjectInputStream(clientSocket.getInputStream()); 
-            // outStream = new ObjectOutputStream(clientSocket.getOutputStream());
 
             Object objReceived;
             while((objReceived = inStream.readObject()) != null){
@@ -34,7 +37,7 @@ public class ClientHandler implements Runnable{
                 }
             }
         } catch (EOFException e) {
-            System.out.println("Client " + clientSocket.getInetAddress().getHostAddress()+ " left chat");
+            clientsHandler.removeClient(this.id);
         } catch (IOException | ClassNotFoundException e) {
             e.printStackTrace();
         } finally {
@@ -42,8 +45,17 @@ public class ClientHandler implements Runnable{
         }
     }
     
-    public void send(Object obj) throws IOException{
-        outStream.writeObject(obj);
-        outStream.flush();
+    public void send(Object obj){
+        try{
+            outStream.writeObject(obj);
+            outStream.flush();
+        }catch(IOException e){
+            System.out.println("could not send message to Client " + id);
+            e.printStackTrace();
+        }
+    }
+
+    public String getIP(){
+        return clientSocket.getInetAddress().getHostAddress();
     }
 }
