@@ -136,12 +136,6 @@ public class Deck {
         for(int i=0;i<1;i++) {
             cards.add(new Card(12,"Chamäleon",enemies));
         }
-
-        for(Card card:cards) {
-            System.out.println("ID: " + card.getId() + ", Name: " +  card.getName());
-        }
-
-        this.cards = cards;
     }
 
    public ArrayList<ArrayList<Card>> dealCards(int playersCount){
