@@ -1,5 +1,7 @@
 package client;
 
+import packets.StartGamePacket;
+
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.WindowAdapter;
@@ -63,6 +65,7 @@ public class Gametable extends JFrame {
         JButton startButton = new JButton("Start");
         startButton.addActionListener(e -> {
             System.out.println("Test");
+            client.sendObject(new StartGamePacket());
         });
 
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
