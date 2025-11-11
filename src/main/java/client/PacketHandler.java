@@ -22,7 +22,6 @@ public class PacketHandler
             //PlayerHand var = new PlayerHand(initialHandPacket.getCards());
             //gametable.updateCards(var.getCards());
             gametable.updateCards(initialHandPacket.getCards());
-            System.out.println("Cards received");
         }
 
     }
