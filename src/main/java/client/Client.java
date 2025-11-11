@@ -181,7 +181,6 @@ public class Client implements Runnable
                     String username = nameField.getText();
 
                     Client client = new Client("localhost", port);
-                    client.connect();
                     if (client.connect()) {
                         //packet senden?
 
