@@ -16,11 +16,20 @@ public class ServerConnectionTest {
     private int port;
     private Server server;
 
+    private void sleepOneSecond(){
+        try {
+            Thread.sleep(100);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+    }
+
     @BeforeEach
     public void startServer(){
         port = 1025;
         server = new Server(port);
         server.startServer();
+        sleepOneSecond();
     }
 
     @AfterEach
