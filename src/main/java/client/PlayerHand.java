@@ -3,7 +3,6 @@ package client;
 import java.util.ArrayList;
 import assets.*;
 
-
 public class PlayerHand {
     private ArrayList<Card> cards;
 
