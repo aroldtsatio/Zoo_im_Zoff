@@ -1,19 +1,18 @@
 package server;
 
 import java.util.ArrayList;
-import java.util.List;
 
 import assets.Card;
 
 public class Deck {
-    private List<Card> cards;
+    private ArrayList<Card> cards;
 
     public Deck(){
         cardsInit();
     }
 
     private void cardsInit() {
-        ArrayList<Card> cards = new ArrayList<>();
+        cards = new ArrayList<>();
         ArrayList<Integer> enemies = new ArrayList<>();
         
         //Maus(0)
