@@ -52,7 +52,6 @@ public class Gametable extends JFrame {
 
     }
 
-
     private void createMainArea() {
         mainPanel = new JPanel();
         mainPanel.setBackground(Color.LIGHT_GRAY);
@@ -82,8 +81,6 @@ public class Gametable extends JFrame {
 
         add(playerHandPanel, BorderLayout.SOUTH);
 
-
-
     }
 
     private void createOpponentPanels() {
@@ -93,11 +90,9 @@ public class Gametable extends JFrame {
         opponentPanels.setLayout(new GridLayout(1,7, 10, 0));
         opponentPanels.add(new JLabel("Deine Gegner:"));
 
-
         add(opponentPanels, BorderLayout.NORTH);
 
     }
-
 
     private void playCard(String cardName) {
         //Packet erstellen und senden
@@ -115,5 +110,4 @@ public class Gametable extends JFrame {
         playerHandPanel.revalidate();
         playerHandPanel.repaint();
     }
-
 }
