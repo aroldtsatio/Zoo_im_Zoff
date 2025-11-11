@@ -176,9 +176,27 @@ public class Client implements Runnable
 
         doneButton.addActionListener(new ActionListener(){
             public void actionPerformed(ActionEvent event)
-            {
-                //TODO: user has confirmed data,
-                //proceed with connection attempt to server
+            {   try {
+                    int port = Integer.parseInt(portField.getText());
+                    String username = nameField.getText();
+
+                    Client client = new Client("localhost", port);
+                    client.connect();
+                    if (client.connect()) {
+                        //packet senden?
+
+                        frame.dispose();
+                        //Spieletisch anzeigen
+                        Gametable gametable = new Gametable(client,username);
+                        gametable.setVisible(true);
+
+                    }
+                    else {
+                        System.out.println("Failed to connect to the server.");
+                    }
+                } catch (NumberFormatException e) {
+                    System.out.println(e.getMessage());
+                }
             }
         });
     }

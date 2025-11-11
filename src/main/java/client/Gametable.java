@@ -1,0 +1,85 @@
+package client;
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.util.ArrayList;
+import java.util.List;
+
+public class Gametable extends JFrame {
+    private Client client;
+    private String username;
+
+    private JPanel mainPanel; //Hauptpanel
+    private JPanel playerHandPanel;//Panel der eigenen Hand ("issue: Es können nur die eigenen Karten gesehen werden")
+    private JPanel opponentPanels; //andere Spieler
+
+    public Gametable(Client client, String username) {
+        this.client = client;
+        this.username = username;
+
+        openUI();
+
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                client.close();
+                //system.exit(0); von intellij vorgeschlagen
+            }
+        });
+
+        //cient.getPacketHandler().setGameTable(this);
+
+    }
+    public void openUI() {
+        setTitle("Gametable von " + username);
+        setSize(1200,800);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLayout(new BorderLayout(10,10));
+
+        createMainArea();
+        createPlayerHandPanel();
+        createOpponentPanels();
+
+        getContentPane().setBackground(Color.GREEN);
+
+    }
+
+
+    private void createMainArea() {
+        mainPanel = new JPanel();
+        mainPanel.setBackground(Color.LIGHT_GRAY);
+        add(mainPanel, BorderLayout.CENTER);
+    }
+
+    private void createPlayerHandPanel() {
+        playerHandPanel = new JPanel();
+        playerHandPanel.setBackground(Color.WHITE);
+        //Bsp
+        /*
+        for (int i = 1; i <= 5, i++) {
+            final Card card = new Card(i);
+        }
+        */
+
+        add(playerHandPanel, BorderLayout.SOUTH);
+
+    }
+
+    private void createOpponentPanels() {
+        opponentPanels = new JPanel();
+        opponentPanels.setBackground(Color.WHITE);
+        add(opponentPanels, BorderLayout.NORTH);
+    }
+
+
+    private void playCard(String cardName) {
+        //Packet erstellen und senden
+        //PlayCardPacket packet = new PlayCardPacket(username, card);
+        //client.sendObject(packet);
+
+
+    }
+
+}
