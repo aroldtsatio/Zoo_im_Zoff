@@ -42,9 +42,9 @@ public class ClientsHandler {
         return clients.size();
     }
 
-    public void startGame(){
+    public void startGame(int playersCount){
         Deck deck = new Deck();
-        ArrayList<ArrayList<Card>> cardsInHand = deck.dealCards(getClientCount());
+        ArrayList<ArrayList<Card>> cardsInHand = deck.dealCards(playersCount);
         for(ClientHandler client : clients.values()){
             client.send(message);
         }

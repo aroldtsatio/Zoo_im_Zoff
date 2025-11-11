@@ -35,9 +35,9 @@ public class ClientHandler implements Runnable{
                     System.out.println("Received text: " + textReceived);
                     send(objReceived);
                 }else{
-                    if(objReceived instanceof StartGamePacket){
+                    if(objReceived instanceof StartGamePacket startGamePacket){
                         System.out.println("Game has started");
-                        clientsHandler.startGame();
+                        clientsHandler.startGame(startGamePacket.getPlayersCount());
                     }
                     // TODO
                 }
