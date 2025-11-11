@@ -9,7 +9,7 @@ public class StartGamePacket implements Serializable{
     public StartGamePacket(int playersCount){
         this.playersCount = playersCount;
     }
-    
+
     public int getPlayersCount(){
         return playersCount;
     }
