@@ -1,6 +1,7 @@
 package client;
 
 import assets.Card;
+import packets.PlayCardPacket;
 import packets.StartGamePacket;
 
 import javax.swing.*;
@@ -25,17 +26,24 @@ public class Gametable extends JFrame {
         this.username = username;
         this.playerCount = playerCount;
 
+
+
+
         openUI();
+
 
         addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
                 client.close();
                 //system.exit(0); von intellij vorgeschlagen
+
             }
         });
 
-        //cient.getPacketHandler().setGameTable(this);
+        client.getPacketHandler().setGametable(this);
+
+
 
     }
     public void openUI() {
@@ -62,8 +70,9 @@ public class Gametable extends JFrame {
     private void createPlayerHandPanel() {
         playerHandPanel = new JPanel();
         playerHandPanel.setBackground(Color.WHITE);
-        playerHandPanel.setPreferredSize(new Dimension(1200,300));
+        playerHandPanel.setPreferredSize(new Dimension(1200, 300));
         playerHandPanel.setLayout(new BorderLayout());
+
 
         JButton startButton = new JButton("Start");
         startButton.addActionListener(e -> {
@@ -74,14 +83,19 @@ public class Gametable extends JFrame {
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         buttonPanel.add(startButton);
 
-        playerHandPanel.add(buttonPanel, BorderLayout.NORTH);
 
         cardsTextPanel = new JPanel();
         cardsTextPanel.setBackground(Color.WHITE);
+        cardsTextPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 10, 10));
+
+
+        playerHandPanel.add(buttonPanel, BorderLayout.NORTH);
+        playerHandPanel.add(cardsTextPanel, BorderLayout.CENTER);
 
         add(playerHandPanel, BorderLayout.SOUTH);
-
     }
+
+
 
     private void createOpponentPanels() {
         opponentPanels = new JPanel();
@@ -96,18 +110,44 @@ public class Gametable extends JFrame {
 
     private void playCard(String cardName) {
         //Packet erstellen und senden
+        System.out.println("Playing card: " + cardName);
+        client.sendObject(new PlayCardPacket(cardName));
         //PlayCardPacket packet = new PlayCardPacket(username, card);
         //client.sendObject(packet);
+
     }
 
     public void updateCards(ArrayList<Card> cards) {
-        String cardsString = cards.toString();
-        System.out.println("Cards received: " + cardsString);
-        JTextField textField = new JTextField(cardsString);
-        textField.setEditable(false);
-        playerHandPanel.removeAll();
-        playerHandPanel.add(textField, BorderLayout.CENTER);
-        playerHandPanel.revalidate();
-        playerHandPanel.repaint();
+        System.out.println("Cards received: " + cards);
+
+        cardsTextPanel.removeAll();
+        cardsTextPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 10, 10));
+
+
+        for (Card card : cards) {
+            JButton cardButton = new JButton(card.getName());
+            cardButton.setPreferredSize(new Dimension(100, 150));
+            cardButton.setFont(new Font("Arial", Font.BOLD, 12));
+            cardButton.setBackground(Color.YELLOW);
+            cardButton.setBorder(BorderFactory.createLineBorder(Color.BLACK, 2));
+
+
+            cardButton.addActionListener(e -> playCard(card.getName()));
+
+            cardsTextPanel.add(cardButton);
+        }
+
+        cardsTextPanel.revalidate();
+        cardsTextPanel.repaint();
     }
+    public void cardWasPlayed(String cardName) {
+        mainPanel.removeAll();
+        JLabel lbl = new JLabel("Playing card: " + cardName);
+        lbl.setFont(new Font("Arial", Font.BOLD, 24));
+        mainPanel.add(lbl);
+        mainPanel.revalidate();
+        mainPanel.repaint();
+    }
+
 }
+

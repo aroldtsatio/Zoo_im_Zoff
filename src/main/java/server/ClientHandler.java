@@ -1,5 +1,6 @@
 package server;
 
+import packets.PlayCardPacket;
 import packets.StartGamePacket;
 
 import java.io.EOFException;
@@ -37,7 +38,10 @@ public class ClientHandler implements Runnable{
                         System.out.println("Game has started");
                         clientsHandler.startGame(startGamePacket.getPlayersCount());
                     }
-                    // TODO
+                    else if(objReceived instanceof PlayCardPacket playPacket) {
+                        System.out.println("Player " + id + " played: " + playPacket.getCardName());
+                        clientsHandler.broadcast(playPacket);
+                    }
                 }
             }
         } catch (EOFException e) {
@@ -48,6 +52,8 @@ public class ClientHandler implements Runnable{
             try { clientSocket.close(); } catch (IOException ignored) {}
         }
     }
+
+
 
     public void send(Object obj){
         try{

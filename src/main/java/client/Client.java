@@ -27,7 +27,7 @@ public class Client implements Runnable
     private Socket socket;
     private ObjectInputStream  inStream;
     private ObjectOutputStream outStream;
-    private static PacketHandler packetHandler;
+    private  PacketHandler packetHandler;
     private Object lastReceivedMessage;
     private boolean running = false;
 
@@ -59,6 +59,10 @@ public class Client implements Runnable
             e.printStackTrace();
             return false;
         }
+
+    }
+    public PacketHandler getPacketHandler() {
+        return packetHandler;
     }
 
     public void close()
@@ -105,6 +109,8 @@ public class Client implements Runnable
             e.printStackTrace();
         }
     }
+
+
 
     @Override
     public void run()
@@ -178,14 +184,14 @@ public class Client implements Runnable
 
                     Client client = new Client("localhost", port);
                     if (client.connect()) {
-                        client.sendObject(new ConnectPlayerPacket());
+                        client.sendObject(new ConnectPlayerPacket(username));
 
                         frame.dispose();
                         //Spieletisch anzeigen
                         // TODO: move playerCount (4 here) to being managed by the lobby
                         Gametable gametable = new Gametable(client,username,4);
                         gametable.setVisible(true);
-                        packetHandler.setGametable(gametable);
+                        client.getPacketHandler().setGametable(gametable);
                     }
                     else {
                         System.out.println("Failed to connect to the server.");
