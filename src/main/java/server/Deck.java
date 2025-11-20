@@ -14,8 +14,7 @@ public class Deck {
     }
 
     private void cardsInit() {
-        this.cards = new ArrayList<>();
-        ArrayList<Card> cards = new ArrayList<>();
+        cards = new ArrayList<>();
         ArrayList<Integer> enemies = new ArrayList<>();
 
         //Maus(0)
