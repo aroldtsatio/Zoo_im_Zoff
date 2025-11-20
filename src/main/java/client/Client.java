@@ -142,24 +142,16 @@ public class Client implements Runnable
         final JFrame frame   = new JFrame();
         JPanel inputPanel    = new JPanel();
         JPanel buttonPanel   = new JPanel();
-        JLabel portLabel     = new JLabel("Enter server port number:");
         JLabel nameLabel     = new JLabel("Enter your username:");
-        JLabel playerCountLabel = new JLabel("Enter your number of players:");
-        JTextField portField = new JTextField();
         JTextField nameField = new JTextField();
-        JTextField playerCountField = new JTextField();
         JButton doneButton   = new JButton("Done");
         JButton cancelButton = new JButton("Cancel");
 
         inputPanel.setLayout(new BoxLayout(inputPanel, BoxLayout.PAGE_AXIS));
         buttonPanel.setLayout(new FlowLayout());
 
-        inputPanel.add(portLabel);
-        inputPanel.add(portField);
         inputPanel.add(nameLabel);
         inputPanel.add(nameField);
-        inputPanel.add(playerCountLabel);
-        inputPanel.add(playerCountField);
         buttonPanel.add(cancelButton);
         buttonPanel.add(doneButton);
 
@@ -181,18 +173,17 @@ public class Client implements Runnable
         doneButton.addActionListener(new ActionListener(){
             public void actionPerformed(ActionEvent event)
             {   try {
-                    int port = Integer.parseInt(portField.getText());
+                    int port = 1234;
                     String username = nameField.getText();
-                    int playerCount =  Integer.parseInt(playerCountField.getText());
 
                     Client client = new Client("localhost", port);
                     if (client.connect()) {
-                        //packet senden?
                         client.sendObject(new ConnectPlayerPacket());
 
                         frame.dispose();
                         //Spieletisch anzeigen
-                        Gametable gametable = new Gametable(client,username, playerCount);
+                        // TODO: move playerCount (4 here) to being managed by the lobby
+                        Gametable gametable = new Gametable(client,username,4);
                         gametable.setVisible(true);
                         packetHandler.setGametable(gametable);
                     }
