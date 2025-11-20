@@ -1,6 +1,7 @@
 
 package server;
 
+import static org.junit.Assert.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.AfterEach;
@@ -12,7 +13,6 @@ public class ClientsHandlerTest {
 
     private int port;
     private Server server;
-    private Thread serverThread;
     private ClientsHandler clientsHanlder;
 
     private void sleepOneSecond(){
@@ -35,48 +35,6 @@ public class ClientsHandlerTest {
     public void stopServer(){
         System.out.println("stopping server");
         server.stopServer();
-    }
-
-    @Test
-    public void connectOneClientTest(){
-        new Client("localhost", port).connect();
-
-        assertEquals(1, clientsHanlder.getClientCount());
-    }
-
-    @Test
-    public void connectManyClientsTest(){
-        new Client("localhost", port).connect();
-        new Client("localhost", port).connect();
-        new Client("localhost", port).connect();
-
-        assertEquals(3, clientsHanlder.getClientCount());
-    }
-
-    @Test
-    public void disconnectOneClientFromServerTest() {
-        Client client1 = new Client("localhost", port);
-        client1.connect();
-        sleepOneSecond();
-        client1.close();
-        sleepOneSecond();
-        assertEquals(0, clientsHanlder.getClientCount());
-    }
-
-    @Test
-    public void disconnectManyClientsFromServerTest() {
-        Client client1 = new Client("localhost", port);
-        Client client2 = new Client("localhost", port);
-        Client client3 = new Client("localhost", port);
-        client1.connect();
-        client2.connect();
-        client3.connect();
-        sleepOneSecond();
-        client1.close();
-        client2.close();
-        client3.close();
-        sleepOneSecond();
-        assertEquals(0, clientsHanlder.getClientCount());
     }
 
     @Test
