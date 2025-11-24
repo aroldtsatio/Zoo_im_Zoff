@@ -4,6 +4,7 @@
 
 The Server/Client structure is there.
 There's a functional server that can connect clients and they can communicate by sending packets.
+The Server runs on an SCI server, clients connect to a fixed hostname.
 The Client Prototype GUI/functionality is there.
 A game can be started and the Cards are dealt.
 The Cards have properties like Name & enemies, by which they can be beaten.
@@ -36,9 +37,5 @@ To run the client application from the command line:
 java -jar ./target/Client-runnable.jar
 ```
 
-To run the server application from the command line:
-```shell
-java -jar ./target/Server-runnable.jar
-```
-
-The server connects automatically to port 1234.
+You don't need to run the server, the tests will do so locally and the actual server is deployed.
+The client connects automatically to a fixed hostname/port.
