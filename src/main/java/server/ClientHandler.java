@@ -1,5 +1,6 @@
 package server;
 
+import packets.DisconnectPlayerPacket;
 import packets.StartGamePacket;
 
 import java.io.EOFException;
@@ -32,13 +33,15 @@ public class ClientHandler implements Runnable{
                 if(objReceived instanceof String textReceived){
                     System.out.println("Received text: " + textReceived);
                     send(objReceived);
-                }else{
-                    if(objReceived instanceof StartGamePacket startGamePacket){
-                        System.out.println("Game has started");
-                        clientsHandler.startGame(startGamePacket.getPlayersCount());
-                    }
-                    // TODO
                 }
+                else if(objReceived instanceof DisconnectPlayerPacket p){
+                    clientsHandler.removeClient(this.id);
+                }
+                else if(objReceived instanceof StartGamePacket startGamePacket){
+                    System.out.println("Game has started");
+                    clientsHandler.startGame(startGamePacket.getPlayersCount());
+                }
+                // TODO
             }
         } catch (EOFException e) {
             clientsHandler.removeClient(this.id);

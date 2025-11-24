@@ -11,12 +11,12 @@ public class PacketHandler
         if(packet instanceof ConnectPlayerPacket)
         {
             ConnectPlayerPacket connPack = (ConnectPlayerPacket)packet;
-            //TODO: handle player connection via PlayerHandler
+            //TODO: (@Fede) handle connection of other players to lobby
         }
         else if(packet instanceof DisconnectPlayerPacket)
         {
             DisconnectPlayerPacket removePack = (DisconnectPlayerPacket)packet;
-            //TODO: handle player disconnect via PlayerHandler
+            //TODO: (@Fede) handle player disconnect in lobby
         }
         else if(packet instanceof InitialHandPacket initialHandPacket){
             //PlayerHand var = new PlayerHand(initialHandPacket.getCards());

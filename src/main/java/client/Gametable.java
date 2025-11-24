@@ -65,6 +65,9 @@ public class Gametable extends JFrame {
         playerHandPanel.setPreferredSize(new Dimension(1200,300));
         playerHandPanel.setLayout(new BorderLayout());
 
+        // FIX: (@Daniel) this needs to be moved to a "READY" button
+        // that all players have to press (maybe add PlayerReadyPacket).
+        // Don't give a single client the power to start the game.
         JButton startButton = new JButton("Start");
         startButton.addActionListener(e -> {
             System.out.println("Starting Game");

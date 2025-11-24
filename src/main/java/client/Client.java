@@ -179,11 +179,11 @@ public class Client implements Runnable
                     if (client.connect()) {
                         client.sendObject(new ConnectPlayerPacket());
 
-                        //TODO: handle lobby selection
+                        // TODO: (@Fede) handle lobby selection
 
                         frame.dispose();
                         //Spieletisch anzeigen
-                        // TODO: move playerCount (4 here) to being managed by the lobby
+                        // TODO: (@Fede) move playerCount (4 here) to being managed by the lobby
                         Gametable gametable = new Gametable(client,username,4);
                         gametable.setVisible(true);
                         packetHandler.setGametable(gametable);
