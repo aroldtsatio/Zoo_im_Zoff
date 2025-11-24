@@ -11,7 +11,8 @@ import client.Client;
 
 public class ClientsHandlerTest {
 
-    private int port;
+    private String host;
+    private int    port;
     private Server server;
     private ClientsHandler clientsHanlder;
 
@@ -25,7 +26,8 @@ public class ClientsHandlerTest {
 
     @BeforeEach
     public void startServerAndClientsHandler(){
-        port = 1025;
+        host = "localhost";
+        port = 1234;
         server = new Server(port);
         server.startServer();
         clientsHanlder = server.getClientsHandler();
