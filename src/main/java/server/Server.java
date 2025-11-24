@@ -16,7 +16,6 @@ public class Server{
     private ServerSocket serverSocket;
     private boolean running = false;
     Thread thread;
-    private ArrayList<Card> cardsToDraw = new ArrayList<>();
 
     public Server(int _port){
         this.port = _port;

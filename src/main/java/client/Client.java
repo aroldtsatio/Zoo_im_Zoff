@@ -179,6 +179,8 @@ public class Client implements Runnable
                     if (client.connect()) {
                         client.sendObject(new ConnectPlayerPacket());
 
+                        //TODO: handle lobby selection
+
                         frame.dispose();
                         //Spieletisch anzeigen
                         // TODO: move playerCount (4 here) to being managed by the lobby
@@ -194,5 +196,6 @@ public class Client implements Runnable
                 }
             }
         });
+
     }
 }
