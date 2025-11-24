@@ -27,7 +27,7 @@ public class Client implements Runnable
     private Socket socket;
     private ObjectInputStream  inStream;
     private ObjectOutputStream outStream;
-    private static PacketHandler packetHandler;
+    private PacketHandler packetHandler;
     private Object lastReceivedMessage;
     private boolean running = false;
 
@@ -59,6 +59,10 @@ public class Client implements Runnable
             e.printStackTrace();
             return false;
         }
+
+    }
+    public PacketHandler getPacketHandler() {
+        return packetHandler;
     }
 
     public void close()
@@ -98,7 +102,8 @@ public class Client implements Runnable
         }
         catch(SocketException e)
         {
-            System.out.println("could not send packet");
+            System.out.println("could not send packet:");
+            System.out.println(packet);
         }
         catch(IOException e)
         {
@@ -174,10 +179,14 @@ public class Client implements Runnable
             public void actionPerformed(ActionEvent event)
             {   try {
                     String username = nameField.getText();
+                    final String hostname = "scilab-0047.informatik.uni-kl.de";
+                    final int port = 1234;
 
                     Client client = new Client("scilab-0047.informatik.uni-kl.de", 1234);
                     if (client.connect()) {
-                        client.sendObject(new ConnectPlayerPacket());
+                        client.sendObject(new ConnectPlayerPacket(username));
+
+                        //TODO: handle lobby selection
 
                         // TODO: (@Fede) handle lobby selection
 
@@ -186,10 +195,10 @@ public class Client implements Runnable
                         // TODO: (@Fede) move playerCount (4 here) to being managed by the lobby
                         Gametable gametable = new Gametable(client,username,4);
                         gametable.setVisible(true);
-                        packetHandler.setGametable(gametable);
+                        client.getPacketHandler().setGametable(gametable);
                     }
                     else {
-                        System.out.println("Failed to connect to the server.");
+                        System.out.printf("Failed to connect to the server: %s:%i\n", hostname, port);
                     }
                 } catch (NumberFormatException e) {
                     System.out.println(e.getMessage());
