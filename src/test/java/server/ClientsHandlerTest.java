@@ -29,8 +29,10 @@ public class ClientsHandlerTest {
         host = "localhost";
         port = 1234;
         server = new Server(port);
-        server.startServer();
         clientsHandler = server.getClientsHandler();
+
+        server.startServer();
+        sleepOneSecond();
     }
 
     @AfterEach
@@ -43,6 +45,7 @@ public class ClientsHandlerTest {
     public void connectOneClientTest(){
         new Client("localhost", port).connect();
 
+        sleepOneSecond();
         assertEquals(1, clientsHandler.getClientCount());
     }
 
@@ -52,6 +55,7 @@ public class ClientsHandlerTest {
         new Client("localhost", port).connect();
         new Client("localhost", port).connect();
 
+        sleepOneSecond();
         assertEquals(3, clientsHandler.getClientCount());
     }
 
