@@ -14,11 +14,11 @@ public class ClientsHandlerTest {
     private String host;
     private int    port;
     private Server server;
-    private ClientsHandler clientsHanlder;
+    private ClientsHandler clientsHandler;
 
     private void sleepOneSecond(){
         try {
-            Thread.sleep(100);
+            Thread.sleep(1000);
         } catch (InterruptedException e) {
             e.printStackTrace();
         }
@@ -30,7 +30,7 @@ public class ClientsHandlerTest {
         port = 1234;
         server = new Server(port);
         server.startServer();
-        clientsHanlder = server.getClientsHandler();
+        clientsHandler = server.getClientsHandler();
     }
 
     @AfterEach
@@ -43,7 +43,7 @@ public class ClientsHandlerTest {
     public void connectOneClientTest(){
         new Client("localhost", port).connect();
 
-        assertEquals(1, clientsHanlder.getClientCount());
+        assertEquals(1, clientsHandler.getClientCount());
     }
 
     @Test
@@ -52,7 +52,7 @@ public class ClientsHandlerTest {
         new Client("localhost", port).connect();
         new Client("localhost", port).connect();
 
-        assertEquals(3, clientsHanlder.getClientCount());
+        assertEquals(3, clientsHandler.getClientCount());
     }
 
     @Test
@@ -62,7 +62,7 @@ public class ClientsHandlerTest {
         sleepOneSecond();
         client1.close();
         sleepOneSecond();
-        assertEquals(0, clientsHanlder.getClientCount());
+        assertEquals(0, clientsHandler.getClientCount());
     }
 
     @Test
@@ -78,7 +78,7 @@ public class ClientsHandlerTest {
         client2.close();
         client3.close();
         sleepOneSecond();
-        assertEquals(0, clientsHanlder.getClientCount());
+        assertEquals(0, clientsHandler.getClientCount());
     }
 
     @Test
@@ -87,7 +87,7 @@ public class ClientsHandlerTest {
         client1.connect();
 
         String msg = "MESSAGE_TO_SEND";
-        clientsHanlder.sendMessage(msg, 1);
+        clientsHandler.sendMessage(msg, 1);
 
         assertTrue(client1.connect());
 
@@ -106,7 +106,7 @@ public class ClientsHandlerTest {
         client3.connect();
 
         String msg = "MESSAGE_TO_BROADCAST";
-        clientsHanlder.broadcast(msg);
+        clientsHandler.broadcast(msg);
         sleepOneSecond();
         assertEquals(msg, client1.getLastReceivedMessage());
         assertEquals(msg, client2.getLastReceivedMessage());
