@@ -34,24 +34,18 @@ public class ClientHandler implements Runnable{
                 if(objReceived instanceof String textReceived){
                     System.out.println("Received text: " + textReceived);
                     send(objReceived);
-                }else{
-                    if(objReceived instanceof StartGamePacket startGamePacket){
-                        System.out.println("Game has started");
-                        clientsHandler.startGame(startGamePacket.getPlayersCount());
-                    }
-                    else if(objReceived instanceof PlayCardPacket playPacket) {
-                        System.out.println("Player " + id + " played: " + playPacket.getCardName());
-                        clientsHandler.broadcast(playPacket);
-                    }
-                }
-                else if(objReceived instanceof DisconnectPlayerPacket p){
-                    clientsHandler.removeClient(this.id);
                 }
                 else if(objReceived instanceof StartGamePacket startGamePacket){
                     System.out.println("Game has started");
                     clientsHandler.startGame(startGamePacket.getPlayersCount());
                 }
-                // TODO
+                else if(objReceived instanceof PlayCardPacket playPacket) {
+                    System.out.println("Player " + id + " played: " + playPacket.getCardName());
+                    clientsHandler.broadcast(playPacket);
+                }
+                else if(objReceived instanceof DisconnectPlayerPacket p){
+                    clientsHandler.removeClient(this.id);
+                }
             }
         } catch (EOFException e) {
             clientsHandler.removeClient(this.id);
@@ -61,8 +55,6 @@ public class ClientHandler implements Runnable{
             try { clientSocket.close(); } catch (IOException ignored) {}
         }
     }
-
-
 
     public void send(Object obj){
         try{
