@@ -27,7 +27,7 @@ public class Client implements Runnable
     private Socket socket;
     private ObjectInputStream  inStream;
     private ObjectOutputStream outStream;
-    private  PacketHandler packetHandler;
+    private PacketHandler packetHandler;
     private Object lastReceivedMessage;
     private boolean running = false;
 
@@ -102,15 +102,14 @@ public class Client implements Runnable
         }
         catch(SocketException e)
         {
-            System.out.println("could not send packet");
+            System.out.println("could not send packet:");
+            System.out.println(packet);
         }
         catch(IOException e)
         {
             e.printStackTrace();
         }
     }
-
-
 
     @Override
     public void run()
@@ -180,10 +179,14 @@ public class Client implements Runnable
             public void actionPerformed(ActionEvent event)
             {   try {
                     String username = nameField.getText();
+                    final String hostname = "scilab-0047.informatik.uni-kl.de";
+                    final int port = 1234;
 
-                    Client client = new Client("scilab-0047.informatik.uni-kl.de", 1234);
+                    Client client = new Client(hostname, port);
                     if (client.connect()) {
                         client.sendObject(new ConnectPlayerPacket(username));
+
+                        //TODO: handle lobby selection
 
                         frame.dispose();
                         //Spieletisch anzeigen
@@ -193,12 +196,13 @@ public class Client implements Runnable
                         client.getPacketHandler().setGametable(gametable);
                     }
                     else {
-                        System.out.println("Failed to connect to the server.");
+                        System.out.printf("Failed to connect to the server: %s:%i\n", hostname, port);
                     }
                 } catch (NumberFormatException e) {
                     System.out.println(e.getMessage());
                 }
             }
         });
+
     }
 }
