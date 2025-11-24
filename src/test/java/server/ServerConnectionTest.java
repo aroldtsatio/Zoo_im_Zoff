@@ -26,7 +26,7 @@ public class ServerConnectionTest {
 
     @BeforeEach
     public void startServer(){
-        port = 1025;
+        port = 1234;
         server = new Server(port);
         server.startServer();
         sleepOneSecond();

@@ -173,10 +173,9 @@ public class Client implements Runnable
         doneButton.addActionListener(new ActionListener(){
             public void actionPerformed(ActionEvent event)
             {   try {
-                    int port = 1234;
                     String username = nameField.getText();
 
-                    Client client = new Client("localhost", port);
+                    Client client = new Client("scilab-0047.informatik.uni-kl.de", 1234);
                     if (client.connect()) {
                         client.sendObject(new ConnectPlayerPacket());
 
