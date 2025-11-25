@@ -1,15 +1,15 @@
 package server;
 
-import packets.DisconnectPlayerPacket;
-import packets.PlayCardPacket;
-import packets.StartGamePacket;
-import packets.InitialHandPacket;
+import assets.Card;
+import packets.*;
 
 import java.io.EOFException;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
+import java.util.ArrayList;
+import java.util.List;
 
 public class ClientHandler implements Runnable{
     private final ClientsHandler clientsHandler;
@@ -17,6 +17,9 @@ public class ClientHandler implements Runnable{
     private ObjectInputStream inStream;
     private ObjectOutputStream outStream;
     private int id;
+    private String name;
+    private Boolean inGame = false;
+    private final ArrayList<Card> hand = new ArrayList<>();
 
     public ClientHandler(Socket socket, ClientsHandler clientsHandler){
         this.clientSocket = socket;
@@ -36,8 +39,12 @@ public class ClientHandler implements Runnable{
                     System.out.println("Received text: " + textReceived);
                     send(objReceived);
                 }
+                else if(objReceived instanceof ConnectPlayerPacket connectPlayerPacket){
+                    name = connectPlayerPacket.name;
+                }
                 else if(objReceived instanceof StartGamePacket startGamePacket){
                     System.out.println("Game has started");
+                    inGame = true;
                     clientsHandler.startGame(startGamePacket.getPlayersCount());
                 }
                 else if(objReceived instanceof PlayCardPacket playPacket) {
@@ -77,5 +84,12 @@ public class ClientHandler implements Runnable{
 
     public String getIP(){
         return clientSocket.getInetAddress().getHostAddress();
+    }
+
+    public void setCardsInHand(ArrayList<Card> cardsInHand){
+        hand.clear();
+        hand.addAll(cardsInHand);
+        send(new InitialHandPacket(this.hand));
+        System.out.println("Sent to client " + getIP() + ": " + cardsInHand);
     }
 }
