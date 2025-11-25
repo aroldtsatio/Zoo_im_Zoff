@@ -2,6 +2,7 @@ package server;
 
 import assets.Card;
 import assets.Deck;
+import assets.Hand;
 import packets.*;
 
 import java.io.EOFException;
@@ -20,7 +21,7 @@ public class ClientHandler implements Runnable{
     private int id;
     private String name;
     private Boolean inGame = false;
-    private final ArrayList<Integer> hand = new ArrayList<>();
+    private Hand hand;
 
     public ClientHandler(Socket socket, ClientsHandler clientsHandler){
         this.clientSocket = socket;
@@ -60,7 +61,7 @@ public class ClientHandler implements Runnable{
                         send(new InvalidCardPacket());
                     }else{
                         System.out.println("Card accepted: " + cardName);
-                        hand.remove(cardId);
+                        hand.removeCard(cardId);
                         clientsHandler.nextPlayer();
                         clientsHandler.broadcast(playPacket);
                     }
@@ -93,17 +94,12 @@ public class ClientHandler implements Runnable{
     }
 
     public void setCardsInHand(ArrayList<Integer> cardsInHand){
-        hand.clear();
-        hand.addAll(cardsInHand);
-        send(new InitialHandPacket(hand));
-        System.out.println("Sent to Player " + name + ": " + getCardsInHandNames());
+        hand = new Hand(cardsInHand);
+        send(new InitialHandPacket(cardsInHand));
+        System.out.println("Sent to Player " + name + ": " + hand.getCardsName());
     }
 
-    public ArrayList<String> getCardsInHandNames(){
-        return Deck.getCardsName(hand);
-    }
-
-    public ArrayList<Integer> getCardsInHandIds(){
+    public Hand getHand(){
         return hand;
     }
 }

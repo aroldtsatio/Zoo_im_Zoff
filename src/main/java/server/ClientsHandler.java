@@ -62,7 +62,7 @@ public class ClientsHandler {
     public boolean canPlayCard(int playerId, int cardId) {
         ClientHandler client = clients.get(playerId);
 
-        boolean hasCard = client.getCardsInHandIds().contains(cardId);
+        boolean hasCard = client.getHand().containsCard(cardId);
 
         if (!hasCard)
             return false;
