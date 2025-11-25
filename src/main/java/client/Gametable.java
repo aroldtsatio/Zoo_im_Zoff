@@ -136,6 +136,7 @@ public class Gametable extends JFrame {
     }
 
     public void updateCards() {
+        createOpponentPanels();
         cardsTextPanel.removeAll();
         for (Card card : playerHand.getCards()) {
             JButton cardButton = new JButton(card.getName());
@@ -159,7 +160,12 @@ public class Gametable extends JFrame {
     //TODO: (@Daniel || @Arold): we need to show the last played card(s) on the table. (1 elephant, 2 shrimp, etc)
     public void cardWasPlayed(Card card) {
         mainPanel.removeAll();
-        JLabel lbl = new JLabel("Playing card: " + card.getName());
+        JLabel lbl;
+        if(card != null){
+            lbl = new JLabel("Playing card: " + card.getName());
+        }else{
+            lbl = new JLabel("leer");
+        }
         lbl.setFont(new Font("Arial", Font.BOLD, 24));
         mainPanel.add(lbl);
         mainPanel.revalidate();
@@ -193,10 +199,12 @@ public class Gametable extends JFrame {
 
     public void removePlayedCards() {
         currentCard =  null;
+        cardWasPlayed(null);
         updateCards();
     }
 
     public void setPlayerId(int id){
+        System.out.println("Player ID: " + id);
         this.playerId = id;
     }
 

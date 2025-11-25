@@ -40,19 +40,24 @@ public class ClientHandler implements Runnable{
                     send(objReceived);
                 }
                 else if(objReceived instanceof ConnectPlayerPacket connectPlayerPacket){
+                    System.out.println("Received ConnectPlayerPacket: " + connectPlayerPacket);
                     name = connectPlayerPacket.name;
-                    if(clientsHandler.getClientsName().contains(name)){
-                        send(new ConnectionErrorPacket("Name <"  + name + "> is already in use" ));
-                    }else{
-                        clientsHandler.broadcast(connectPlayerPacket);
-                    }
+                    // TODO fix the following if statement
+//                    if(clientsHandler.getClientsName().contains(name)){
+//                        send(new ConnectionErrorPacket("Name <"  + name + "> is already in use" ));
+//                    }
+//                    else{
+                        System.out.println("player " + name + " with id " + id + " is connected");
+                        send(new ConnectPlayerPacket(id, name));
+//                        clientsHandler.broadcast(PlayerConnectedPack);
+//                    }
                 }
                 else if(objReceived instanceof StartGamePacket startGamePacket){
                     System.out.println("Game has started");
                     inGame = true;
                     clientsHandler.startGame(startGamePacket.getPlayersCount());
                     clientsHandler.setCurrentPlayerId(id);
-                    send(new CurrentPlayerPacket(id));
+                    clientsHandler.broadcast(new CurrentPlayerPacket(id));
                 }
                 else if(objReceived instanceof PlayCardPacket playPacket) {
                     int cardId = playPacket.getCardId();

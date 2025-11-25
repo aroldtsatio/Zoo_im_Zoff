@@ -27,6 +27,7 @@ public class PacketHandler
             gametable.initCards(initialHandPacket.getCardsId());
         }
         else if(packet instanceof CurrentPlayerPacket currentPlayerPacket){
+            System.out.println(currentPlayerPacket.getPlayerId() + "'s turn");
             gametable.setActivePlayer(currentPlayerPacket.getPlayerId());
         }
         else if(packet instanceof InvalidCardPacket){
