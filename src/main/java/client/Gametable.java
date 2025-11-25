@@ -9,7 +9,6 @@ import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.ArrayList;
-import java.util.List;
 
 public class Gametable extends JFrame {
     private Client client;
@@ -26,26 +25,19 @@ public class Gametable extends JFrame {
         this.username = username;
         this.playerCount = playerCount;
 
-
-
-
         openUI();
-
 
         addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
                 client.close();
-                //system.exit(0); von intellij vorgeschlagen
-
+                System.exit(0);
             }
         });
 
         client.getPacketHandler().setGametable(this);
-
-
-
     }
+
     public void openUI() {
         setTitle("Gametable von " + username);
         setSize(1200,800);
@@ -57,7 +49,6 @@ public class Gametable extends JFrame {
         createOpponentPanels();
 
         getContentPane().setBackground(Color.GREEN);
-
     }
 
     private void createMainArea() {
@@ -75,7 +66,8 @@ public class Gametable extends JFrame {
 
         // FIX: (@Daniel) this needs to be moved to a "READY" button
         // that all players have to press (maybe add PlayerReadyPacket).
-        // Don't give a single client the power to start the game.
+        // Don't give a single client the power to start the game
+        // without the rest of the players agreeing.
         JButton startButton = new JButton("Start");
         startButton.addActionListener(e -> {
             System.out.println("Starting Game");
@@ -85,11 +77,9 @@ public class Gametable extends JFrame {
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         buttonPanel.add(startButton);
 
-
         cardsTextPanel = new JPanel();
         cardsTextPanel.setBackground(Color.WHITE);
         cardsTextPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 10, 10));
-
 
         playerHandPanel.add(buttonPanel, BorderLayout.NORTH);
         playerHandPanel.add(cardsTextPanel, BorderLayout.CENTER);
@@ -97,8 +87,8 @@ public class Gametable extends JFrame {
         add(playerHandPanel, BorderLayout.SOUTH);
     }
 
-
-
+    // TODO: actually show enemies with amount of cards in hand
+    // colour each enemy differently
     private void createOpponentPanels() {
         opponentPanels = new JPanel();
         opponentPanels.setBackground(Color.WHITE);
@@ -107,16 +97,11 @@ public class Gametable extends JFrame {
         opponentPanels.add(new JLabel("Deine Gegner:"));
 
         add(opponentPanels, BorderLayout.NORTH);
-
     }
 
     private void playCard(String cardName) {
-        //Packet erstellen und senden
         System.out.println("Playing card: " + cardName);
         client.sendObject(new PlayCardPacket(cardName));
-        //PlayCardPacket packet = new PlayCardPacket(username, card);
-        //client.sendObject(packet);
-
     }
 
     public void updateCards(ArrayList<Card> cards) {
@@ -125,14 +110,15 @@ public class Gametable extends JFrame {
         cardsTextPanel.removeAll();
         cardsTextPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 10, 10));
 
-
         for (Card card : cards) {
             JButton cardButton = new JButton(card.getName());
             cardButton.setPreferredSize(new Dimension(100, 150));
             cardButton.setFont(new Font("Arial", Font.BOLD, 12));
-            cardButton.setBackground(Color.YELLOW);
-            cardButton.setBorder(BorderFactory.createLineBorder(Color.BLACK, 2));
 
+            //CURRENT: (@Fede) retrieve whether card is playable based on the current cards on the table. If so, colour it blue.
+            cardButton.setBackground(Color.YELLOW);
+
+            cardButton.setBorder(BorderFactory.createLineBorder(Color.BLACK, 2));
 
             cardButton.addActionListener(e -> playCard(card.getName()));
 
@@ -142,6 +128,8 @@ public class Gametable extends JFrame {
         cardsTextPanel.revalidate();
         cardsTextPanel.repaint();
     }
+
+    //TODO: (@Daniel || @Arold): we need to show the last played card(s) on the table. (1 elephant, 2 shrimp, etc)
     public void cardWasPlayed(String cardName) {
         mainPanel.removeAll();
         JLabel lbl = new JLabel("Playing card: " + cardName);
@@ -152,4 +140,3 @@ public class Gametable extends JFrame {
     }
 
 }
-
