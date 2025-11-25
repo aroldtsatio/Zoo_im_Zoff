@@ -1,6 +1,7 @@
 package server;
 
 import assets.Card;
+import assets.Deck;
 import packets.*;
 
 import java.io.EOFException;
@@ -19,7 +20,7 @@ public class ClientHandler implements Runnable{
     private int id;
     private String name;
     private Boolean inGame = false;
-    private final ArrayList<Card> hand = new ArrayList<>();
+    private final ArrayList<Integer> hand = new ArrayList<>();
 
     public ClientHandler(Socket socket, ClientsHandler clientsHandler){
         this.clientSocket = socket;
@@ -86,10 +87,14 @@ public class ClientHandler implements Runnable{
         return clientSocket.getInetAddress().getHostAddress();
     }
 
-    public void setCardsInHand(ArrayList<Card> cardsInHand){
+    public void setCardsInHand(ArrayList<Integer> cardsInHand){
         hand.clear();
         hand.addAll(cardsInHand);
-        send(new InitialHandPacket(this.hand));
+        send(new InitialHandPacket(hand));
         System.out.println("Sent to client " + getIP() + ": " + cardsInHand);
+    }
+
+    public ArrayList<String> getCardsInHandNames(){
+        return hand.stream().map(Deck::getCard).toList();
     }
 }

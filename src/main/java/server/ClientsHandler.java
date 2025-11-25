@@ -1,12 +1,10 @@
 package server;
 
 import assets.Card;
+import assets.Deck;
 import assets.GameRules;
-import client.PlayerHand;
-import packets.InitialHandPacket;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -14,7 +12,6 @@ public class ClientsHandler {
     private int id = 1;
     // Concurrent is for managing concurrent modification.
     private final Map<Integer, ClientHandler> clients = new ConcurrentHashMap<>();
-    private final Map<Integer, Player> players = new HashMap<>();
     private Card currentCenterCard = null;
 
 
@@ -52,9 +49,8 @@ public class ClientsHandler {
     public void startGame(int playersCount){
         // TODO: Handle playersCount > clients.size()
         Deck deck = new Deck();
-        ArrayList<ArrayList<Card>> cardsInHands = deck.dealCards(playersCount);
+        ArrayList<ArrayList<Integer>> cardsInHands = deck.dealCards(playersCount);
         System.out.println("Starting game with " + playersCount + " players");
-        System.out.println("test:" + clients.size() + " " + playersCount);
         int i = 0;
         for(ClientHandler client : clients.values()){
             client.setCardsInHand(cardsInHands.get(i));
