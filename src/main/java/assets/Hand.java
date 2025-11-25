@@ -26,4 +26,8 @@ public class Hand {
     public boolean containsCard(int cardId){
         return hand.contains(Deck.getCard(cardId));
     }
+
+    public ArrayList<Card> getHand(){
+        return  hand;
+    }
 }

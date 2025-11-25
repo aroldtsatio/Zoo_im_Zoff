@@ -1,6 +1,7 @@
 package client;
 
 import assets.Card;
+import assets.Hand;
 import packets.PlayCardPacket;
 import packets.StartGamePacket;
 
@@ -14,6 +15,8 @@ public class Gametable extends JFrame {
     private Client client;
     private String username;
     private int playerCount;
+    private Hand playerHand;
+    private Card currentCard = null;
 
     private JPanel mainPanel; //Hauptpanel
     private JPanel playerHandPanel;//Panel der eigenen Hand ("issue: Es können nur die eigenen Karten gesehen werden")
@@ -104,31 +107,28 @@ public class Gametable extends JFrame {
         client.sendObject(new PlayCardPacket(cardName));
     }
 
-    public void updateCards(ArrayList<Card> cards) {
-        System.out.println("Cards received: " + cards);
+    public void initCards(ArrayList<Integer> cardsId) {
+        playerHand = new Hand(cardsId);
+        System.out.println("Cards received: " + playerHand.getCardsName());
 
         cardsTextPanel.removeAll();
         cardsTextPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 10, 10));
 
-        for (Card card : cards) {
+        updateCards();
+    }
+
+    public void updateCards() {
+        for (Card card : playerHand.getHand()) {
             JButton cardButton = new JButton(card.getName());
             cardButton.setPreferredSize(new Dimension(100, 150));
             cardButton.setFont(new Font("Arial", Font.BOLD, 12));
-
-            // TODO: (@Benjamin || @Kumai || @Arold) retrieve whether card is playable,
-            // based on the current cards on the table. If so, colour it blue instead of yellow.
-            // this might require to save some "current card(s)" state somewhere.
-            // probably best to keep a "table" state on the client side:
-            // - how many cards for each opponent
-            // - what cards are on the table
-            // then just check if the card played is on the "enemy" list (+ quantity!)
-            // we could also store what cards are playable server-side (probably better for performance)
-            // and only retrieve/update once, instead of on every client hand/table update
-            cardButton.setBackground(Color.YELLOW);
-
+            if(currentCard == null || currentCard.getEnemies().contains(card.getId())){
+                cardButton.setBackground(Color.BLUE);
+                cardButton.addActionListener(e -> playCard(card.getName()));
+            }else{
+                cardButton.setBackground(Color.YELLOW);
+            }
             cardButton.setBorder(BorderFactory.createLineBorder(Color.BLACK, 2));
-
-            cardButton.addActionListener(e -> playCard(card.getName()));
 
             cardsTextPanel.add(cardButton);
         }

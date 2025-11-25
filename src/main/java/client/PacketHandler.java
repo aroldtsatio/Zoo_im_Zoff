@@ -19,9 +19,7 @@ public class PacketHandler
             //TODO: (@Fede) handle player disconnect in lobby
         }
         else if(packet instanceof InitialHandPacket initialHandPacket){
-            //PlayerHand var = new PlayerHand(initialHandPacket.getCards());
-            //gametable.updateCards(var.getCards());
-            gametable.updateCards(initialHandPacket.getCards());
+            gametable.initCards(initialHandPacket.getCardsId());
         }
         else if(packet instanceof InvalidCardPacket){
             // TODO
