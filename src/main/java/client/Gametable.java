@@ -120,12 +120,13 @@ public class Gametable extends JFrame {
     }
 
     public void updateCards() {
+        cardsTextPanel.removeAll();
         for (Card card : playerHand.getHand()) {
             JButton cardButton = new JButton(card.getName());
             cardButton.setPreferredSize(new Dimension(100, 150));
             cardButton.setFont(new Font("Arial", Font.BOLD, 12));
-            if(activePlayer && currentCard == null || currentCard.getEnemies().contains(card.getId())){
-                cardButton.setBackground(Color.BLUE);
+            if(activePlayer && (currentCard == null || currentCard.getEnemies().contains(card.getId()))){
+                cardButton.setBackground(Color.CYAN);
                 cardButton.addActionListener(e -> playCard(card));
             }else{
                 cardButton.setBackground(Color.YELLOW);
