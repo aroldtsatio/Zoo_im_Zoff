@@ -14,7 +14,7 @@ public class InitialHandPacket implements Serializable {
         this.cards = cards;
     }
 
-    public ArrayList<Integer> getCards() {
+    public ArrayList<Integer> getCardsId() {
         return cards;
     }
 }
