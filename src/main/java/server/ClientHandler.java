@@ -3,6 +3,7 @@ package server;
 import packets.DisconnectPlayerPacket;
 import packets.PlayCardPacket;
 import packets.StartGamePacket;
+import packets.InitialHandPacket;
 
 import java.io.EOFException;
 import java.io.IOException;
@@ -41,7 +42,15 @@ public class ClientHandler implements Runnable{
                 }
                 else if(objReceived instanceof PlayCardPacket playPacket) {
                     System.out.println("Player " + id + " played: " + playPacket.getCardName());
-                    clientsHandler.broadcast(playPacket);
+                    boolean valid = clientsHandler.canPlayCard(id, playPacket.getCardName());
+
+                    if(valid) {
+                        System.out.println("Card accepted: " + playPacket.getCardName());
+                        clientsHandler.broadcast(playPacket);
+                    }  else {
+                        System.out.println("Invalid move from player " + id);
+                        send("INVALID_CARD");
+                    }
                 }
                 else if(objReceived instanceof DisconnectPlayerPacket p){
                     clientsHandler.removeClient(this.id);
