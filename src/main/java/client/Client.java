@@ -69,11 +69,8 @@ public class Client implements Runnable
     {
             running = false;
             DisconnectPlayerPacket packet = new DisconnectPlayerPacket();
-            if(this.socket != null && !socket.isClosed()) { sendObject(packet); }
-            try {
-                Thread.sleep(1000);
-            } catch (InterruptedException e) {
-                e.printStackTrace();
+            if(this.socket != null && !socket.isClosed()) {
+                sendObject(packet);
             }
 
         try{
