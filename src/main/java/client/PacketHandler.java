@@ -9,9 +9,9 @@ public class PacketHandler
 
     public void receivePacket(Object packet)
     {
-        if(packet instanceof ConnectPlayerPacket)
+        if(packet instanceof ConnectPlayerPacket connPack)
         {
-            ConnectPlayerPacket connPack = (ConnectPlayerPacket)packet;
+            gametable.setPlayerId(connPack.id);
             //TODO: (@Fede) handle connection of other players to lobby
         }
         else if(packet instanceof DisconnectPlayerPacket)
@@ -26,12 +26,12 @@ public class PacketHandler
         else if(packet instanceof InitialHandPacket initialHandPacket){
             gametable.initCards(initialHandPacket.getCardsId());
         }
-        else if(packet instanceof CurrentPlayerPacket){
-            gametable.setActivePlayer(true);
+        else if(packet instanceof CurrentPlayerPacket currentPlayerPacket){
+            gametable.setActivePlayer(currentPlayerPacket.getPlayerId());
         }
         else if(packet instanceof InvalidCardPacket){
             gametable.printInvalidMove();
-            gametable.setActivePlayer(true);
+            gametable.setIsActive(true);
         }
         else if(packet instanceof PlayCardPacket playPacket) {
             gametable.cardWasPlayed(Deck.getCard(playPacket.getCardId()));

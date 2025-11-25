@@ -52,7 +52,7 @@ public class ClientHandler implements Runnable{
                     inGame = true;
                     clientsHandler.startGame(startGamePacket.getPlayersCount());
                     clientsHandler.setCurrentPlayerId(id);
-                    send(new CurrentPlayerPacket());
+                    send(new CurrentPlayerPacket(id));
                 }
                 else if(objReceived instanceof PlayCardPacket playPacket) {
                     int cardId = playPacket.getCardId();

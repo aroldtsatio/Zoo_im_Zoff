@@ -17,7 +17,9 @@ public class Gametable extends JFrame {
     private int playerCount;
     private Hand playerHand;
     private Card currentCard = null;
-    private Boolean activePlayer = false;
+    private int activePlayerId;
+    private boolean isActive = false;
+    private int playerId;
 
     private JPanel mainPanel; //Hauptpanel
     private JPanel playerHandPanel;//Panel der eigenen Hand ("issue: Es können nur die eigenen Karten gesehen werden")
@@ -108,7 +110,9 @@ public class Gametable extends JFrame {
         opponentPanels.setBackground(Color.WHITE);
         opponentPanels.setPreferredSize(new Dimension (1200, 200));
         opponentPanels.setLayout(new GridLayout(1,7, 10, 0));
-        opponentPanels.add(new JLabel("Deine Gegner:"));
+
+        //TODO instead of activePlayerId should be the name of the player
+        opponentPanels.add(new JLabel("it is " + activePlayerId + "'s turn"));
 
         add(opponentPanels, BorderLayout.NORTH);
     }
@@ -117,7 +121,7 @@ public class Gametable extends JFrame {
         System.out.println("Playing card: " + card.getName());
         client.sendObject(new PlayCardPacket(card.getId()));
         playerHand.removeCard(card.getId());
-        setActivePlayer(false);
+        setIsActive(false);
     }
 
     public void initCards(ArrayList<Integer> cardsId) {
@@ -137,7 +141,7 @@ public class Gametable extends JFrame {
             JButton cardButton = new JButton(card.getName());
             cardButton.setPreferredSize(new Dimension(100, 150));
             cardButton.setFont(new Font("Arial", Font.BOLD, 12));
-            if(activePlayer && (currentCard == null || currentCard.getEnemies().contains(card.getId()))){
+            if(isActive && (currentCard == null || currentCard.getEnemies().contains(card.getId()))){
                 cardButton.setBackground(Color.CYAN);
                 cardButton.addActionListener(e -> playCard(card));
             }else{
@@ -168,8 +172,13 @@ public class Gametable extends JFrame {
         // packet PlayCardPacket should send the player that played the card to update `enemyCards`
     }
 
-    public void setActivePlayer(boolean active) {
-        activePlayer = active;
+    public void setActivePlayer(int activePlayerId) {
+        this.activePlayerId = activePlayerId;
+        setIsActive(playerId == activePlayerId);
+    }
+
+    public void setIsActive(boolean isActive) {
+        this.isActive = isActive;
         updateCards();
     }
 
@@ -185,5 +194,13 @@ public class Gametable extends JFrame {
     public void removePlayedCards() {
         currentCard =  null;
         updateCards();
+    }
+
+    public void setPlayerId(int id){
+        this.playerId = id;
+    }
+
+    public int getPlayerId(){
+        return playerId;
     }
 }

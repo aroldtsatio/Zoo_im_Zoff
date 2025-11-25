@@ -114,7 +114,7 @@ public class ClientsHandler {
         }
         if (canPlayAnyCard(currentPlayerId)){
             System.out.println("Player " + currentPlayerId + " is playing");
-            client.send(new CurrentPlayerPacket());
+            client.send(new CurrentPlayerPacket(currentPlayerId));
         }else{
             nextPlayer();
         }
