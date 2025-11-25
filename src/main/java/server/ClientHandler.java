@@ -48,6 +48,7 @@ public class ClientHandler implements Runnable{
                     System.out.println("Game has started");
                     inGame = true;
                     clientsHandler.startGame(startGamePacket.getPlayersCount());
+                    send(new CurrentPlayerPacket());
                 }
                 else if(objReceived instanceof PlayCardPacket playPacket) {
                     int cardId = playPacket.getCardId();

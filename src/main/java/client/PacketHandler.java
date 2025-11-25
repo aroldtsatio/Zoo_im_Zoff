@@ -21,6 +21,9 @@ public class PacketHandler
         else if(packet instanceof InitialHandPacket initialHandPacket){
             gametable.initCards(initialHandPacket.getCardsId());
         }
+        else if(packet instanceof CurrentPlayerPacket){
+            gametable.setActivePlayer(true);
+        }
         else if(packet instanceof InvalidCardPacket){
             // TODO
         }

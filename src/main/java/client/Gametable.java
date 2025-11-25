@@ -17,6 +17,7 @@ public class Gametable extends JFrame {
     private int playerCount;
     private Hand playerHand;
     private Card currentCard = null;
+    private Boolean activePlayer = false;
 
     private JPanel mainPanel; //Hauptpanel
     private JPanel playerHandPanel;//Panel der eigenen Hand ("issue: Es können nur die eigenen Karten gesehen werden")
@@ -122,7 +123,7 @@ public class Gametable extends JFrame {
             JButton cardButton = new JButton(card.getName());
             cardButton.setPreferredSize(new Dimension(100, 150));
             cardButton.setFont(new Font("Arial", Font.BOLD, 12));
-            if(currentCard == null || currentCard.getEnemies().contains(card.getId())){
+            if(activePlayer && currentCard == null || currentCard.getEnemies().contains(card.getId())){
                 cardButton.setBackground(Color.BLUE);
                 cardButton.addActionListener(e -> playCard(card.getName()));
             }else{
@@ -151,4 +152,8 @@ public class Gametable extends JFrame {
         // packet PlayCardPacket should send the player that played the card to update `enemyCards`
     }
 
+    public void setActivePlayer(boolean active) {
+        activePlayer = active;
+        updateCards();
+    }
 }
