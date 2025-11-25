@@ -3,6 +3,7 @@ package server;
 import assets.Card;
 import assets.Deck;
 import assets.GameRules;
+import packets.CurrentPlayerPacket;
 
 import java.util.ArrayList;
 import java.util.Map;
@@ -81,6 +82,7 @@ public class ClientsHandler {
 
     public void nextPlayer(){
         currentPlayer = (currentPlayer + 1) % getClientCount();
+        clients.get(currentPlayer).send(new CurrentPlayerPacket());
     }
 }
 

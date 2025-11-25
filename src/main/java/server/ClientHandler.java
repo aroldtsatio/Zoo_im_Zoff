@@ -63,8 +63,8 @@ public class ClientHandler implements Runnable{
                     }else{
                         System.out.println("Card accepted: " + cardName);
                         hand.removeCard(cardId);
-                        clientsHandler.nextPlayer();
                         clientsHandler.broadcast(playPacket);
+                        clientsHandler.nextPlayer();
                     }
                 }
                 else if(objReceived instanceof DisconnectPlayerPacket p){
