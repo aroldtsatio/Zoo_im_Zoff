@@ -1,6 +1,5 @@
 package server;
 
-import assets.Card;
 import assets.Deck;
 import assets.Hand;
 import packets.*;
@@ -11,7 +10,6 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
 import java.util.ArrayList;
-import java.util.List;
 
 public class ClientHandler implements Runnable{
     private final ClientsHandler clientsHandler;
@@ -53,7 +51,7 @@ public class ClientHandler implements Runnable{
                     System.out.println("Game has started");
                     inGame = true;
                     clientsHandler.startGame(startGamePacket.getPlayersCount());
-                    clientsHandler.setCurrentPlayer(id);
+                    clientsHandler.setCurrentPlayerId(id);
                     send(new CurrentPlayerPacket());
                 }
                 else if(objReceived instanceof PlayCardPacket playPacket) {
@@ -61,7 +59,7 @@ public class ClientHandler implements Runnable{
                     String cardName = Deck.getCard(cardId).getName();
                     System.out.println("Player " + id + " played: " + cardName);
 
-                    if(clientsHandler.getCurrentPlayer() != id){
+                    if(clientsHandler.getCurrentPlayerId() != id){
                         System.out.println("Player " + id + " tried to play not on his turn");
                     }else if(!clientsHandler.canPlayCard(id, cardId)){
                         System.out.println("Invalid move from player " + id);
@@ -71,6 +69,7 @@ public class ClientHandler implements Runnable{
                         hand.removeCard(cardId);
                         clientsHandler.broadcast(playPacket);
                         clientsHandler.nextPlayer();
+                        clientsHandler.setLastPlayedPlayer(id);
                     }
                 }
                 else if(objReceived instanceof DisconnectPlayerPacket p){

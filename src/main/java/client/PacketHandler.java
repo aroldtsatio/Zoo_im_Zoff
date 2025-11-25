@@ -36,6 +36,9 @@ public class PacketHandler
         else if(packet instanceof PlayCardPacket playPacket) {
             gametable.cardWasPlayed(Deck.getCard(playPacket.getCardId()));
         }
+        else if(packet instanceof TrickPacket trickPacket){
+            //TODO
+        }
 
 
     }

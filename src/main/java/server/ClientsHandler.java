@@ -2,8 +2,8 @@ package server;
 
 import assets.Card;
 import assets.Deck;
-import assets.GameRules;
 import packets.CurrentPlayerPacket;
+import packets.TrickPacket;
 
 import java.util.ArrayList;
 import java.util.Map;
@@ -14,8 +14,8 @@ public class ClientsHandler {
     // Concurrent is for managing concurrent modification.
     private final Map<Integer, ClientHandler> clients = new ConcurrentHashMap<>();
     private Card currentCenterCard = null;
-    private int currentPlayer;
-
+    private int currentPlayerId;
+    private int lastPlayedPlayer;
 
     public int addClient(ClientHandler clientHandler){
         System.out.println("Client " + clientHandler.getIP() + " with id (" + id + ") joined chat");
@@ -65,7 +65,7 @@ public class ClientsHandler {
             client.setCardsInHand(cardsInHands.get(i));
             i++;
         }
-        currentPlayer = 0;
+        currentPlayerId = 0;
     }
 
     public boolean canPlayCard(int playerId, int cardId) {
@@ -84,17 +84,26 @@ public class ClientsHandler {
         return false;
     }
 
-    public void setCurrentPlayer(int id){
-        currentPlayer = id;
+    public void setCurrentPlayerId(int id){
+        currentPlayerId = id;
     }
 
-    public int getCurrentPlayer(){
-        return currentPlayer;
+    public int getCurrentPlayerId(){
+        return currentPlayerId;
     }
 
     public void nextPlayer(){
-        currentPlayer = (currentPlayer + 1) % getClientCount();
-        clients.get(currentPlayer).send(new CurrentPlayerPacket());
+        currentPlayerId = (currentPlayerId + 1) % getClientCount();
+        ClientHandler client = clients.get(currentPlayerId);
+        if (currentPlayerId == lastPlayedPlayer){
+            client.send(new TrickPacket());
+            currentCenterCard = null;
+        }
+        client.send(new CurrentPlayerPacket());
+    }
+
+    public void setLastPlayedPlayer(int id){
+        lastPlayedPlayer = id;
     }
 }
 
