@@ -23,6 +23,7 @@ public class Gametable extends JFrame {
     private JPanel playerHandPanel;//Panel der eigenen Hand ("issue: Es können nur die eigenen Karten gesehen werden")
     private JPanel opponentPanels; //andere Spieler
     private JPanel cardsTextPanel;
+    private JPanel buttonPanel;
 
     public Gametable(Client client, String username, int playerCount) {
         this.client = client;
@@ -72,14 +73,8 @@ public class Gametable extends JFrame {
         // that all players have to press (maybe add PlayerReadyPacket).
         // Don't give a single client the power to start the game
         // without the rest of the players agreeing.
-        JButton startButton = new JButton("Start");
-        startButton.addActionListener(e -> {
-            System.out.println("Starting Game");
-            client.sendObject(new StartGamePacket(playerCount));
-        });
 
-        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        buttonPanel.add(startButton);
+        createStartButton();
 
         cardsTextPanel = new JPanel();
         cardsTextPanel.setBackground(Color.WHITE);
@@ -89,6 +84,21 @@ public class Gametable extends JFrame {
         playerHandPanel.add(cardsTextPanel, BorderLayout.CENTER);
 
         add(playerHandPanel, BorderLayout.SOUTH);
+    }
+
+    public void createStartButton(){
+        JButton startButton = new JButton("Start");
+        startButton.addActionListener(e -> {
+            System.out.println("Starting Game");
+            client.sendObject(new StartGamePacket(playerCount));
+        });
+
+        buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        buttonPanel.add(startButton);
+    }
+
+    public void removeStartButton(){
+        playerHandPanel.remove(buttonPanel);
     }
 
     // TODO: actually show enemies with amount of cards in hand
@@ -110,6 +120,7 @@ public class Gametable extends JFrame {
     }
 
     public void initCards(ArrayList<Integer> cardsId) {
+        removeStartButton();
         playerHand = new Hand(cardsId);
         System.out.println("Cards received: " + playerHand.getCardsName());
 
