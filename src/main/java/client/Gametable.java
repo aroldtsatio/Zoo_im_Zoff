@@ -181,4 +181,9 @@ public class Gametable extends JFrame {
                 JOptionPane.WARNING_MESSAGE
         );
     }
+
+    public void removePlayedCards() {
+        currentCard =  null;
+        updateCards();
+    }
 }

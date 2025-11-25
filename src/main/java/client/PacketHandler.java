@@ -40,7 +40,7 @@ public class PacketHandler
             //TODO
         }
         else if(packet instanceof RemovePlayedCards){
-            //TODO
+            gametable.removePlayedCards();
         }
 
 
