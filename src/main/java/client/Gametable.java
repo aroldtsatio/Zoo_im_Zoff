@@ -115,7 +115,15 @@ public class Gametable extends JFrame {
             cardButton.setPreferredSize(new Dimension(100, 150));
             cardButton.setFont(new Font("Arial", Font.BOLD, 12));
 
-            //CURRENT: (@Fede) retrieve whether card is playable based on the current cards on the table. If so, colour it blue.
+            // TODO: (@Benjamin || @Kumai || @Arold) retrieve whether card is playable,
+            // based on the current cards on the table. If so, colour it blue instead of yellow.
+            // this might require to save some "current card(s)" state somewhere.
+            // probably best to keep a "table" state on the client side:
+            // - how many cards for each opponent
+            // - what cards are on the table
+            // then just check if the card played is on the "enemy" list (+ quantity!)
+            // we could also store what cards are playable server-side (probably better for performance)
+            // and only retrieve/update once, instead of on every client hand/table update
             cardButton.setBackground(Color.YELLOW);
 
             cardButton.setBorder(BorderFactory.createLineBorder(Color.BLACK, 2));
