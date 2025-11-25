@@ -91,10 +91,14 @@ public class ClientHandler implements Runnable{
         hand.clear();
         hand.addAll(cardsInHand);
         send(new InitialHandPacket(hand));
-        System.out.println("Sent to client " + getIP() + ": " + cardsInHand);
+        System.out.println("Sent to Player " + name + ": " + getCardsInHandNames());
     }
 
     public ArrayList<String> getCardsInHandNames(){
-        return hand.stream().map(Deck::getCard).toList();
+        ArrayList<String> names = new ArrayList<>();
+        for(Integer i : hand){
+            names.add(Deck.getCard(i).getName());
+        }
+        return names;
     }
 }
