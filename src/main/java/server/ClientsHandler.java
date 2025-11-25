@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class ClientsHandler {
-    private int id = 1;
+    private int id = 0;
     // Concurrent is for managing concurrent modification.
     private final Map<Integer, ClientHandler> clients = new ConcurrentHashMap<>();
     private Card currentCenterCard = null;
