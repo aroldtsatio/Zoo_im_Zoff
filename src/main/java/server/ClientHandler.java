@@ -1,15 +1,15 @@
 package server;
 
-import packets.DisconnectPlayerPacket;
-import packets.PlayCardPacket;
-import packets.StartGamePacket;
-import packets.InitialHandPacket;
+import assets.Deck;
+import assets.Hand;
+import packets.*;
 
 import java.io.EOFException;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
+import java.util.ArrayList;
 
 public class ClientHandler implements Runnable{
     private final ClientsHandler clientsHandler;
@@ -17,6 +17,9 @@ public class ClientHandler implements Runnable{
     private ObjectInputStream inStream;
     private ObjectOutputStream outStream;
     private int id;
+    private String name;
+    private Boolean inGame = false;
+    private Hand hand;
 
     public ClientHandler(Socket socket, ClientsHandler clientsHandler){
         this.clientSocket = socket;
@@ -36,20 +39,43 @@ public class ClientHandler implements Runnable{
                     System.out.println("Received text: " + textReceived);
                     send(objReceived);
                 }
+                else if(objReceived instanceof ConnectPlayerPacket connectPlayerPacket){
+                    System.out.println("Received ConnectPlayerPacket: " + connectPlayerPacket);
+                    name = connectPlayerPacket.name;
+                    // TODO fix the following if statement
+//                    if(clientsHandler.getClientsName().contains(name)){
+//                        send(new ConnectionErrorPacket("Name <"  + name + "> is already in use" ));
+//                    }
+//                    else{
+                        System.out.println("player " + name + " with id " + id + " is connected");
+                        send(new ConnectPlayerPacket(id, name));
+//                        clientsHandler.broadcast(PlayerConnectedPack);
+//                    }
+                }
                 else if(objReceived instanceof StartGamePacket startGamePacket){
                     System.out.println("Game has started");
+                    inGame = true;
                     clientsHandler.startGame(startGamePacket.getPlayersCount());
+                    clientsHandler.setCurrentPlayerId(id);
+                    clientsHandler.broadcast(new CurrentPlayerPacket(id));
                 }
                 else if(objReceived instanceof PlayCardPacket playPacket) {
-                    System.out.println("Player " + id + " played: " + playPacket.getCardName());
-                    boolean valid = clientsHandler.canPlayCard(id, playPacket.getCardName());
+                    int cardId = playPacket.getCardId();
+                    String cardName = Deck.getCard(cardId).getName();
+                    System.out.println("Player " + id + " played: " + cardName);
 
-                    if(valid) {
-                        System.out.println("Card accepted: " + playPacket.getCardName());
-                        clientsHandler.broadcast(playPacket);
-                    }  else {
+                    if(clientsHandler.getCurrentPlayerId() != id){
+                        System.out.println("Player " + id + " tried to play not on his turn");
+                    }else if(!clientsHandler.canPlayCard(id, cardId)){
                         System.out.println("Invalid move from player " + id);
-                        send("INVALID_CARD");
+                        send(new InvalidCardPacket());
+                    }else{
+                        clientsHandler.setCurrentCenterCard(cardId);
+                        System.out.println("Card accepted: " + cardName);
+                        hand.removeCard(cardId);
+                        clientsHandler.broadcast(playPacket);
+                        clientsHandler.setLastPlayedPlayer(id);
+                        clientsHandler.nextPlayer();
                     }
                 }
                 else if(objReceived instanceof DisconnectPlayerPacket p){
@@ -77,5 +103,19 @@ public class ClientHandler implements Runnable{
 
     public String getIP(){
         return clientSocket.getInetAddress().getHostAddress();
+    }
+
+    public String getName(){
+        return name;
+    }
+
+    public void setCardsInHand(ArrayList<Integer> cardsInHand){
+        hand = new Hand(cardsInHand);
+        send(new InitialHandPacket(cardsInHand));
+        System.out.println("Sent to Player " + name + ": " + hand.getCardsName());
+    }
+
+    public Hand getHand(){
+        return hand;
     }
 }

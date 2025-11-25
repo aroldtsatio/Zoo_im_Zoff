@@ -1,6 +1,7 @@
 package client;
 
 import assets.Card;
+import assets.Hand;
 import packets.PlayCardPacket;
 import packets.StartGamePacket;
 
@@ -14,11 +15,17 @@ public class Gametable extends JFrame {
     private Client client;
     private String username;
     private int playerCount;
+    private Hand playerHand;
+    private Card currentCard = null;
+    private int activePlayerId;
+    private boolean isActive = false;
+    private int playerId;
 
     private JPanel mainPanel; //Hauptpanel
     private JPanel playerHandPanel;//Panel der eigenen Hand ("issue: Es können nur die eigenen Karten gesehen werden")
     private JPanel opponentPanels; //andere Spieler
     private JPanel cardsTextPanel;
+    private JPanel buttonPanel;
 
     public Gametable(Client client, String username, int playerCount) {
         this.client = client;
@@ -68,14 +75,8 @@ public class Gametable extends JFrame {
         // that all players have to press (maybe add PlayerReadyPacket).
         // Don't give a single client the power to start the game
         // without the rest of the players agreeing.
-        JButton startButton = new JButton("Start");
-        startButton.addActionListener(e -> {
-            System.out.println("Starting Game");
-            client.sendObject(new StartGamePacket(playerCount));
-        });
 
-        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        buttonPanel.add(startButton);
+        createStartButton();
 
         cardsTextPanel = new JPanel();
         cardsTextPanel.setBackground(Color.WHITE);
@@ -87,6 +88,21 @@ public class Gametable extends JFrame {
         add(playerHandPanel, BorderLayout.SOUTH);
     }
 
+    public void createStartButton(){
+        JButton startButton = new JButton("Start");
+        startButton.addActionListener(e -> {
+            System.out.println("Starting Game");
+            client.sendObject(new StartGamePacket(playerCount));
+        });
+
+        buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        buttonPanel.add(startButton);
+    }
+
+    public void removeStartButton(){
+        playerHandPanel.remove(buttonPanel);
+    }
+
     // TODO: actually show enemies with amount of cards in hand
     // colour each enemy differently
     private void createOpponentPanels() {
@@ -94,41 +110,45 @@ public class Gametable extends JFrame {
         opponentPanels.setBackground(Color.WHITE);
         opponentPanels.setPreferredSize(new Dimension (1200, 200));
         opponentPanels.setLayout(new GridLayout(1,7, 10, 0));
-        opponentPanels.add(new JLabel("Deine Gegner:"));
+
+        //TODO instead of activePlayerId should be the name of the player
+        opponentPanels.add(new JLabel("it is " + activePlayerId + "'s turn"));
 
         add(opponentPanels, BorderLayout.NORTH);
     }
 
-    private void playCard(String cardName) {
-        System.out.println("Playing card: " + cardName);
-        client.sendObject(new PlayCardPacket(cardName));
+    private void playCard(Card card) {
+        System.out.println("Playing card: " + card.getName());
+        client.sendObject(new PlayCardPacket(card.getId()));
+        playerHand.removeCard(card.getId());
+        setIsActive(false);
     }
 
-    public void updateCards(ArrayList<Card> cards) {
-        System.out.println("Cards received: " + cards);
+    public void initCards(ArrayList<Integer> cardsId) {
+        removeStartButton();
+        playerHand = new Hand(cardsId);
+        System.out.println("Cards received: " + playerHand.getCardsName());
 
         cardsTextPanel.removeAll();
         cardsTextPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 10, 10));
 
-        for (Card card : cards) {
+        updateCards();
+    }
+
+    public void updateCards() {
+        createOpponentPanels();
+        cardsTextPanel.removeAll();
+        for (Card card : playerHand.getCards()) {
             JButton cardButton = new JButton(card.getName());
             cardButton.setPreferredSize(new Dimension(100, 150));
             cardButton.setFont(new Font("Arial", Font.BOLD, 12));
-
-            // TODO: (@Benjamin || @Kumai || @Arold) retrieve whether card is playable,
-            // based on the current cards on the table. If so, colour it blue instead of yellow.
-            // this might require to save some "current card(s)" state somewhere.
-            // probably best to keep a "table" state on the client side:
-            // - how many cards for each opponent
-            // - what cards are on the table
-            // then just check if the card played is on the "enemy" list (+ quantity!)
-            // we could also store what cards are playable server-side (probably better for performance)
-            // and only retrieve/update once, instead of on every client hand/table update
-            cardButton.setBackground(Color.YELLOW);
-
+            if(isActive && (currentCard == null || currentCard.getEnemies().contains(card.getId()))){
+                cardButton.setBackground(Color.CYAN);
+                cardButton.addActionListener(e -> playCard(card));
+            }else{
+                cardButton.setBackground(Color.YELLOW);
+            }
             cardButton.setBorder(BorderFactory.createLineBorder(Color.BLACK, 2));
-
-            cardButton.addActionListener(e -> playCard(card.getName()));
 
             cardsTextPanel.add(cardButton);
         }
@@ -138,13 +158,57 @@ public class Gametable extends JFrame {
     }
 
     //TODO: (@Daniel || @Arold): we need to show the last played card(s) on the table. (1 elephant, 2 shrimp, etc)
-    public void cardWasPlayed(String cardName) {
+    public void cardWasPlayed(Card card) {
         mainPanel.removeAll();
-        JLabel lbl = new JLabel("Playing card: " + cardName);
+        JLabel lbl;
+        if(card != null){
+            lbl = new JLabel("Playing card: " + card.getName());
+        }else{
+            lbl = new JLabel("leer");
+        }
         lbl.setFont(new Font("Arial", Font.BOLD, 24));
         mainPanel.add(lbl);
         mainPanel.revalidate();
         mainPanel.repaint();
+
+        currentCard = card;
+
+        //TODO:
+        // create enemyCards of EnemyHand
+        // packet PlayCardPacket should send the player that played the card to update `enemyCards`
     }
 
+    public void setActivePlayer(int activePlayerId) {
+        this.activePlayerId = activePlayerId;
+        setIsActive(playerId == activePlayerId);
+    }
+
+    public void setIsActive(boolean isActive) {
+        this.isActive = isActive;
+        updateCards();
+    }
+
+    public void printInvalidMove() {
+        JOptionPane.showMessageDialog(
+                mainPanel,
+                "Invalid move!",
+                "Warning",
+                JOptionPane.WARNING_MESSAGE
+        );
+    }
+
+    public void removePlayedCards() {
+        currentCard =  null;
+        cardWasPlayed(null);
+        updateCards();
+    }
+
+    public void setPlayerId(int id){
+        System.out.println("Player ID: " + id);
+        this.playerId = id;
+    }
+
+    public int getPlayerId(){
+        return playerId;
+    }
 }

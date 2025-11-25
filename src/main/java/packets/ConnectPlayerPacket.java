@@ -13,6 +13,10 @@ public class ConnectPlayerPacket implements Serializable
     public ConnectPlayerPacket(String name){
         this.name = name;
     }
+    public ConnectPlayerPacket(int id, String name){
+        this.id = id;
+        this.name = name;
+    }
 }
 
 

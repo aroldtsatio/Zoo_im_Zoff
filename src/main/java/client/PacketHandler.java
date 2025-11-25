@@ -1,5 +1,6 @@
 package client;
 
+import assets.Deck;
 import packets.*;
 
 public class PacketHandler
@@ -8,9 +9,9 @@ public class PacketHandler
 
     public void receivePacket(Object packet)
     {
-        if(packet instanceof ConnectPlayerPacket)
+        if(packet instanceof ConnectPlayerPacket connPack)
         {
-            ConnectPlayerPacket connPack = (ConnectPlayerPacket)packet;
+            gametable.setPlayerId(connPack.id);
             //TODO: (@Fede) handle connection of other players to lobby
         }
         else if(packet instanceof DisconnectPlayerPacket)
@@ -18,13 +19,29 @@ public class PacketHandler
             DisconnectPlayerPacket removePack = (DisconnectPlayerPacket)packet;
             //TODO: (@Fede) handle player disconnect in lobby
         }
+        else if(packet instanceof ConnectionErrorPacket errorPacket){
+
+            //TODO
+        }
         else if(packet instanceof InitialHandPacket initialHandPacket){
-            //PlayerHand var = new PlayerHand(initialHandPacket.getCards());
-            //gametable.updateCards(var.getCards());
-            gametable.updateCards(initialHandPacket.getCards());
+            gametable.initCards(initialHandPacket.getCardsId());
+        }
+        else if(packet instanceof CurrentPlayerPacket currentPlayerPacket){
+            System.out.println(currentPlayerPacket.getPlayerId() + "'s turn");
+            gametable.setActivePlayer(currentPlayerPacket.getPlayerId());
+        }
+        else if(packet instanceof InvalidCardPacket){
+            gametable.printInvalidMove();
+            gametable.setIsActive(true);
         }
         else if(packet instanceof PlayCardPacket playPacket) {
-            gametable.cardWasPlayed(playPacket.getCardName());
+            gametable.cardWasPlayed(Deck.getCard(playPacket.getCardId()));
+        }
+        else if(packet instanceof TrickPacket trickPacket){
+            //TODO
+        }
+        else if(packet instanceof RemovePlayedCards){
+            gametable.removePlayedCards();
         }
 
 
