@@ -19,6 +19,10 @@ public class PacketHandler
             DisconnectPlayerPacket removePack = (DisconnectPlayerPacket)packet;
             //TODO: (@Fede) handle player disconnect in lobby
         }
+        else if(packet instanceof ConnectionErrorPacket errorPacket){
+
+            //TODO
+        }
         else if(packet instanceof InitialHandPacket initialHandPacket){
             gametable.initCards(initialHandPacket.getCardsId());
         }

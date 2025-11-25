@@ -43,6 +43,11 @@ public class ClientHandler implements Runnable{
                 }
                 else if(objReceived instanceof ConnectPlayerPacket connectPlayerPacket){
                     name = connectPlayerPacket.name;
+                    if(clientsHandler.getClientsName().contains(name)){
+                        send(new ConnectionErrorPacket("Name <"  + name + "> is already in use" ));
+                    }else{
+                        clientsHandler.broadcast(connectPlayerPacket);
+                    }
                 }
                 else if(objReceived instanceof StartGamePacket startGamePacket){
                     System.out.println("Game has started");
@@ -92,6 +97,10 @@ public class ClientHandler implements Runnable{
 
     public String getIP(){
         return clientSocket.getInetAddress().getHostAddress();
+    }
+
+    public String getName(){
+        return name;
     }
 
     public void setCardsInHand(ArrayList<Integer> cardsInHand){

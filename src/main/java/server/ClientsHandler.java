@@ -25,6 +25,14 @@ public class ClientsHandler {
 
     }
 
+    public ArrayList<String> getClientsName(){
+        ArrayList<String> names = new ArrayList<>();
+        for(ClientHandler client : clients.values()){
+            names.add(client.getName());
+        }
+        return names;
+    }
+
     public void removeClient(int id){
         System.out.println("Client " + clients.get(id).getIP() + " left chat");
         clients.remove(id);
