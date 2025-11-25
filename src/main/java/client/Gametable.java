@@ -145,6 +145,10 @@ public class Gametable extends JFrame {
         mainPanel.add(lbl);
         mainPanel.revalidate();
         mainPanel.repaint();
+
+        //TODO:
+        // create enemyCards of EnemyHand
+        // packet PlayCardPacket should send the player that played the card to update `enemyCards`
     }
 
 }
