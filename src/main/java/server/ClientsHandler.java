@@ -13,6 +13,7 @@ public class ClientsHandler {
     // Concurrent is for managing concurrent modification.
     private final Map<Integer, ClientHandler> clients = new ConcurrentHashMap<>();
     private Card currentCenterCard = null;
+    private int currentPlayer;
 
 
     public int addClient(ClientHandler clientHandler){
@@ -55,6 +56,7 @@ public class ClientsHandler {
             client.setCardsInHand(cardsInHands.get(i));
             i++;
         }
+        currentPlayer = 0;
     }
 
     public boolean canPlayCard(int playerId, int cardId) {
@@ -73,6 +75,12 @@ public class ClientsHandler {
         return false;
     }
 
+    public int getCurrentPlayer(){
+        return currentPlayer;
+    }
 
+    public void nextPlayer(){
+        currentPlayer = (currentPlayer + 1) % getClientCount();
+    }
 }
 

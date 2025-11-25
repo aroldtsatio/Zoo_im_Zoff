@@ -53,15 +53,16 @@ public class ClientHandler implements Runnable{
                     String cardName = Deck.getCard(cardId).getName();
                     System.out.println("Player " + id + " played: " + cardName);
 
-                    boolean valid = clientsHandler.canPlayCard(id, cardId);
-
-                    if(valid) {
-                        System.out.println("Card accepted: " + cardName);
-                        hand.remove(cardId);
-                        clientsHandler.broadcast(playPacket);
-                    }  else {
+                    if(clientsHandler.getCurrentPlayer() != id){
+                        System.out.println("Player " + id + " tried to play not on his turn");
+                    }else if(!clientsHandler.canPlayCard(id, cardId)){
                         System.out.println("Invalid move from player " + id);
                         send(new InvalidCardPacket());
+                    }else{
+                        System.out.println("Card accepted: " + cardName);
+                        hand.remove(cardId);
+                        clientsHandler.nextPlayer();
+                        clientsHandler.broadcast(playPacket);
                     }
                 }
                 else if(objReceived instanceof DisconnectPlayerPacket p){
