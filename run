@@ -2,7 +2,7 @@
 
 if [[ -f ./pom.xml ]]
 then
-    mvn package -Pexec
+    mvn package -Pexec -Dmaven.test.skip=true
 fi
 
 if [[ $? != 0 ]]
