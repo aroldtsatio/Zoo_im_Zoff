@@ -84,6 +84,10 @@ public class ClientsHandler {
         return false;
     }
 
+    public void setCurrentPlayer(int id){
+        currentPlayer = id;
+    }
+
     public int getCurrentPlayer(){
         return currentPlayer;
     }

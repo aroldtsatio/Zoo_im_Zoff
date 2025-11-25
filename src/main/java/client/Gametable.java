@@ -116,6 +116,7 @@ public class Gametable extends JFrame {
     private void playCard(Card card) {
         System.out.println("Playing card: " + card.getName());
         client.sendObject(new PlayCardPacket(card.getId()));
+        playerHand.removeCard(card.getId());
         setActivePlayer(false);
     }
 
