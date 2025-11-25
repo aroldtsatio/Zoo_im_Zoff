@@ -74,12 +74,11 @@ public class ClientsHandler {
         ClientHandler client = clients.get(playerId);
 
         boolean hasCard = client.getHand().containsCard(cardId);
-
+        System.out.println("Client " + client.getName() + " has card " + hasCard);
         if (!hasCard)
             return false;
 
         if (currentCenterCard == null || currentCenterCard.getEnemies().contains(cardId)){
-            currentCenterCard = Deck.getCard(cardId);
             return true;
         }
 
@@ -90,6 +89,7 @@ public class ClientsHandler {
         ClientHandler client = clients.get(playerId);
         for (Card card : client.getHand().getCards()){
             if (canPlayCard(playerId, card.getId())){
+                System.out.println("Client " + client.getName() + " can play card: " + card.getName());
                 return true;
             }
         }
@@ -113,6 +113,7 @@ public class ClientsHandler {
             currentCenterCard = null;
         }
         if (canPlayAnyCard(currentPlayerId)){
+            System.out.println("Player " + currentPlayerId + " is playing");
             client.send(new CurrentPlayerPacket());
         }else{
             nextPlayer();
@@ -121,6 +122,10 @@ public class ClientsHandler {
 
     public void setLastPlayedPlayer(int id){
         lastPlayedPlayer = id;
+    }
+
+    public void setCurrentCenterCard(int cardId){
+        currentCenterCard = Deck.getCard(cardId);
     }
 }
 
