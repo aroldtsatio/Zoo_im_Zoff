@@ -2,12 +2,13 @@
 
 ## Current State of the Application
 
-The Server/Client structure is there.
-There's a functional server that can connect clients and they can communicate by sending packets.
-The Server runs on an SCI server, clients connect to a fixed hostname.
-The Client Prototype GUI/functionality is there.
-A game can be started and the Cards are dealt.
-The Cards have properties like Name & enemies, by which they can be beaten.
+- The Server/Client structure is there.
+- There's a functional server that can connect clients and they can communicate by sending packets.
+- The Server runs on an SCI server, clients connect to a fixed hostname / port.
+- The Client Prototype GUI/functionality is there.
+- A game can be started and the Cards are dealt.
+- You can see the Hand that was dealt to you.
+- The Cards have properties like Name & enemies, by which they can be beaten.
 
 ## In Progress
 
@@ -32,10 +33,26 @@ To compile & package the project correctly:
 mvn package -Pexec
 ```
 
+Or, to skip tests:
+```shell
+mvn package -Pexec -Dmaven.test.skip=true
+```
+
+To test the build:
+```shell
+mvn test
+```
+
 To run the client application from the command line:
 ```shell
 java -jar ./target/Client-runnable.jar
 ```
+
+There is also a bash script, so if on linux, simply run:
+```shell
+./run Client
+```
+This will run the above commands for you.
 
 You don't need to run the server, the tests will do so locally and the actual server is deployed.
 The client connects automatically to a fixed hostname/port.
