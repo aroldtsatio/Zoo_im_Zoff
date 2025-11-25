@@ -3,6 +3,8 @@ package server;
 import assets.Card;
 import assets.Deck;
 import packets.CurrentPlayerPacket;
+import packets.PlayCardPacket;
+import packets.RemovePlayedCards;
 import packets.TrickPacket;
 
 import java.util.ArrayList;
@@ -84,6 +86,16 @@ public class ClientsHandler {
         return false;
     }
 
+    private boolean canPlayAnyCard(int playerId){
+        ClientHandler client = clients.get(playerId);
+        for (Card card : client.getHand().getCards()){
+            if (canPlayCard(playerId, card.getId())){
+                return true;
+            }
+        }
+        return false;
+    }
+
     public void setCurrentPlayerId(int id){
         currentPlayerId = id;
     }
@@ -97,9 +109,14 @@ public class ClientsHandler {
         ClientHandler client = clients.get(currentPlayerId);
         if (currentPlayerId == lastPlayedPlayer){
             client.send(new TrickPacket());
+            broadcast(new RemovePlayedCards());
             currentCenterCard = null;
         }
-        client.send(new CurrentPlayerPacket());
+        if (canPlayAnyCard(currentPlayerId)){
+            client.send(new CurrentPlayerPacket());
+        }else{
+            nextPlayer();
+        }
     }
 
     public void setLastPlayedPlayer(int id){

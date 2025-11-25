@@ -133,7 +133,7 @@ public class Gametable extends JFrame {
 
     public void updateCards() {
         cardsTextPanel.removeAll();
-        for (Card card : playerHand.getHand()) {
+        for (Card card : playerHand.getCards()) {
             JButton cardButton = new JButton(card.getName());
             cardButton.setPreferredSize(new Dimension(100, 150));
             cardButton.setFont(new Font("Arial", Font.BOLD, 12));

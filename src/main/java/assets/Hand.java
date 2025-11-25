@@ -27,7 +27,7 @@ public class Hand {
         return hand.contains(Deck.getCard(cardId));
     }
 
-    public ArrayList<Card> getHand(){
+    public ArrayList<Card> getCards(){
         return  hand;
     }
 }

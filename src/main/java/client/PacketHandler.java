@@ -39,6 +39,9 @@ public class PacketHandler
         else if(packet instanceof TrickPacket trickPacket){
             //TODO
         }
+        else if(packet instanceof RemovePlayedCards){
+            //TODO
+        }
 
 
     }
