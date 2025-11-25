@@ -57,22 +57,20 @@ public class ClientsHandler {
         }
     }
 
-    public boolean canPlayCard(int playerId, String cardName) {
+    public boolean canPlayCard(int playerId, int cardId) {
+        ClientHandler client = clients.get(playerId);
 
-        Player player = players.get(playerId);
-
-        boolean hasCard = player.getHand().stream()
-                .anyMatch(c -> c.getName().equals(cardName));
+        boolean hasCard = client.getCardsInHandIds().contains(cardId);
 
         if (!hasCard)
             return false;
 
-        Card current = this.currentCenterCard;
-
-        if (current == null)
+        if (currentCenterCard == null || currentCenterCard.getEnemies().contains(cardId)){
+            currentCenterCard = Deck.getCard(cardId);
             return true;
+        }
 
-        return GameRules.canBeat(cardName, current.getName());
+        return false;
     }
 
 

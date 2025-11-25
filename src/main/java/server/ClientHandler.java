@@ -49,11 +49,14 @@ public class ClientHandler implements Runnable{
                     clientsHandler.startGame(startGamePacket.getPlayersCount());
                 }
                 else if(objReceived instanceof PlayCardPacket playPacket) {
-                    System.out.println("Player " + id + " played: " + playPacket.getCardName());
-                    boolean valid = clientsHandler.canPlayCard(id, playPacket.getCardName());
+                    int cardId = playPacket.getCardId();
+                    String cardName = Deck.getCard(cardId).getName();
+                    System.out.println("Player " + id + " played: " + cardName);
+
+                    boolean valid = clientsHandler.canPlayCard(id, cardId);
 
                     if(valid) {
-                        System.out.println("Card accepted: " + playPacket.getCardName());
+                        System.out.println("Card accepted: " + cardName);
                         clientsHandler.broadcast(playPacket);
                     }  else {
                         System.out.println("Invalid move from player " + id);
@@ -100,5 +103,9 @@ public class ClientHandler implements Runnable{
             names.add(Deck.getCard(i).getName());
         }
         return names;
+    }
+
+    public ArrayList<Integer> getCardsInHandIds(){
+        return hand;
     }
 }

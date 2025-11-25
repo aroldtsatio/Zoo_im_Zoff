@@ -1,22 +1,24 @@
 package packets;
 
+import assets.Deck;
+
 import java.io.Serializable;
 
 public class PlayCardPacket implements Serializable {
     private static final long serialVersionUID = 1L;
-    private String cardName;
+    private int cardId;
 
-    public PlayCardPacket(String cardName) {
-        this.cardName = cardName;
+    public PlayCardPacket(int cardId) {
+        this.cardId = cardId;
     }
 
-    public String getCardName(){
-        return cardName;
+    public int getCardId(){
+        return cardId;
     }
 
     @Override
     public String toString() {
-        return "PlayCardPacket{ cardName='" + cardName + "'}";
+        return "PlayCardPacket{ cardName='" + Deck.getCard(cardId).getName() + "'}";
     }
 
 }
