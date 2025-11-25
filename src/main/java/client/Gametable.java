@@ -103,9 +103,10 @@ public class Gametable extends JFrame {
         add(opponentPanels, BorderLayout.NORTH);
     }
 
-    private void playCard(String cardName) {
-        System.out.println("Playing card: " + cardName);
-        client.sendObject(new PlayCardPacket(cardName));
+    private void playCard(Card card) {
+        System.out.println("Playing card: " + card.getName());
+        client.sendObject(new PlayCardPacket(card.getId()));
+        setActivePlayer(false);
     }
 
     public void initCards(ArrayList<Integer> cardsId) {
@@ -125,7 +126,7 @@ public class Gametable extends JFrame {
             cardButton.setFont(new Font("Arial", Font.BOLD, 12));
             if(activePlayer && currentCard == null || currentCard.getEnemies().contains(card.getId())){
                 cardButton.setBackground(Color.BLUE);
-                cardButton.addActionListener(e -> playCard(card.getName()));
+                cardButton.addActionListener(e -> playCard(card));
             }else{
                 cardButton.setBackground(Color.YELLOW);
             }
@@ -139,9 +140,9 @@ public class Gametable extends JFrame {
     }
 
     //TODO: (@Daniel || @Arold): we need to show the last played card(s) on the table. (1 elephant, 2 shrimp, etc)
-    public void cardWasPlayed(String cardName) {
+    public void cardWasPlayed(Card card) {
         mainPanel.removeAll();
-        JLabel lbl = new JLabel("Playing card: " + cardName);
+        JLabel lbl = new JLabel("Playing card: " + card.getName());
         lbl.setFont(new Font("Arial", Font.BOLD, 24));
         mainPanel.add(lbl);
         mainPanel.revalidate();
@@ -155,5 +156,14 @@ public class Gametable extends JFrame {
     public void setActivePlayer(boolean active) {
         activePlayer = active;
         updateCards();
+    }
+
+    public void printInvalidMove() {
+        JOptionPane.showMessageDialog(
+                mainPanel,
+                "Invalid move!",
+                "Warning",
+                JOptionPane.WARNING_MESSAGE
+        );
     }
 }

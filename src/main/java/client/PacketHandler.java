@@ -1,5 +1,6 @@
 package client;
 
+import assets.Deck;
 import packets.*;
 
 public class PacketHandler
@@ -25,10 +26,11 @@ public class PacketHandler
             gametable.setActivePlayer(true);
         }
         else if(packet instanceof InvalidCardPacket){
-            // TODO
+            gametable.printInvalidMove();
+            gametable.setActivePlayer(true);
         }
         else if(packet instanceof PlayCardPacket playPacket) {
-            gametable.cardWasPlayed(playPacket.getCardName());
+            gametable.cardWasPlayed(Deck.getCard(playPacket.getCardId()));
         }
 
 
