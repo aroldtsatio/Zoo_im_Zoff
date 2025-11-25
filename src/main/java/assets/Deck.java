@@ -8,18 +8,18 @@ public final class Deck {
 
     static {
         definitions.put(0, new Card(0, "Maus", new ArrayList<>(List.of(1, 2, 3, 5, 6, 7))));
-        definitions.put(1, new Card(0, "Igel", new ArrayList<>(List.of(3))));
-        definitions.put(2, new Card(0, "Löwe", new ArrayList<>(List.of(4))));
-        definitions.put(3, new Card(0, "Fuchs", new ArrayList<>(List.of(2, 4, 6, 7))));
-        definitions.put(4, new Card(0, "Elefant", new ArrayList<>(List.of(0))));
-        definitions.put(5, new Card(0, "Robbe", new ArrayList<>(List.of(7, 10))));
-        definitions.put(6, new Card(0, "Krokodil", new ArrayList<>(List.of(4))));
-        definitions.put(7, new Card(0, "Eisbär", new ArrayList<>(List.of(4, 10))));
-        definitions.put(8, new Card(0, "Krill", new ArrayList<>(List.of(5, 6, 9, 10))));
-        definitions.put(9, new Card(0, "Fisch", new ArrayList<>(List.of(5, 6, 7, 10))));
-        definitions.put(10, new Card(0, "Wal", new ArrayList<>(List.of())));
-        definitions.put(11, new Card(0, "Mücke", new ArrayList<>(List.of(0, 1, 8))));
-        definitions.put(12, new Card(0, "Chamäleon", new ArrayList<>(List.of())));
+        definitions.put(1, new Card(1, "Igel", new ArrayList<>(List.of(3))));
+        definitions.put(2, new Card(2, "Löwe", new ArrayList<>(List.of(4))));
+        definitions.put(3, new Card(3, "Fuchs", new ArrayList<>(List.of(2, 4, 6, 7))));
+        definitions.put(4, new Card(4, "Elefant", new ArrayList<>(List.of(0))));
+        definitions.put(5, new Card(5, "Robbe", new ArrayList<>(List.of(7, 10))));
+        definitions.put(6, new Card(6, "Krokodil", new ArrayList<>(List.of(4))));
+        definitions.put(7, new Card(7, "Eisbär", new ArrayList<>(List.of(4, 10))));
+        definitions.put(8, new Card(8, "Krill", new ArrayList<>(List.of(5, 6, 9, 10))));
+        definitions.put(9, new Card(9, "Fisch", new ArrayList<>(List.of(5, 6, 7, 10))));
+        definitions.put(10, new Card(10, "Wal", new ArrayList<>(List.of())));
+        definitions.put(11, new Card(11, "Mücke", new ArrayList<>(List.of(0, 1, 8))));
+        definitions.put(12, new Card(12, "Chamäleon", new ArrayList<>(List.of())));
 
 
         for (int i = 0; i <= 10; i++) {
