@@ -100,11 +100,7 @@ public class ClientHandler implements Runnable{
     }
 
     public ArrayList<String> getCardsInHandNames(){
-        ArrayList<String> names = new ArrayList<>();
-        for(Integer i : hand){
-            names.add(Deck.getCard(i).getName());
-        }
-        return names;
+        return Deck.getCardsName(hand);
     }
 
     public ArrayList<Integer> getCardsInHandIds(){
