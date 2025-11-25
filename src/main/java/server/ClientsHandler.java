@@ -1,9 +1,12 @@
 package server;
 
 import assets.Card;
+import assets.GameRules;
+import client.PlayerHand;
 import packets.InitialHandPacket;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -11,6 +14,9 @@ public class ClientsHandler {
     private int id = 1;
     // Concurrent is for managing concurrent modification.
     private final Map<Integer, ClientHandler> clients = new ConcurrentHashMap<>();
+    private final Map<Integer, Player> players = new HashMap<>();
+    private Card currentCenterCard = null;
+
 
     public int addClient(ClientHandler clientHandler){
         System.out.println("Client " + clientHandler.getIP() + " with id (" + id + ") joined chat");
@@ -56,5 +62,25 @@ public class ClientsHandler {
             i++;
         }
     }
+
+    public boolean canPlayCard(int playerId, String cardName) {
+
+        Player player = players.get(playerId);
+
+        boolean hasCard = player.getHand().stream()
+                .anyMatch(c -> c.getName().equals(cardName));
+
+        if (!hasCard)
+            return false;
+
+        Card current = this.currentCenterCard;
+
+        if (current == null)
+            return true;
+
+        return GameRules.canBeat(cardName, current.getName());
+    }
+
+
 }
 
