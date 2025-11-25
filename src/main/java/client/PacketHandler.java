@@ -23,6 +23,9 @@ public class PacketHandler
             //gametable.updateCards(var.getCards());
             gametable.updateCards(initialHandPacket.getCards());
         }
+        else if(packet instanceof InvalidCardPacket){
+            // TODO
+        }
         else if(packet instanceof PlayCardPacket playPacket) {
             gametable.cardWasPlayed(playPacket.getCardName());
         }

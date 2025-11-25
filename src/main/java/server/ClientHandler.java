@@ -57,10 +57,11 @@ public class ClientHandler implements Runnable{
 
                     if(valid) {
                         System.out.println("Card accepted: " + cardName);
+                        hand.remove(cardId);
                         clientsHandler.broadcast(playPacket);
                     }  else {
                         System.out.println("Invalid move from player " + id);
-                        send("INVALID_CARD");
+                        send(new InvalidCardPacket());
                     }
                 }
                 else if(objReceived instanceof DisconnectPlayerPacket p){
