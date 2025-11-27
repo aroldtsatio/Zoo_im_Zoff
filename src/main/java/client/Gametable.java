@@ -135,6 +135,8 @@ public class Gametable extends JFrame {
         updateCards();
     }
 
+    // TODO: (@Fede): integrate painted card assets.
+
     public void updateCards() {
         createOpponentPanels();
         cardsTextPanel.removeAll();

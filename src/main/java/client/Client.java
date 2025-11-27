@@ -176,14 +176,13 @@ public class Client implements Runnable
             public void actionPerformed(ActionEvent event)
             {   try {
                     String username = nameField.getText();
+                    // TODO: (@Fede) allow localhost override flag for testing
                     final String hostname = "scilab-0047.informatik.uni-kl.de";
                     final int port = 1234;
 
                     Client client = new Client("scilab-0047.informatik.uni-kl.de", 1234);
                     if (client.connect()) {
                         client.sendObject(new ConnectPlayerPacket(username));
-
-                        //TODO: handle lobby selection
 
                         // TODO: (@Fede) handle lobby selection
 
