@@ -7,21 +7,21 @@ then
     echo "Found server with java PID $JAVAPID" 
     kill $JAVAPID
     echo "Killed server."
-    sleep 0.2s
+    sleep 0.25
 else
     echo "Server was not running."
 fi
 
 if [[ $1 = "-c" ]] || [[ $1 = "-compile" ]] 
 then
-    echo "Compiling, then starting server..."
+    echo "Recompiling, then restarting server..."
     ./run Server &
 else
-    echo "Starting server..."
+    echo "Restarting server..."
     if [[ -f "./target/Server-runnable.jar" ]]
     then
         java -jar ./target/Server-runnable.jar &
     else
-        echo -e "\033[31;0mServer executable not found. Try running './restart -c' to compile.\033[0m"
+        echo -e "\033[31;1m\nServer executable not found. Try running './restart -c' to compile.\n\033[0m"
     fi
 fi
