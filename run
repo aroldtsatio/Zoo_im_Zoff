@@ -3,6 +3,8 @@
 if [[ -f ./pom.xml ]]
 then
     mvn package -Pexec -Dmaven.test.skip=true
+else
+    echo -e "\033[31;1mERROR: could not find pom.xml.\033[0m"
 fi
 
 if [[ $? != 0 ]]
@@ -10,4 +12,4 @@ then
     exit -1
 fi
 
-java -jar ./target/$1-runnable.jar
+java -jar ./target/$1-runnable.jar $2
