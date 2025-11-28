@@ -4,15 +4,15 @@ JAVAPID=$(pidof java)
 
 if [[ -n $JAVAPID ]]
 then
-    echo "Found server with java PID $JAVAPID" 
+    echo "Found server with java PID $JAVAPID"
     kill $JAVAPID
     echo "Killed server."
-    sleep 0.25
+    sleep 0.5
 else
     echo "Server was not running."
 fi
 
-if [[ $1 = "-c" ]] || [[ $1 = "-compile" ]] 
+if [[ $1 = "-c" ]] || [[ $1 = "-compile" ]]
 then
     echo "Recompiling, then restarting server..."
     ./run Server &
