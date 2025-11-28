@@ -14,24 +14,23 @@ import java.util.ArrayList;
 public class ClientHandler implements Runnable{
     private final ClientsHandler clientsHandler;
     private Socket clientSocket;
-    private ObjectInputStream inStream;
+    private ObjectInputStream  inStream;
     private ObjectOutputStream outStream;
-    private int id;
-    private String name;
+    private int     playerId;
+    private String  playerName;
     private Boolean inGame = false;
-    private Hand hand;
+    private Hand    hand;
 
     public ClientHandler(Socket socket, ClientsHandler clientsHandler){
-        this.clientSocket = socket;
+        this.clientSocket   = socket;
         this.clientsHandler = clientsHandler;
-        this.id = clientsHandler.addClient(this);
     }
 
     @Override
     public void run(){
         try {
             outStream = new ObjectOutputStream(clientSocket.getOutputStream());
-            inStream = new ObjectInputStream(clientSocket.getInputStream());
+            inStream  = new ObjectInputStream(clientSocket.getInputStream());
 
             Object objReceived;
             while((objReceived = inStream.readObject()) != null){
@@ -39,51 +38,58 @@ public class ClientHandler implements Runnable{
                     System.out.println("Received text: " + textReceived);
                     send(objReceived);
                 }
-                else if(objReceived instanceof ConnectPlayerPacket connectPlayerPacket){
-                    System.out.println("Received ConnectPlayerPacket: " + connectPlayerPacket);
-                    name = connectPlayerPacket.name;
-                    // TODO fix the following if statement
-//                    if(clientsHandler.getClientsName().contains(name)){
-//                        send(new ConnectionErrorPacket("Name <"  + name + "> is already in use" ));
-//                    }
-//                    else{
-                        System.out.println("player " + name + " with id " + id + " is connected");
-                        send(new ConnectPlayerPacket(id, name));
-//                        clientsHandler.broadcast(PlayerConnectedPack);
-//                    }
+                else if(objReceived instanceof RequestConnectionPacket request){
+
+                    // FIXME: (@Fede): duplicate names
+                    if(clientsHandler.getClientNames().contains(request.name)){
+                        send(new ConnectionErrorPacket("Name '"  + request.name + "' is already in use. Please choose a different name." ));
+                        continue;
+                    }
+
+                    this.playerId   = clientsHandler.addClient(this);
+                    this.playerName = request.name;
+
+                    send(new ConfirmConnectionPacket(playerId, playerName));
+                    clientsHandler.broadcast(new ConnectPlayerPacket(playerId, playerName));
                 }
                 else if(objReceived instanceof StartGamePacket startGamePacket){
-                    System.out.println("Game has started");
+                    System.out.println("Game has started.");
                     inGame = true;
                     clientsHandler.startGame(startGamePacket.getPlayersCount());
-                    clientsHandler.setCurrentPlayerId(id);
-                    clientsHandler.broadcast(new CurrentPlayerPacket(id));
+                    clientsHandler.setCurrentPlayerId(playerId);
+                    clientsHandler.broadcast(new CurrentPlayerPacket(playerId, playerName));
+                }
+                else if(objReceived instanceof CurrentPlayerPacket current){
+                    System.out.println("It's now " + current.name + "'s turn...");
+                    clientsHandler.setCurrentPlayerId(playerId);
                 }
                 else if(objReceived instanceof PlayCardPacket playPacket) {
                     int cardId = playPacket.getCardId();
                     String cardName = Deck.getCard(cardId).getName();
-                    System.out.println("Player " + id + " played: " + cardName);
+                    System.out.println("Player " + playerId + " played: " + cardName);
 
-                    if(clientsHandler.getCurrentPlayerId() != id){
-                        System.out.println("Player " + id + " tried to play not on his turn");
-                    }else if(!clientsHandler.canPlayCard(id, cardId)){
-                        System.out.println("Invalid move from player " + id);
+                    if(clientsHandler.getCurrentPlayerId() != playerId){
+                        System.out.println("Player " + playerId + " tried to play not on his turn");
+                    }
+                    else if(!clientsHandler.canPlayCard(playerId, cardId)){
+                        System.out.println("Invalid move from player " + playerId);
                         send(new InvalidCardPacket());
-                    }else{
+                    }
+                    else{
                         clientsHandler.setCurrentCenterCard(cardId);
                         System.out.println("Card accepted: " + cardName);
                         hand.removeCard(cardId);
                         clientsHandler.broadcast(playPacket);
-                        clientsHandler.setLastPlayedPlayer(id);
+                        clientsHandler.setLastPlayedPlayer(playerId);
                         clientsHandler.nextPlayer();
                     }
                 }
-                else if(objReceived instanceof DisconnectPlayerPacket p){
-                    clientsHandler.removeClient(this.id);
+                else if(objReceived instanceof DisconnectPlayerPacket){
+                    clientsHandler.removeClient(this.playerId);
                 }
             }
         } catch (EOFException e) {
-            clientsHandler.removeClient(this.id);
+            clientsHandler.removeClient(this.playerId);
         } catch (IOException | ClassNotFoundException e) {
             e.printStackTrace();
         } finally {
@@ -96,7 +102,7 @@ public class ClientHandler implements Runnable{
             outStream.writeObject(obj);
             outStream.flush();
         }catch(IOException e){
-            System.out.println("could not send message to Client " + id);
+            System.out.println("could not send message to Client " + playerId);
             e.printStackTrace();
         }
     }
@@ -106,13 +112,13 @@ public class ClientHandler implements Runnable{
     }
 
     public String getName(){
-        return name;
+        return playerName;
     }
 
     public void setCardsInHand(ArrayList<Integer> cardsInHand){
         hand = new Hand(cardsInHand);
         send(new InitialHandPacket(cardsInHand));
-        System.out.println("Sent to Player " + name + ": " + hand.getCardsName());
+        System.out.println("Sent to Player " + playerName + ": " + hand.getCardsName());
     }
 
     public Hand getHand(){

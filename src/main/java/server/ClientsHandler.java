@@ -13,20 +13,20 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class ClientsHandler {
     private int id = 0;
+
     // Concurrent is for managing concurrent modification.
     private final Map<Integer, ClientHandler> clients = new ConcurrentHashMap<>();
     private Card currentCenterCard = null;
-    private int currentPlayerId;
-    private int lastPlayedPlayer;
+    private int  currentPlayerId;
+    private int  lastPlayedPlayer;
 
     public int addClient(ClientHandler clientHandler){
-        System.out.println("Client " + clientHandler.getIP() + " with id (" + id + ") joined chat");
-        int assignedId = id;
-        clients.put(id++, clientHandler);
-        return assignedId;
+        System.out.println("Client " + clientHandler.getIP() + " with id: " + id + " joined the game.");
+        clients.put(id, clientHandler);
+        return id++;
     }
 
-    public ArrayList<String> getClientsName(){
+    public ArrayList<String> getClientNames(){
         ArrayList<String> names = new ArrayList<>();
         for(ClientHandler client : clients.values()){
             names.add(client.getName());
@@ -35,7 +35,12 @@ public class ClientsHandler {
     }
 
     public void removeClient(int id){
-        System.out.println("Client " + clients.get(id).getIP() + " left chat");
+        ClientHandler clienthandler = clients.get(id);
+        if(clienthandler == null){
+            return;
+        }
+
+        System.out.println("Client with IP " + clienthandler.getIP() + " left the game.");
         clients.remove(id);
     }
 
@@ -72,16 +77,8 @@ public class ClientsHandler {
     public boolean canPlayCard(int playerId, int cardId) {
         ClientHandler client = clients.get(playerId);
 
-        boolean hasCard = client.getHand().containsCard(cardId);
-        System.out.println("Client " + client.getName() + " has card " + hasCard);
-        if (!hasCard)
-            return false;
-
-        if (currentCenterCard == null || currentCenterCard.getEnemies().contains(cardId)){
-            return true;
-        }
-
-        return false;
+        return (client.getHand().containsCard(cardId) &&
+                    (currentCenterCard == null || currentCenterCard.getEnemies().contains(cardId)));
     }
 
     private boolean canPlayAnyCard(int playerId){
@@ -103,17 +100,20 @@ public class ClientsHandler {
         return currentPlayerId;
     }
 
+    // TODO: (@Daniel || @Kumai): overhaul this logic to allow using the "pass" button.
+    // no need to check for being able to play cards, you *have* to use the pass button.
+    // if you can't play and it's magically somebody else's turn, the enemy has info about your hand... no good :P
+
     public void nextPlayer(){
         currentPlayerId = (currentPlayerId + 1) % getClientCount();
         ClientHandler client = clients.get(currentPlayerId);
-        if (currentPlayerId == lastPlayedPlayer){
+        if(currentPlayerId == lastPlayedPlayer){
             client.send(new TrickPacket());
             broadcast(new RemovePlayedCards());
             currentCenterCard = null;
         }
-        if (canPlayAnyCard(currentPlayerId)){
-            System.out.println("Player " + currentPlayerId + " is playing");
-            client.send(new CurrentPlayerPacket(currentPlayerId));
+        if(canPlayAnyCard(currentPlayerId)){
+            broadcast(new CurrentPlayerPacket(currentPlayerId, client.getName()));
         }else{
             nextPlayer();
         }

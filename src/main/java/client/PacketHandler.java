@@ -5,29 +5,32 @@ import packets.*;
 
 public class PacketHandler
 {
-    private Gametable gametable;
+    public Gametable gametable;
 
     public void receivePacket(Object packet)
     {
-        if(packet instanceof ConnectPlayerPacket connPack)
+        if(packet instanceof ConnectPlayerPacket conn)
         {
-            gametable.setPlayerId(connPack.id);
-            // TODO: (@Fede) handle connection of other players to lobby
+            System.out.println("A new player has joined your lobby:");
+            System.out.println("\t" + conn.name + " with id: " + conn.id + " is now connected.");
         }
-        else if(packet instanceof DisconnectPlayerPacket)
+        else if(packet instanceof ConfirmConnectionPacket confirm)
         {
-            DisconnectPlayerPacket removePack = (DisconnectPlayerPacket)packet;
+            gametable.setPlayer(confirm.id, confirm.name);
+        }
+        else if(packet instanceof DisconnectPlayerPacket disc)
+        {
             // TODO: (@Fede) handle player disconnect in lobby
         }
-        else if(packet instanceof ConnectionErrorPacket errorPacket){
-            // TODO
+        else if(packet instanceof ConnectionErrorPacket err){
+            System.out.println(err.message);
         }
         else if(packet instanceof InitialHandPacket initialHandPacket){
             gametable.initCards(initialHandPacket.getCardsId());
         }
-        else if(packet instanceof CurrentPlayerPacket currentPlayerPacket){
-            System.out.println(currentPlayerPacket.getPlayerId() + "'s turn");
-            gametable.setActivePlayer(currentPlayerPacket.getPlayerId());
+        else if(packet instanceof CurrentPlayerPacket current){
+            System.out.println("It's now " + current.name + "'s turn.");
+            gametable.setActivePlayer(current.id, current.name);
         }
         else if(packet instanceof InvalidCardPacket){
             gametable.printInvalidMove();
@@ -46,9 +49,5 @@ public class PacketHandler
         {
             System.out.println("[PacketHandler] Unknown packet type: " + packet.getClass());
         }
-    }
-
-    public void setGametable(Gametable gametable){
-        this.gametable = gametable;
     }
 }
