@@ -71,11 +71,6 @@ public class Gametable extends JFrame {
         playerHandPanel.setPreferredSize(new Dimension(1200, 300));
         playerHandPanel.setLayout(new BorderLayout());
 
-        // FIX: (@Daniel) this needs to be moved to a "READY" button
-        // that all players have to press (maybe add PlayerReadyPacket).
-        // Don't give a single client the power to start the game
-        // without the rest of the players agreeing.
-
         createStartButton();
 
         cardsTextPanel = new JPanel();
@@ -111,8 +106,7 @@ public class Gametable extends JFrame {
         opponentPanels.setPreferredSize(new Dimension (1200, 200));
         opponentPanels.setLayout(new GridLayout(1,7, 10, 0));
 
-        //TODO instead of activePlayerId should be the name of the player
-        opponentPanels.add(new JLabel("it is " + activePlayerId + "'s turn"));
+        opponentPanels.add(new JLabel("it is " + username + "'s turn"));
 
         add(opponentPanels, BorderLayout.NORTH);
     }
@@ -175,7 +169,7 @@ public class Gametable extends JFrame {
 
         currentCard = card;
 
-        //TODO:
+        // TODO:
         // create enemyCards of EnemyHand
         // packet PlayCardPacket should send the player that played the card to update `enemyCards`
     }
