@@ -9,7 +9,6 @@ public class ConnectPlayerPacket implements Serializable
     public int    id;
     public String name;
 
-
     public ConnectPlayerPacket(String name){
         this.name = name;
     }
@@ -18,5 +17,3 @@ public class ConnectPlayerPacket implements Serializable
         this.name = name;
     }
 }
-
-
