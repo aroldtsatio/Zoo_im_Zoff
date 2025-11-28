@@ -3,14 +3,12 @@ package packets;
 import java.io.Serializable;
 
 public class CurrentPlayerPacket implements Serializable {
-    private static final long serialVersionUID = 1L;
-    private int playerId;
+    private static final long serialVersionUID = 2L;
+    public int    id;
+    public String name;
 
-    public CurrentPlayerPacket(int playerId) {
-        this.playerId = playerId;
-    }
-
-    public int getPlayerId() {
-        return playerId;
+    public CurrentPlayerPacket(int playerId, String playerName) {
+        this.id   = playerId;
+        this.name = playerName;
     }
 }
