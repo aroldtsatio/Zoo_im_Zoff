@@ -48,11 +48,16 @@ To run the client application from the command line:
 java -jar ./target/Client-runnable.jar
 ```
 
+To connect the client to a server running on localhost, not remotely:
+```shell
+java -jar ./target/Client-runnable.jar -l
+```
+
 There is also a bash script, so if on linux, simply run:
 ```shell
 ./run Client
 ```
-This will run the above commands for you.
+This will run the above commands for you. You can also pass the `-l` flag.
 
 You don't need to run the server, the tests will do so locally and the actual server is deployed.
 The client connects automatically to a fixed hostname/port.
