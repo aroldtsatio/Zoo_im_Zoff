@@ -39,7 +39,7 @@ public class Server{
                 Socket clientSocket = serverSocket.accept();
                 new Thread(new ClientHandler(clientSocket, clientsHandler)).start();
             }catch(SocketException e){
-                if(running){ // die in peace
+                if(running){
                     e.printStackTrace();
                 }
             }catch(IOException e){

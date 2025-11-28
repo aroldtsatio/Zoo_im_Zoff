@@ -24,7 +24,6 @@ public class ClientsHandler {
         int assignedId = id;
         clients.put(id++, clientHandler);
         return assignedId;
-
     }
 
     public ArrayList<String> getClientsName(){
@@ -128,4 +127,3 @@ public class ClientsHandler {
         currentCenterCard = Deck.getCard(cardId);
     }
 }
-

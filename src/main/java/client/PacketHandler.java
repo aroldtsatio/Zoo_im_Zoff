@@ -12,16 +12,15 @@ public class PacketHandler
         if(packet instanceof ConnectPlayerPacket connPack)
         {
             gametable.setPlayerId(connPack.id);
-            //TODO: (@Fede) handle connection of other players to lobby
+            // TODO: (@Fede) handle connection of other players to lobby
         }
         else if(packet instanceof DisconnectPlayerPacket)
         {
             DisconnectPlayerPacket removePack = (DisconnectPlayerPacket)packet;
-            //TODO: (@Fede) handle player disconnect in lobby
+            // TODO: (@Fede) handle player disconnect in lobby
         }
         else if(packet instanceof ConnectionErrorPacket errorPacket){
-
-            //TODO
+            // TODO
         }
         else if(packet instanceof InitialHandPacket initialHandPacket){
             gametable.initCards(initialHandPacket.getCardsId());
@@ -38,13 +37,15 @@ public class PacketHandler
             gametable.cardWasPlayed(Deck.getCard(playPacket.getCardId()));
         }
         else if(packet instanceof TrickPacket trickPacket){
-            //TODO
+            // TODO
         }
         else if(packet instanceof RemovePlayedCards){
             gametable.removePlayedCards();
         }
-
-
+        else
+        {
+            System.out.println("[PacketHandler] Unknown packet type: " + packet.getClass());
+        }
     }
 
     public void setGametable(Gametable gametable){
