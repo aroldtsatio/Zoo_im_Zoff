@@ -12,24 +12,25 @@ import java.awt.event.WindowEvent;
 import java.util.ArrayList;
 
 public class Gametable extends JFrame {
-    private Client client;
-    private String username;
-    private int playerCount;
-    private Hand playerHand;
-    private Card currentCard = null;
-    private int activePlayerId;
+    private Client  client;
+    private int     playerCount;
+    private Hand    playerHand;
+    private Card    currentCard = null;
+    private int     activePlayerId;
+    private String  activePlayerName;
     private boolean isActive = false;
-    private int playerId;
+    private int     playerId;
+    private String  playerName;
 
-    private JPanel mainPanel; //Hauptpanel
-    private JPanel playerHandPanel;//Panel der eigenen Hand ("issue: Es können nur die eigenen Karten gesehen werden")
-    private JPanel opponentPanels; //andere Spieler
+    private JPanel mainPanel;       //Hauptpanel
+    private JPanel playerHandPanel; //Panel der eigenen Hand ("issue: Es können nur die eigenen Karten gesehen werden")
+    private JPanel opponentPanels;  //andere Spieler
     private JPanel cardsTextPanel;
     private JPanel buttonPanel;
 
-    public Gametable(Client client, String username, int playerCount) {
-        this.client = client;
-        this.username = username;
+    public Gametable(Client client, String name, int playerCount) {
+        this.client      = client;
+        this.playerName  = name;
         this.playerCount = playerCount;
 
         openUI();
@@ -42,11 +43,11 @@ public class Gametable extends JFrame {
             }
         });
 
-        client.getPacketHandler().setGametable(this);
+        client.getPacketHandler().gametable = this;
     }
 
     public void openUI() {
-        setTitle("Gametable von " + username);
+        setTitle("Gametable von " + playerName);
         setSize(1200,800);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new BorderLayout(10,10));
@@ -106,7 +107,12 @@ public class Gametable extends JFrame {
         opponentPanels.setPreferredSize(new Dimension (1200, 200));
         opponentPanels.setLayout(new GridLayout(1,7, 10, 0));
 
-        opponentPanels.add(new JLabel("it is " + username + "'s turn"));
+        if(activePlayerName == null){
+            opponentPanels.add(new JLabel("The game has not started."));
+        }
+        else{
+            opponentPanels.add(new JLabel(activePlayerName + "'s turn."));
+        }
 
         add(opponentPanels, BorderLayout.NORTH);
     }
@@ -116,6 +122,8 @@ public class Gametable extends JFrame {
         client.sendObject(new PlayCardPacket(card.getId()));
         playerHand.removeCard(card.getId());
         setIsActive(false);
+
+        // TODO: update active player name here, too!
     }
 
     public void initCards(ArrayList<Integer> cardsId) {
@@ -153,7 +161,9 @@ public class Gametable extends JFrame {
         cardsTextPanel.repaint();
     }
 
-    //TODO: (@Daniel || @Arold): we need to show the last played card(s) on the table. (1 elephant, 2 shrimp, etc)
+    // TODO: (@Daniel || @Arold): we need to show the last played card(s) on the table. (1 elephant, 2 shrimp, etc)
+    // TODO: (@Kumai): implement "passing" a turn, "leer" is not needed anymore as stalemate.
+    // When a player can't play anything, only highlight "pass" button.
     public void cardWasPlayed(Card card) {
         mainPanel.removeAll();
         JLabel lbl;
@@ -174,9 +184,10 @@ public class Gametable extends JFrame {
         // packet PlayCardPacket should send the player that played the card to update `enemyCards`
     }
 
-    public void setActivePlayer(int activePlayerId) {
-        this.activePlayerId = activePlayerId;
-        setIsActive(playerId == activePlayerId);
+    public void setActivePlayer(int activePlayerId, String activePlayerName) {
+        this.activePlayerId   = activePlayerId;
+        this.activePlayerName = activePlayerName;
+        setIsActive(this.playerId == activePlayerId);
     }
 
     public void setIsActive(boolean isActive) {
@@ -194,17 +205,13 @@ public class Gametable extends JFrame {
     }
 
     public void removePlayedCards() {
-        currentCard =  null;
+        currentCard = null;
         cardWasPlayed(null);
         updateCards();
     }
 
-    public void setPlayerId(int id){
-        System.out.println("Player ID: " + id);
-        this.playerId = id;
-    }
-
-    public int getPlayerId(){
-        return playerId;
+    public void setPlayer(int id, String name){
+        this.playerId   = id;
+        this.playerName = name;
     }
 }
