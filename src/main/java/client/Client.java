@@ -28,8 +28,9 @@ public class Client implements Runnable
     private ObjectInputStream  inStream;
     private ObjectOutputStream outStream;
     private PacketHandler packetHandler;
-    private Object lastReceivedMessage;
+    private Object  lastReceivedMessage;
     private boolean running = false;
+    private int     playerId;
 
     public Client(String _host, int _port)
     {
@@ -173,25 +174,37 @@ public class Client implements Runnable
         });
 
         doneButton.addActionListener(new ActionListener(){
-            public void actionPerformed(ActionEvent event)
-            {   try {
+            public void actionPerformed(ActionEvent event){
+                try {
                     String username = nameField.getText();
-                    // TODO: (@Fede) allow localhost override flag for testing
-                    final String hostname = "scilab-0047.informatik.uni-kl.de";
+                    String hostname = "scilab-0047.informatik.uni-kl.de";
+
                     final int port = 1234;
 
-                    Client client = new Client("scilab-0047.informatik.uni-kl.de", 1234);
+                    if(args.length > 0 && (args[0].equals("-l") || args[0].equals("--localhost"))){
+                        System.out.println("connecting to server on localhost...");
+                        hostname = "localhost";
+                    }
+                    else{
+                        System.out.println("connecting to server on scilab...");
+                    }
+
+                    Client client = new Client(hostname, port);
                     if (client.connect()) {
-                        client.sendObject(new ConnectPlayerPacket(username));
+                        client.sendObject(new RequestConnectionPacket(username));
+
+                        // TODO: (@Fede) actually await ConfirmConnectionPacket...
 
                         // TODO: (@Fede) handle lobby selection
 
                         frame.dispose();
-                        //Spieletisch anzeigen
+
                         // TODO: (@Fede) move playerCount (4 here) to being managed by the lobby
-                        Gametable gametable = new Gametable(client,username,4);
+
+                        Gametable gametable = new Gametable(client, username, 4);
+
                         gametable.setVisible(true);
-                        client.getPacketHandler().setGametable(gametable);
+                        client.getPacketHandler().gametable = gametable;
                     }
                     else {
                         System.out.printf("Failed to connect to the server: %s:%i\n", hostname, port);
