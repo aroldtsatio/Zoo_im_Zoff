@@ -6,6 +6,7 @@ import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.io.EOFException;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
@@ -129,6 +130,10 @@ public class Client implements Runnable
                     e.printStackTrace();
                 }
                 catch(SocketException e)
+                {
+                    close();
+                }
+                catch(EOFException e)
                 {
                     close();
                 }
