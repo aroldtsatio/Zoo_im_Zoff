@@ -113,7 +113,7 @@
                             <configuration>
                                 <archive>
                                     <manifest>
-                                        <mainClass>server.Server</mainClass>
+                                        <mainClass>server.networking.Server</mainClass>
                                     </manifest>
                                 </archive>
                                 <descriptorRefs>

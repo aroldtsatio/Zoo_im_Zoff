@@ -2,6 +2,10 @@ package client;
 
 import assets.Deck;
 import packets.*;
+import packets.connection.ConfirmConnectionPacket;
+import packets.connection.ConnectPlayerPacket;
+import packets.connection.ConnectionErrorPacket;
+import packets.connection.DisconnectPlayerPacket;
 
 public class PacketHandler
 {

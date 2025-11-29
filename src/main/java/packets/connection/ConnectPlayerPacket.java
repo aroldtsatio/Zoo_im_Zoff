@@ -1,4 +1,4 @@
-package packets;
+package packets.connection;
 
 import java.io.Serializable;
 

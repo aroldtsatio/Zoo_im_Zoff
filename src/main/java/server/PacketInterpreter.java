@@ -3,6 +3,10 @@ package server;
 import assets.Deck;
 import assets.Hand;
 import packets.*;
+import packets.connection.ConfirmConnectionPacket;
+import packets.connection.ConnectPlayerPacket;
+import packets.connection.ConnectionErrorPacket;
+import packets.connection.DisconnectPlayerPacket;
 
 import java.io.EOFException;
 import java.io.IOException;
