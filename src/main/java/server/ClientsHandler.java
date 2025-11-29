@@ -15,12 +15,12 @@ public class ClientsHandler {
     private int id = 0;
 
     // Concurrent is for managing concurrent modification.
-    private final Map<Integer, ClientHandler> clients = new ConcurrentHashMap<>();
+    private final Map<Integer, PacketInterpreter> clients = new ConcurrentHashMap<>();
     private Card currentCenterCard = null;
     private int  currentPlayerId;
     private int  lastPlayedPlayer;
 
-    public int addClient(ClientHandler clientHandler){
+    public int addClient(PacketInterpreter clientHandler){
         System.out.println("Client " + clientHandler.getIP() + " with id: " + id + " joined the game.");
         clients.put(id, clientHandler);
         return id++;
@@ -28,14 +28,14 @@ public class ClientsHandler {
 
     public ArrayList<String> getClientNames(){
         ArrayList<String> names = new ArrayList<>();
-        for(ClientHandler client : clients.values()){
+        for(PacketInterpreter client : clients.values()){
             names.add(client.getName());
         }
         return names;
     }
 
     public void removeClient(int id){
-        ClientHandler clienthandler = clients.get(id);
+        PacketInterpreter clienthandler = clients.get(id);
         if(clienthandler == null){
             return;
         }
@@ -44,7 +44,7 @@ public class ClientsHandler {
         clients.remove(id);
     }
 
-    public ClientHandler getLastClientHandler(){
+    public PacketInterpreter getLastClientHandler(){
         return clients.get(id-1);
     }
 
@@ -53,7 +53,7 @@ public class ClientsHandler {
     }
 
     public void broadcast(Object message) {
-        for(ClientHandler client : clients.values()){
+        for(PacketInterpreter client : clients.values()){
             client.send(message);
         }
     }
@@ -67,7 +67,7 @@ public class ClientsHandler {
         ArrayList<ArrayList<Integer>> cardsInHands = Deck.dealCards(playersCount);
         System.out.println("Starting game with " + playersCount + " players");
         int i = 0;
-        for(ClientHandler client : clients.values()){
+        for(PacketInterpreter client : clients.values()){
             client.setCardsInHand(cardsInHands.get(i));
             i++;
         }
@@ -75,14 +75,14 @@ public class ClientsHandler {
     }
 
     public boolean canPlayCard(int playerId, int cardId) {
-        ClientHandler client = clients.get(playerId);
+        PacketInterpreter client = clients.get(playerId);
 
         return (client.getHand().containsCard(cardId) &&
                     (currentCenterCard == null || currentCenterCard.getEnemies().contains(cardId)));
     }
 
     private boolean canPlayAnyCard(int playerId){
-        ClientHandler client = clients.get(playerId);
+        PacketInterpreter client = clients.get(playerId);
         for (Card card : client.getHand().getCards()){
             if (canPlayCard(playerId, card.getId())){
                 System.out.println("Client " + client.getName() + " can play card: " + card.getName());
@@ -106,7 +106,7 @@ public class ClientsHandler {
 
     public void nextPlayer(){
         currentPlayerId = (currentPlayerId + 1) % getClientCount();
-        ClientHandler client = clients.get(currentPlayerId);
+        PacketInterpreter client = clients.get(currentPlayerId);
         if(currentPlayerId == lastPlayedPlayer){
             client.send(new TrickPacket());
             broadcast(new RemovePlayedCards());

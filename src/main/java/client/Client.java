@@ -163,7 +163,7 @@ public class Client implements Runnable
         buttonPanel.add(cancelButton);
         buttonPanel.add(doneButton);
 
-        frame.add(inputPanel, BorderLayout.PAGE_START);
+        frame.add(inputPanel,  BorderLayout.PAGE_START);
         frame.add(buttonPanel, BorderLayout.PAGE_END);
 
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -198,8 +198,11 @@ public class Client implements Runnable
                     if (client.connect()) {
                         client.sendObject(new RequestConnectionPacket(username));
 
-                        // TODO: (@Daniel || @Kumai) actually await ConfirmConnectionPacket.
+                        // Backlog: (@Daniel || @Kumai) actually await ConfirmConnectionPacket.
                         // Login / Auth client-side. Refuse to go to the gametable until player has successfully logged in.
+                        // Reject:
+                        //     names in use or null name (empty string, only spaces, etc).
+                        //     passwords that are too short
 
                         // TODO: (@Fede) handle lobby selection and game logic. The server breaks after game end, currently.
 

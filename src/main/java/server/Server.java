@@ -37,7 +37,7 @@ public class Server{
         while (running) {
             try{
                 Socket clientSocket = serverSocket.accept();
-                new Thread(new ClientHandler(clientSocket, clientsHandler)).start();
+                new Thread(new PacketInterpreter(clientSocket, clientsHandler)).start();
             }catch(SocketException e){
                 if(running){
                     e.printStackTrace();

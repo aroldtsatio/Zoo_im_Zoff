@@ -122,8 +122,6 @@ public class Gametable extends JFrame {
         client.sendObject(new PlayCardPacket(card.getId()));
         playerHand.removeCard(card.getId());
         setIsActive(false);
-
-        // TODO: update active player name here, too!
     }
 
     public void initCards(ArrayList<Integer> cardsId) {

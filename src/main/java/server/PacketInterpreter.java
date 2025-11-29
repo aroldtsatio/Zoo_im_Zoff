@@ -11,7 +11,7 @@ import java.io.ObjectOutputStream;
 import java.net.Socket;
 import java.util.ArrayList;
 
-public class ClientHandler implements Runnable{
+public class PacketInterpreter implements Runnable{
     private final ClientsHandler clientsHandler;
     private Socket clientSocket;
     private ObjectInputStream  inStream;
@@ -21,7 +21,7 @@ public class ClientHandler implements Runnable{
     private Boolean inGame = false;
     private Hand    hand;
 
-    public ClientHandler(Socket socket, ClientsHandler clientsHandler){
+    public PacketInterpreter(Socket socket, ClientsHandler clientsHandler){
         this.clientSocket   = socket;
         this.clientsHandler = clientsHandler;
     }
