@@ -70,7 +70,7 @@ public class Client implements Runnable
     public void close()
     {
             running = false;
-            DisconnectPlayerPacket packet = new DisconnectPlayerPacket();
+            DisconnectPlayerPacket packet = new DisconnectPlayerPacket(playerId);
             if(this.socket != null && !socket.isClosed()) {
                 sendObject(packet);
             }

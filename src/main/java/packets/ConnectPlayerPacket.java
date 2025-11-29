@@ -6,8 +6,8 @@ public class ConnectPlayerPacket implements Serializable
 {
     private static final long serialVersionUID = 2L;
 
-    public int    id;
-    public String name;
+    public final int    id;
+    public final String name;
 
     public ConnectPlayerPacket(int id,String name){
         this.name = name;

@@ -55,7 +55,7 @@ public class ClientHandler implements Runnable{
                 else if(objReceived instanceof StartGamePacket startGamePacket){
                     System.out.println("Game has started.");
                     inGame = true;
-                    clientsHandler.startGame(startGamePacket.getPlayersCount());
+                    clientsHandler.startGame(startGamePacket.playersCount);
                     clientsHandler.setCurrentPlayerId(playerId);
                     clientsHandler.broadcast(new CurrentPlayerPacket(playerId, playerName));
                 }
@@ -64,7 +64,7 @@ public class ClientHandler implements Runnable{
                     clientsHandler.setCurrentPlayerId(playerId);
                 }
                 else if(objReceived instanceof PlayCardPacket playPacket) {
-                    int cardId = playPacket.getCardId();
+                    int cardId = playPacket.cardId;
                     String cardName = Deck.getCard(cardId).getName();
                     System.out.println("Player " + playerId + " played: " + cardName);
 

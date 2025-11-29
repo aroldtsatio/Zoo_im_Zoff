@@ -6,8 +6,8 @@ public class ConfirmConnectionPacket implements Serializable
 {
     private static final long serialVersionUID = 1L;
 
-    public int    id;
-    public String name;
+    public final int    id;
+    public final String name;
 
     public ConfirmConnectionPacket(int id, String name){
         this.id   = id;

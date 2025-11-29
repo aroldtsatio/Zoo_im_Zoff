@@ -26,7 +26,7 @@ public class PacketHandler
             System.out.println(err.message);
         }
         else if(packet instanceof InitialHandPacket initialHandPacket){
-            gametable.initCards(initialHandPacket.getCardsId());
+            gametable.initCards(initialHandPacket.cards);
         }
         else if(packet instanceof CurrentPlayerPacket current){
             System.out.println("It's now " + current.name + "'s turn.");
@@ -37,7 +37,7 @@ public class PacketHandler
             gametable.setIsActive(true);
         }
         else if(packet instanceof PlayCardPacket playPacket) {
-            gametable.cardWasPlayed(Deck.getCard(playPacket.getCardId()));
+            gametable.cardWasPlayed(Deck.getCard(playPacket.cardId));
         }
         else if(packet instanceof TrickPacket trickPacket){
             // TODO
