@@ -10,6 +10,7 @@ public class ConnectPlayerPacket implements Serializable
     public final String name;
 
     public ConnectPlayerPacket(int id,String name){
+        this.id   = id;
         this.name = name;
     }
 }
