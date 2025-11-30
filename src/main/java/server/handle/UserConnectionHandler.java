@@ -14,7 +14,7 @@ public class UserConnectionHandler {
 
     private int clientId;
 
-    public UserConnectionHandler(int ClientId){
+    public UserConnectionHandler(int clientId){
         this.clientId = clientId;
     }
 
