@@ -4,12 +4,17 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import packets.Packet;
+import server.model.ServerPlayer;
 import server.networking.Client;
 import server.networking.Server;
 
 public final class ServerManager {
     // Concurrent is for managing concurrent modification.
     private static final Map<Integer, Client> clients = new ConcurrentHashMap<>();
+    
+    private static final Map<Integer, ServerPlayer> players = new ConcurrentHashMap<>();
+    private static final Map<Integer, Integer> clientPlayer = new ConcurrentHashMap<>();
+
 
     public static int addClient(Client client){
         int clientId = (int)(Math.random() * 9000) + 1000;
@@ -27,6 +32,13 @@ public final class ServerManager {
         clients.remove(id);
     }
 
+    public static void addNewPlayer(int playerId){
+        //TODO playerId and clientId should be different
+    }
+
+    public static int getPlayerId(int clientId){
+        return clientPlayer.get(clientId);
+    }
 
     public static void send(int clientId, Packet packet){
         clients.get(clientId).send(packet);
