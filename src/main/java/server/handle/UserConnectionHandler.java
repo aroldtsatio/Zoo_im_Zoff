@@ -19,8 +19,8 @@ public class UserConnectionHandler {
     }
 
     public void handlePacket(ConnectionPacket connectionPacket){
-        if(connectionPacket instanceof ConnectPlayerPacket connectPlayerPacket){
-            ServerManager.send(this.clientId, new ConfirmConnectionPacket());
+        if(connectionPacket instanceof ConnectPlayerPacket){
+            ServerManager.send(this.clientId, new ConfirmConnectionPacket(this.clientId));
         }
 
     }

@@ -1,8 +1,8 @@
 package packets.client.connection;
 
-import java.io.Serializable;
+import packets.shared.ConnectionPacket;
 
-public class DisconnectPlayerPacket implements Serializable
+public class DisconnectPlayerPacket implements ConnectionPacket
 {
     private static final long serialVersionUID = 1L;
 

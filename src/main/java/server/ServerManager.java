@@ -3,6 +3,7 @@ package server;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import packets.Packet;
 import server.networking.Client;
 import server.networking.Server;
 
@@ -26,6 +27,10 @@ public final class ServerManager {
         clients.remove(id);
     }
 
+
+    public static void send(int clientId, Packet packet){
+        clients.get(clientId).send(packet);
+    }
 
     public static void main(String[] args)
     {
