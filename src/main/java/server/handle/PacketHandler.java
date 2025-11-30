@@ -1,15 +1,24 @@
 package server.handle;
 
 import packets.Packet;
-import packets.connection.ConnectionErrorPacket;
+import packets.shared.ConnectionPacket;
 
 public class PacketHandler {
+    private final int clientId;
+    private final UserConnectionHandler userConnectionHandler;
+    private final PreGameHandler preGameHandler;
 
-    public void receivePacket(Packet packet)
+    public PacketHandler(int clientId){
+        this.clientId = clientId;
+        this.userConnectionHandler = new UserConnectionHandler(clientId);
+        this.preGameHandler = new PreGameHandler(clientId);
+    }
+
+    public void handlePacket(Packet packet)
     {
-        if (packet instanceof ConnectionErrorPacket)
+        if (packet instanceof ConnectionPacket connectionPacket)
         {
-
+            userConnectionHandler.handlePacket(connectionPacket);
         }
 //        else if ()
 //        {

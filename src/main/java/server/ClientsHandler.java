@@ -14,8 +14,6 @@ import java.util.concurrent.ConcurrentHashMap;
 public class ClientsHandler {
     private int id = 0;
 
-    // Concurrent is for managing concurrent modification.
-    private final Map<Integer, PacketInterpreter> clients = new ConcurrentHashMap<>();
     private Card currentCenterCard = null;
     private int  currentPlayerId;
     private int  lastPlayedPlayer;
@@ -33,17 +31,6 @@ public class ClientsHandler {
         }
         return names;
     }
-
-    public void removeClient(int id){
-        PacketInterpreter clienthandler = clients.get(id);
-        if(clienthandler == null){
-            return;
-        }
-
-        System.out.println("Client with IP " + clienthandler.getIP() + " left the game.");
-        clients.remove(id);
-    }
-
     public PacketInterpreter getLastClientHandler(){
         return clients.get(id-1);
     }

@@ -1,18 +1,27 @@
 package server.handle;
 
-import packets.connection.ConfirmConnectionPacket;
-import server.networking.Server;
+import server.ServerManager;
+
+import packets.shared.ConnectionPacket;
+
+import packets.client.connection.ConnectPlayerPacket;
+
+import packets.server.connection.ConfirmConnectionPacket;
+
+
 
 public class UserConnectionHandler {
 
-    private int ClientId;
+    private int clientId;
 
     public UserConnectionHandler(int ClientId){
-        this.ClientId = ClientId;
-        Server.send(ClientId, new ConfirmConnectionPacket(ClientId));
+        this.clientId = clientId;
     }
 
-    public PreGameHandler handle(Connection connection, Packet packet){
+    public void handlePacket(ConnectionPacket connectionPacket){
+        if(connectionPacket instanceof ConnectPlayerPacket connectPlayerPacket){
+            ServerManager.send(this.clientId, new ConfirmConnectionPacket());
+        }
 
     }
 }

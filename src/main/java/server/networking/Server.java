@@ -6,12 +6,8 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketException;
 
-import server.ClientsHandler;
-import server.PacketInterpreter;
-
 public class Server{
 
-    private final ClientsHandler clientsHandler = new ClientsHandler();
     private int port;
     private ServerSocket serverSocket;
     private boolean running = false;
@@ -19,10 +15,6 @@ public class Server{
 
     public Server(int _port){
         this.port = _port;
-    }
-
-    public ClientsHandler getClientsHandler(){
-        return clientsHandler;
     }
 
     private void start(){
@@ -37,7 +29,7 @@ public class Server{
         while (running) {
             try{
                 Socket clientSocket = serverSocket.accept();
-                new Thread(new PacketInterpreter(clientSocket, clientsHandler)).start();
+                new Thread(new Client(clientSocket)).start();
             }catch(SocketException e){
                 if(running){
                     e.printStackTrace();
@@ -69,11 +61,5 @@ public class Server{
             }
         }
         System.out.println("Server stopped.");
-    }
-
-    public static void main(String[] args)
-    {
-        Server server = new Server(1234);
-        server.startServer();
     }
 }
