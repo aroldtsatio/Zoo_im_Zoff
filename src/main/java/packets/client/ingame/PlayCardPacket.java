@@ -1,10 +1,9 @@
 package packets.client.ingame;
 
 import assets.Deck;
+import packets.shared.InGamePacket;
 
-import java.io.Serializable;
-
-public class PlayCardPacket implements Serializable {
+public class PlayCardPacket implements InGamePacket {
     private static final long serialVersionUID = 1L;
     public final int cardId;
 

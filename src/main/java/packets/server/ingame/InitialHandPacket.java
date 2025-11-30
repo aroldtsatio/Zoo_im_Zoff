@@ -1,11 +1,10 @@
 package packets.server.ingame;
 
-import assets.Card;
+import packets.shared.InGamePacket;
 
-import java.io.Serializable;
 import java.util.ArrayList;
 
-public class InitialHandPacket implements Serializable {
+public class InitialHandPacket implements InGamePacket {
     private static final long serialVersionUID = 1L;
 
     public final ArrayList<Integer> cards;

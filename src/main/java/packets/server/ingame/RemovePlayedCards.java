@@ -1,7 +1,7 @@
 package packets.server.ingame;
 
-import java.io.Serializable;
+import packets.shared.InGamePacket;
 
-public class RemovePlayedCards implements Serializable {
+public class RemovePlayedCards implements InGamePacket {
     private static final long serialVersionUID = 1L;
 }

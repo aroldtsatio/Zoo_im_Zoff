@@ -1,8 +1,8 @@
 package packets.server.ingame;
 
-import java.io.Serializable;
+import packets.shared.InGamePacket;
 
-public class CurrentPlayerPacket implements Serializable {
+public class CurrentPlayerPacket implements InGamePacket {
     private static final long serialVersionUID = 2L;
     public final int    id;
     public final String name;
