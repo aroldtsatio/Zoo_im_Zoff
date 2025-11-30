@@ -1,6 +1,7 @@
 package server.handle;
 
 import packets.client.pregame.StartGamePacket;
+import packets.server.ingame.CurrentPlayerPacket;
 import packets.shared.PreGamePacket;
 import server.ServerManager;
 import server.model.ServerGameSession;
@@ -29,8 +30,9 @@ public class PreGameHandler {
             this.inGame = true;
 
             ServerManager.gameSession.startGame(startGamePacket.playersCount);
-            ServerManager.gameSession.setCurrentPlayerName(playerName);
-            ServerManager.gameSession.sendToAllPlayersInSession(new CurrentPlayerPacket(playerId, playerName));
+
+            //TODO see playerId
+            ServerManager.gameSession.sendToAllPlayersInSession(new CurrentPlayerPacket(0, playerName));
         }
 
     }

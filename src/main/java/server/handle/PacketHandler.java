@@ -3,7 +3,6 @@ package server.handle;
 import packets.Packet;
 import packets.shared.PreGamePacket;
 import server.ServerManager;
-import server.model.ServerGameSession;
 import packets.shared.ConnectionPacket;
 
 public class PacketHandler {

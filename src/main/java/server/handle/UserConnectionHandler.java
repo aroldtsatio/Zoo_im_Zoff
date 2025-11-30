@@ -24,7 +24,7 @@ public class UserConnectionHandler {
         if(connectionPacket instanceof RequestConnectionPacket requestConnectionPacket){
             this.isConnected = true;
             String playerName = requestConnectionPacket.name;
-            ServerPlayer player = new ServerPlayer(playerName);
+            ServerPlayer player = new ServerPlayer(clientId, playerName);
             ServerManager.addPlayer(playerName, player);
             ServerManager.send(this.clientId, new ConfirmConnectionPacket(this.clientId));
             
