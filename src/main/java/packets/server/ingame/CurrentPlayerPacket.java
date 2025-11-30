@@ -1,4 +1,4 @@
-package packets;
+package packets.server.ingame;
 
 import java.io.Serializable;
 

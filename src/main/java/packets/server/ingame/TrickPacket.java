@@ -1,7 +1,7 @@
-package packets;
+package packets.server.ingame;
 
 import java.io.Serializable;
 
-public class InvalidCardPacket implements Serializable {
+public class TrickPacket implements Serializable {
     private static final long serialVersionUID = 1L;
 }

@@ -2,10 +2,10 @@ package server;
 
 import assets.Card;
 import assets.Deck;
-import packets.CurrentPlayerPacket;
-import packets.PlayCardPacket;
-import packets.RemovePlayedCards;
-import packets.TrickPacket;
+import packets.client.ingame.PlayCardPacket;
+import packets.server.ingame.CurrentPlayerPacket;
+import packets.server.ingame.RemovePlayedCards;
+import packets.server.ingame.TrickPacket;
 
 import java.util.ArrayList;
 import java.util.Map;

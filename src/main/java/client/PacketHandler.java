@@ -2,10 +2,16 @@ package client;
 
 import assets.Deck;
 import packets.*;
+import packets.client.ingame.PlayCardPacket;
 import packets.server.connection.ConfirmConnectionPacket;
 import packets.server.connection.ConnectPlayerPacket;
 import packets.server.connection.ConnectionErrorPacket;
 import packets.server.connection.DisconnectPlayerPacket;
+import packets.server.ingame.CurrentPlayerPacket;
+import packets.server.ingame.InitialHandPacket;
+import packets.server.ingame.InvalidCardPacket;
+import packets.server.ingame.RemovePlayedCards;
+import packets.server.ingame.TrickPacket;
 
 public class PacketHandler
 {

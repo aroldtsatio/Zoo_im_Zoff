@@ -2,7 +2,7 @@ package client;
 
 import assets.Card;
 import assets.Hand;
-import packets.PlayCardPacket;
+import packets.client.ingame.PlayCardPacket;
 import packets.client.pregame.StartGamePacket;
 
 import javax.swing.*;

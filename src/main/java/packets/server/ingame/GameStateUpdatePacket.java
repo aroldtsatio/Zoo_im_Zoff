@@ -1,4 +1,4 @@
-package packets;
+package packets.server.ingame;
 
 import assets.Card;
 import java.io.Serializable;

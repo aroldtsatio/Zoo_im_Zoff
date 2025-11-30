@@ -4,11 +4,15 @@ import assets.Deck;
 import assets.Hand;
 import packets.*;
 import packets.client.connection.RequestConnectionPacket;
+import packets.client.ingame.PlayCardPacket;
 import packets.client.pregame.StartGamePacket;
 import packets.server.connection.ConfirmConnectionPacket;
 import packets.server.connection.ConnectPlayerPacket;
 import packets.server.connection.ConnectionErrorPacket;
 import packets.server.connection.DisconnectPlayerPacket;
+import packets.server.ingame.CurrentPlayerPacket;
+import packets.server.ingame.InitialHandPacket;
+import packets.server.ingame.InvalidCardPacket;
 
 import java.io.EOFException;
 import java.io.IOException;

@@ -1,4 +1,4 @@
-package packets;
+package packets.client.ingame;
 
 import assets.Deck;
 
