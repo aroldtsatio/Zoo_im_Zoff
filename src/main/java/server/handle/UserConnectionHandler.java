@@ -4,7 +4,7 @@ import server.ServerManager;
 
 import packets.shared.ConnectionPacket;
 
-import packets.client.connection.ConnectPlayerPacket;
+import packets.client.connection.RequestConnectionPacket;
 
 import packets.server.connection.ConfirmConnectionPacket;
 
@@ -19,7 +19,7 @@ public class UserConnectionHandler {
     }
 
     public void handlePacket(ConnectionPacket connectionPacket){
-        if(connectionPacket instanceof ConnectPlayerPacket){
+        if(connectionPacket instanceof RequestConnectionPacket){
             ServerManager.send(this.clientId, new ConfirmConnectionPacket(this.clientId));
         }
 

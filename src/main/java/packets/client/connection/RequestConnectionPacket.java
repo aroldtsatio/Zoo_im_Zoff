@@ -1,8 +1,8 @@
-package packets;
+package packets.client.connection;
 
-import java.io.Serializable;
+import packets.shared.ConnectionPacket;
 
-public class RequestConnectionPacket implements Serializable
+public class RequestConnectionPacket implements ConnectionPacket
 {
     private static final long serialVersionUID = 1L;
 

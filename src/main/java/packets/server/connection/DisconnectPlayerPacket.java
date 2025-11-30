@@ -1,4 +1,4 @@
-package packets.client.connection;
+package packets.server.connection;
 
 import packets.shared.ConnectionPacket;
 

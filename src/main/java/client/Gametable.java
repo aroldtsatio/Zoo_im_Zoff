@@ -3,7 +3,7 @@ package client;
 import assets.Card;
 import assets.Hand;
 import packets.PlayCardPacket;
-import packets.StartGamePacket;
+import packets.client.pregame.StartGamePacket;
 
 import javax.swing.*;
 import java.awt.*;

@@ -1,7 +1,8 @@
 package client;
 
 import packets.*;
-import packets.client.connection.DisconnectPlayerPacket;
+import packets.client.connection.RequestConnectionPacket;
+import packets.server.connection.DisconnectPlayerPacket;
 
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;

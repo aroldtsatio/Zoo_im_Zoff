@@ -1,4 +1,4 @@
-package packets;
+package packets.client.pregame;
 
 import java.io.Serializable;
 

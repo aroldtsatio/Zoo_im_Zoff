@@ -4,10 +4,10 @@ import assets.Deck;
 import assets.Hand;
 import server.handle.PacketHandler;
 import packets.*;
-import packets.client.connection.ConnectPlayerPacket;
-import packets.client.connection.DisconnectPlayerPacket;
 import packets.server.connection.ConfirmConnectionPacket;
+import packets.server.connection.ConnectPlayerPacket;
 import packets.server.connection.ConnectionErrorPacket;
+import packets.server.connection.DisconnectPlayerPacket;
 import server.ServerManager;
 
 import java.io.EOFException;
