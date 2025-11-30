@@ -2,17 +2,18 @@ package server.handle;
 
 import packets.Packet;
 import packets.shared.PreGamePacket;
+import server.ServerManager;
+import server.model.ServerGameSession;
 import packets.shared.ConnectionPacket;
 
 public class PacketHandler {
     private final int clientId;
     private final UserConnectionHandler userConnectionHandler;
-    private final PreGameHandler preGameHandler;
+    private PreGameHandler preGameHandler;
 
     public PacketHandler(int clientId){
         this.clientId = clientId;
         this.userConnectionHandler = new UserConnectionHandler(clientId);
-        this.preGameHandler = new PreGameHandler(clientId);
     }
 
     public void handlePacket(Packet packet)
@@ -20,10 +21,15 @@ public class PacketHandler {
         if (packet instanceof ConnectionPacket connectionPacket)
         {
             userConnectionHandler.handlePacket(connectionPacket);
+            if (this.preGameHandler == null && userConnectionHandler.isConnected()){
+                this.preGameHandler = new PreGameHandler(ServerManager.getPlayerName(clientId));
+            }
         }
-        if (packet instanceof PreGamePacket PreGamePacket)
+        else if (userConnectionHandler.isConnected() && packet instanceof PreGamePacket preGamePacket)
         {
-            preGameHandler.handlePacket(preGameHandler);
+            preGameHandler.handlePacket(preGamePacket);
+        }else if (preGameHandler.isInGame() && packet instanceof InGameHandler){
+
         }
     }
 }

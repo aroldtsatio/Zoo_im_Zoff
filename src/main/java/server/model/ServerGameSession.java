@@ -1,13 +1,29 @@
 package server.model;
 
-public class ServerGameSession {
-    private final int playerHostId;
+import java.util.ArrayList;
 
-    public ServerGameSession(int playerHostId){
-        this.playerHostId = playerHostId;
+public class ServerGameSession {
+    // private final int playerHostId;
+    private ArrayList<ServerPlayer> playersInSession = new ArrayList<>(); 
+
+    // TODO should be handled with lobbys
+    // public ServerGameSession(int playerHostId){
+    //     this.playerHostId = playerHostId;
+    // }
+
+    public void addPlayer(ServerPlayer player){
+        playersInSession.add(player);
     }
 
-    public void addPlayers(int playerId){
+    public void startGame(int playersCount){
 
+    }
+
+    public void setCurrentPlayerName(String playerName){
+
+    }
+
+    public void sendToAllPlayersInSession(Packet packet){
+        
     }
 }
