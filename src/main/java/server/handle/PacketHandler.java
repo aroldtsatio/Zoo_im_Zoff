@@ -9,6 +9,7 @@ public class PacketHandler {
     private final int clientId;
     private final UserConnectionHandler userConnectionHandler;
     private PreGameHandler preGameHandler;
+    private InGameHandler inGameHandler;
 
     public PacketHandler(int clientId){
         this.clientId = clientId;
@@ -26,9 +27,12 @@ public class PacketHandler {
         }
         else if (userConnectionHandler.isConnected() && packet instanceof PreGamePacket preGamePacket)
         {
-            preGameHandler.handlePacket(preGamePacket);
+            this.preGameHandler.handlePacket(preGamePacket);
         }else if (preGameHandler.isInGame() && packet instanceof InGameHandler){
-
+            if(this.inGameHandler == null){
+                this.inGameHandler = this.preGameHandler.getInGameHandler();
+            }
+            inGameHandler.handlePacket(packet);
         }
     }
 }

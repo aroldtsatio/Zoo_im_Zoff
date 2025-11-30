@@ -41,4 +41,9 @@ public class PreGameHandler {
         return inGame;
     }
 
+    public InGameHandler getInGameHandler(){
+        //fix
+        return ServerManager.getInGameHandler(gameSession);
+    }
+
 }

@@ -4,6 +4,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import packets.Packet;
+import server.handle.InGameHandler;
 import server.model.ServerGameSession;
 import server.model.ServerPlayer;
 import server.networking.Client;
@@ -15,6 +16,8 @@ public final class ServerManager {
     
     private static final Map<String, ServerPlayer> players = new ConcurrentHashMap<>();
     private static final Map<Integer, String> clientPlayer = new ConcurrentHashMap<>();
+
+    private static final Map<ServerGameSession, InGameHandler> gameSessionToGameHandler = new ConcurrentHashMap<>();
 
     public static ServerGameSession gameSession;
 
@@ -44,6 +47,14 @@ public final class ServerManager {
 
     public static void send(int clientId, Packet packet){
         clients.get(clientId).send(packet);
+    }
+
+    public static void addInGameHandler(ServerGameSession gameSession, InGameHandler gameHandler){
+        gameSessionToGameHandler.put(gameSession, gameHandler);
+    }
+
+    public static InGameHandler getInGameHandler(ServerGameSession gameSession){
+        return gameSessionToGameHandler.get(gameSession);
     }
 
     public static void main(String[] args)
