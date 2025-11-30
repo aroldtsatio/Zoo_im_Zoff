@@ -1,6 +1,7 @@
 package server.handle;
 
 import packets.Packet;
+import packets.shared.PreGamePacket;
 import packets.shared.ConnectionPacket;
 
 public class PacketHandler {
@@ -20,9 +21,9 @@ public class PacketHandler {
         {
             userConnectionHandler.handlePacket(connectionPacket);
         }
-//        else if ()
-//        {
-//
-//        }
+        if (packet instanceof PreGamePacket PreGamePacket)
+        {
+            preGameHandler.handlePacket(preGameHandler);
+        }
     }
 }
