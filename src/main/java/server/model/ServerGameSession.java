@@ -18,6 +18,7 @@ public class ServerGameSession {
     private ArrayList<Integer> playerIds = new ArrayList<>(); // used for turn taking
 
     private int currentPlayerId;
+    private int currentPlayerIndex;
     private ServerPlayer currentPlayer;
     private Card currentCardOnTable = null; 
     private int lastPlayedPlayerId;
@@ -39,8 +40,6 @@ public class ServerGameSession {
     public void startGame(){
         gameHandler = new InGameHandler(this);
 
-
-        // TODO: Handle playersCount > clients.size()
         ArrayList<ArrayList<Integer>> cardsInHands = Deck.dealCards(getPlayersCount());
         int i = 0;
         for(int playerId : playersInSession.keySet()){
@@ -51,7 +50,8 @@ public class ServerGameSession {
             i++;
         }
 
-        this.currentPlayerId = playerIds.get(0);
+        this.currentPlayerIndex = 0;
+        this.currentPlayerId = playerIds.get(this.currentPlayerIndex);
         this.currentPlayer = this.playersInSession.get(this.currentPlayerId);
     }
 
@@ -81,8 +81,8 @@ public class ServerGameSession {
     }
 
     private void nextPlayer(){
-        int currentPlayerIndex = (this.currentPlayerId + 1) % getPlayersCount();
-        this.currentPlayerId = this.playerIds.get(currentPlayerIndex);
+        this.currentPlayerIndex = (this.currentPlayerIndex + 1) % getPlayersCount();
+        this.currentPlayerId = this.playerIds.get(this.currentPlayerIndex);
         this.currentPlayer = this.playersInSession.get(this.currentPlayerId);
 
         if(this.currentPlayerId == this.lastPlayedPlayerId){

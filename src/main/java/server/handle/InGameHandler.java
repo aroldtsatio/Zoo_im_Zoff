@@ -11,11 +11,9 @@ import server.model.ServerPlayer;
 
 public class InGameHandler {
     private final ServerGameSession gameSession;
-    private final Stream<ServerPlayer> playersInSessionStream;
 
     public InGameHandler(ServerGameSession gameSession){
         this.gameSession = gameSession;
-        this.playersInSessionStream = this.gameSession.getPlayersInSession();
     }
 
     public void handlePacketFromPlayer(Packet packet, ServerPlayer player){
@@ -47,7 +45,7 @@ public class InGameHandler {
     public void broadcastPlayCardPacket(int cardId){
         String nextPlayer = gameSession.getCurrentPlayerName();
 
-        playersInSessionStream.forEach(player -> {
+        this.gameSession.getPlayersInSession().forEach(player -> {
             player.notifyCardPlayed(cardId);
             player.notifyCurrentTurn(nextPlayer);
         });
