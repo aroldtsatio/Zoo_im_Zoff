@@ -16,11 +16,13 @@ public final class ServerManager {
     private static final Map<String, ServerPlayer> players = new ConcurrentHashMap<>();
     private static final Map<Integer, String> clientPlayer = new ConcurrentHashMap<>();
 
+    private static int clientCounter = 0;
+
     // temp, should be edited with lobbys
     public static ServerGameSession gameSession;
 
     public static int addClient(Client client){
-        int clientId = (int)(Math.random() * 9000) + 1000;
+        int clientId = clientCounter++;
         clients.put(clientId, client);
         return clientId;
     }
