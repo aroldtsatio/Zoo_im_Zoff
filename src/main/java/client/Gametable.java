@@ -1,10 +1,10 @@
 package client;
 
-import assets.Card;
-import assets.Deck;
-import assets.Hand;
 import packets.client.ingame.PlayCardPacket;
 import packets.client.pregame.StartGamePacket;
+import shared.Card;
+import shared.Deck;
+import shared.Hand;
 
 import javax.swing.*;
 import java.awt.*;

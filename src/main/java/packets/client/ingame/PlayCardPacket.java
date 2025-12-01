@@ -1,7 +1,7 @@
 package packets.client.ingame;
 
-import assets.Deck;
 import packets.shared.InGamePacket;
+import shared.Deck;
 
 public class PlayCardPacket implements InGamePacket {
     private static final long serialVersionUID = 1L;

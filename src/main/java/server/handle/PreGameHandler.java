@@ -5,10 +5,9 @@ import packets.shared.PreGamePacket;
 import server.ServerManager;
 import server.model.ServerGameSession;
 import server.model.ServerPlayer;
+import shared.Hand;
 
 import java.util.Map;
-
-import assets.Hand;
 
 public class PreGameHandler {
 

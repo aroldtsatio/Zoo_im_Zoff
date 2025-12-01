@@ -1,8 +1,8 @@
 package client;
 
-import assets.Deck;
 import packets.server.connection.*;
 import packets.server.ingame.*;
+import shared.Deck;
 public class PacketHandler
 {
     public Gametable gametable;

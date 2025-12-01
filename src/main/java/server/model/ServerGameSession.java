@@ -5,10 +5,10 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 
-import assets.Card;
-import assets.Deck;
-import assets.Hand;
 import server.handle.InGameHandler;
+import shared.Card;
+import shared.Deck;
+import shared.Hand;
 
 public class ServerGameSession {
     private InGameHandler gameHandler;

@@ -1,7 +1,7 @@
 package server.model;
 
-import assets.Card;
-import assets.Deck;
+import shared.Card;
+import shared.Deck;
 
 public class ServerGameRules {
 

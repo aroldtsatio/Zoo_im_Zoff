@@ -2,8 +2,7 @@
 package server.model;
 
 import server.networking.Client;
-
-import assets.Hand;
+import shared.Hand;
 import packets.server.ErrorPacket;
 import packets.server.connection.*;
 import packets.server.ingame.*;

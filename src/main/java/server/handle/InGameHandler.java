@@ -1,10 +1,10 @@
 package server.handle;
 
-import assets.Deck;
 import packets.Packet;
 import packets.client.ingame.PlayCardPacket;
 import server.model.ServerGameSession;
 import server.model.ServerPlayer;
+import shared.Deck;
 
 public class InGameHandler {
     private final ServerGameSession gameSession;

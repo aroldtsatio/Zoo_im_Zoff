@@ -1,7 +1,7 @@
 package packets.server.ingame;
 
-import assets.Card;
 import packets.shared.InGamePacket;
+import shared.Card;
 
 import java.util.ArrayList;
 
