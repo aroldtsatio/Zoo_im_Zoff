@@ -27,6 +27,12 @@ public final class ServerManager {
         return clientId;
     }
 
+    public static void reset(){
+        clients.clear();
+        players.clear();
+        clientPlayer.clear();
+        clientCounter = 0;
+    }
 
     public static void removeClient(int id){
         Client client = clients.get(id);
@@ -35,6 +41,14 @@ public final class ServerManager {
         }
         System.out.println("Client with IP " + client.getIP() + " left the game.");
         clients.remove(id);
+    }
+
+    public static int getClientCount(){
+        return clients.size();
+    }
+
+    public static void broadcast(String msg){
+        clients.values().stream().forEach(client -> client.send(msg));
     }
 
     public static void addPlayer(String playerName, ServerPlayer player){

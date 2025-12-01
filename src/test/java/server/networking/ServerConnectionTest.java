@@ -10,7 +10,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import client.Client;
-import server.networking.Server;
 
 public class ServerConnectionTest {
 
