@@ -20,6 +20,7 @@ public class ServerGameSession {
     private int currentPlayerId;
     private ServerPlayer currentPlayer;
     private Card currentCardOnTable = null; 
+    private int lastPlayedPlayerId;
     
     // TODO should be handled with lobbys
     // public ServerGameSession(int playerHostId){
@@ -67,5 +68,27 @@ public class ServerGameSession {
 
     public boolean canPlayCard(Integer playerId, Integer cardId){
         return playerHands.get(playerId).containsCard(cardId) && ServerGameRules.canPlayCard(currentCardOnTable, cardId);
+    }
+
+    private void playCard(Integer cardId){
+        this.currentCardOnTable = ServerGameRules.getCard(cardId);
+        this.playerHands.get(currentPlayerId).removeCard(cardId);
+    }
+
+    private void nextPlayer(){
+        this.currentPlayerId = (this.currentPlayerId + 1) % this.playerIds.size();
+        this.currentPlayer = this.playersInSession.get(this.currentPlayerId);
+
+        if(this.currentPlayerId == this.lastPlayedPlayerId){
+            this.currentCardOnTable = null;
+        }
+    }
+
+    public void playerPlayedCard(Integer playerId, Integer cardId){
+        playCard(cardId);
+
+        this.lastPlayedPlayerId = playerId;
+
+        this.nextPlayer();
     }
 }

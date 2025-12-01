@@ -2,13 +2,11 @@
 package server.model;
 
 import server.networking.Client;
-import packets.Packet;
-import packets.server.connection.ConfirmConnectionPacket;
-import packets.server.connection.ConnectionErrorPacket;
-import packets.server.ingame.CurrentPlayerPacket;
-import packets.server.ingame.InvalidCardPacket;
+
+import packets.shared.*;
 import packets.server.ErrorPacket;
-import server.ServerManager;
+import packets.server.connection.*;
+import packets.server.ingame.*;
 
 public class ServerPlayer {
     private final Client client;
@@ -61,6 +59,10 @@ public class ServerPlayer {
 
     public void invalidMove(){
         this.client.send(new InvalidCardPacket());
+    }
+
+    public void notifyCardPlayed(Integer cardId){
+        this.client.send(new PlayCardPacket(cardId));
     }
 
 }

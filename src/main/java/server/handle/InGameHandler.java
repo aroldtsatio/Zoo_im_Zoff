@@ -1,5 +1,7 @@
 package server.handle;
 
+import java.util.stream.Stream;
+
 import assets.Deck;
 import packets.Packet;
 import packets.client.ingame.PlayCardPacket;
@@ -9,33 +11,42 @@ import server.model.ServerPlayer;
 
 public class InGameHandler {
     private final ServerGameSession gameSession;
+    private final Stream<ServerPlayer> playersInSessionStream;
 
     public InGameHandler(ServerGameSession gameSession){
         this.gameSession = gameSession;
+        this.playersInSessionStream = this.gameSession.getPlayersInSession();
     }
 
     public void handlePacketFromPlayer(Packet packet, ServerPlayer player){
         if (packet instanceof PlayCardPacket playCardPacket){
+
             int cardId = playCardPacket.cardId;
             String cardName = Deck.getCard(cardId).getName();
-            System.out.println("Player " + player.getClientId() + " played: " + cardName);
+            
+            int playerId = player.getClientId();
+            
+            System.out.println("Player " + playerId + " played: " + cardName);
 
-            if(gameSession.getCurrentPlayerId() != player.getClientId()){
-                System.out.println("Player " + player.getClientId() + " tried to play not on his turn");
+            if(gameSession.getCurrentPlayerId() != playerId){
+                System.out.println("Player " + playerId + " tried to play not on his turn");
             }
-            else if(!clientsHandler.canPlayCard(playerId, cardId)){
+            else if(!gameSession.canPlayCard(playerId, cardId)){
                 System.out.println("Invalid move from player " + playerId);
-                send(new InvalidCardPacket());
+                player.invalidMove();
             }
             else{
-                clientsHandler.setCurrentCenterCard(cardId);
                 System.out.println("Card accepted: " + cardName);
-                hand.removeCard(cardId);
-                clientsHandler.broadcast(playPacket);
-                clientsHandler.setLastPlayedPlayer(playerId);
-                clientsHandler.nextPlayer();
+                gameSession.playerPlayedCard(playerId, cardId);
+
+                this.broadcastPlayCardPacket(cardId);
             } 
         }
     }
+
+    public void broadcastPlayCardPacket(Integer cardId){
+        playersInSessionStream.forEach(player -> player.notifyCardPlayed(cardId));
+    }
+
 
 }
