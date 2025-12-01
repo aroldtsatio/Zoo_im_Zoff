@@ -27,6 +27,10 @@ public class ServerPlayer {
         return this.playerName;
     }
 
+    public int getClientId(){
+        return this.getClientId();
+    }
+
     public void loginWithName(String playerName){
         this.isConnected = true;
         this.playerName = playerName;
@@ -48,6 +52,10 @@ public class ServerPlayer {
 
     public void notifyGameStart(String currentPlayerName){
         this.client.send(new CurrentPlayerPacket(this.clientId, currentPlayerName));
+    }
+
+    public ServerGameSession getGameSession(){
+        return this.gameSession;
     }
 
 }

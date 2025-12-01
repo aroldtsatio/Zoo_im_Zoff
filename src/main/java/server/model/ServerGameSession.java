@@ -1,17 +1,21 @@
 package server.model;
 
 import java.util.ArrayList;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import assets.Deck;
 import assets.Hand;
-import packets.Packet;
+import server.handle.InGameHandler;
 
 public class ServerGameSession {
+    private InGameHandler gameHandler;
     // private final int playerHostId;
-    private ArrayList<ServerPlayer> playersInSession = new ArrayList<>(); 
-    private ArrayList<Hand> playerHands = new ArrayList<>();
-
-    private int currentPlayerIndexTurn;
+    private Map<Integer, ServerPlayer> playersInSession = new ConcurrentHashMap<>(); 
+    private Map<Integer, Hand> playerHands = new ConcurrentHashMap<>();
+    private ArrayList<Integer> playerIds; // used for turn taking
+    private int currentPlayerId;
+    private ServerPlayer currentPlayer;
     
     // TODO should be handled with lobbys
     // public ServerGameSession(int playerHostId){
@@ -19,25 +23,39 @@ public class ServerGameSession {
     // }
 
     public void addPlayer(ServerPlayer player){
-        playersInSession.add(player);
-
+        playersInSession.put(player.getClientId(), player);
     }
 
     public void startGame(int playersCount){
+        gameHandler = new InGameHandler(this);
+
+
         // TODO: Handle playersCount > clients.size()
         ArrayList<ArrayList<Integer>> cardsInHands = Deck.dealCards(playersCount);
         System.out.println("Starting game with " + playersCount + " players");
-        for(int i = 0; i < playersInSession.size(); i++){
-            playerHands.add(new Hand(cardsInHands.get(i)));
+        int i = 0;
+        for(Integer playerId : playersInSession.keySet()){
+            playerHands.put(playerId, new Hand(cardsInHands.get(i)));
+            playerIds.add(playerId);
+            i++;
         }
-        this.currentPlayerIndexTurn = 0;
-        String currentPlayerName =  this.playersInSession.get(this.currentPlayerIndexTurn).getName();
-        this.broadcastGameStart(currentPlayerName);
+
+        this.currentPlayerId = playerIds.get(0);
+        this.currentPlayer = this.playersInSession.get(this.currentPlayerId);
+        this.broadcastGameStart(this.currentPlayer.getName());
     }
 
     public void broadcastGameStart(String currentPlayerName){
-       for(ServerPlayer player : playersInSession){
+       for(ServerPlayer player : playersInSession.values()){
             player.notifyGameStart(currentPlayerName);
         }
+    }
+
+    public InGameHandler getInGameHandler(){
+        return gameHandler;
+    }
+
+    public Integer getCurrentPlayerId(){
+        return this.currentPlayerId;
     }
 }

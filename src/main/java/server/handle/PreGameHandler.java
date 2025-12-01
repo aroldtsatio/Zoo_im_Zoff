@@ -29,13 +29,7 @@ public class PreGameHandler {
         if (preGamePacket instanceof StartGamePacket startGamePacket){
             System.out.println("Game has started.");
 
-            // temp
-            player.joinGame(ServerManager.gameSession);
-
             ServerManager.gameSession.startGame(startGamePacket.playersCount);
-
-            //TODO see playerId
-            ServerManager.gameSession.sendToAllPlayersInSession(new CurrentPlayerPacket(0, playerName));
         }
 
     }
@@ -44,9 +38,5 @@ public class PreGameHandler {
         return inGame;
     }
 
-    public InGameHandler getInGameHandler(){
-        //fix
-        return ServerManager.getInGameHandler(gameSession);
-    }
 
 }

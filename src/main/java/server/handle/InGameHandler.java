@@ -5,6 +5,7 @@ import packets.Packet;
 import packets.client.ingame.PlayCardPacket;
 import packets.server.ingame.InvalidCardPacket;
 import server.model.ServerGameSession;
+import server.model.ServerPlayer;
 
 public class InGameHandler {
     private final ServerGameSession gameSession;
@@ -13,14 +14,14 @@ public class InGameHandler {
         this.gameSession = gameSession;
     }
 
-    public void handlePacket(Packet packet){
+    public void handlePacketFromPlayer(Packet packet, ServerPlayer player){
         if (packet instanceof PlayCardPacket playCardPacket){
             int cardId = playCardPacket.cardId;
             String cardName = Deck.getCard(cardId).getName();
-            System.out.println("Player " + playerId + " played: " + cardName);
+            System.out.println("Player " + player.getClientId() + " played: " + cardName);
 
-            if(clientsHandler.getCurrentPlayerId() != playerId){
-                System.out.println("Player " + playerId + " tried to play not on his turn");
+            if(gameSession.getCurrentPlayerId() != player.getClientId()){
+                System.out.println("Player " + player.getClientId() + " tried to play not on his turn");
             }
             else if(!clientsHandler.canPlayCard(playerId, cardId)){
                 System.out.println("Invalid move from player " + playerId);

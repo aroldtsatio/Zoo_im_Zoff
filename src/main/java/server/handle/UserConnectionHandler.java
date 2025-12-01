@@ -27,6 +27,7 @@ public class UserConnectionHandler {
 
             // temp
             ServerManager.gameSession.addPlayer(player);
+            player.joinGame(ServerManager.gameSession);
         }
     }
 }
