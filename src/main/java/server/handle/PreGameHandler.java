@@ -5,16 +5,17 @@ import packets.server.ingame.CurrentPlayerPacket;
 import packets.shared.PreGamePacket;
 import server.ServerManager;
 import server.model.ServerGameSession;
+import server.model.ServerPlayer;
 
 public class PreGameHandler {
 
-    private String playerName;
+    private ServerPlayer player;
     private boolean inGame = false;
 
     private ServerGameSession gameSession;
 
-    public PreGameHandler(String playerName){
-        this.playerName = playerName;
+    public PreGameHandler(ServerPlayer player){
+        this.player = player;
     }
 
     public void handlePacket(PreGamePacket preGamePacket){
@@ -27,7 +28,7 @@ public class PreGameHandler {
         // }
         if (preGamePacket instanceof StartGamePacket startGamePacket){
             System.out.println("Game has started.");
-            this.inGame = true;
+            player.joinGame();
 
             ServerManager.gameSession.startGame(startGamePacket.playersCount);
 

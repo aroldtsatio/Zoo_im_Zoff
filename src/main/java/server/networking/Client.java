@@ -3,6 +3,7 @@ package server.networking;
 import assets.Deck;
 import assets.Hand;
 import server.handle.PacketHandler;
+import server.model.ServerPlayer;
 import packets.*;
 import packets.server.connection.ConfirmConnectionPacket;
 import packets.server.connection.ConnectPlayerPacket;
@@ -21,13 +22,15 @@ public class Client implements Runnable{
     private Socket clientSocket;
     private ObjectInputStream  inStream;
     private ObjectOutputStream outStream;
-    private int     clientId;
+    private int clientId;
+    private final ServerPlayer player;
     private final PacketHandler packetHandler;
 
     public Client(Socket socket){
         this.clientSocket = socket;
         this.clientId = ServerManager.addClient(this);
-        this.packetHandler = new PacketHandler(this.clientId);
+        this.player = new ServerPlayer(this.clientId);
+        this.packetHandler = new PacketHandler(this.player);
     }
 
     @Override
