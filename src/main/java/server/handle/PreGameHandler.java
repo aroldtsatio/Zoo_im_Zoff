@@ -28,7 +28,9 @@ public class PreGameHandler {
         // }
         if (preGamePacket instanceof StartGamePacket startGamePacket){
             System.out.println("Game has started.");
-            player.joinGame();
+
+            // temp
+            player.joinGame(ServerManager.gameSession);
 
             ServerManager.gameSession.startGame(startGamePacket.playersCount);
 

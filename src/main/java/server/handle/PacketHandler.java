@@ -43,9 +43,9 @@ public class PacketHandler {
         {
             if(this.inGameHandler == null)
             {
-                this.inGameHandler = this.preGameHandler.getInGameHandler();
+                this.inGameHandler = this.player.getInGameHandler();
             }
-            inGameHandler.handlePacket(packet);
+            this.inGameHandler.handlePacket(packet);
         }
         
     }

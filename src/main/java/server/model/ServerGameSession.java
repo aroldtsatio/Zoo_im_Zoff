@@ -11,7 +11,7 @@ public class ServerGameSession {
     private ArrayList<ServerPlayer> playersInSession = new ArrayList<>(); 
     private ArrayList<Hand> playerHands = new ArrayList<>();
 
-    private int currentPlayerIdTurn;
+    private int currentPlayerIndexTurn;
     
     // TODO should be handled with lobbys
     // public ServerGameSession(int playerHostId){
@@ -30,12 +30,14 @@ public class ServerGameSession {
         for(int i = 0; i < playersInSession.size(); i++){
             playerHands.add(new Hand(cardsInHands.get(i)));
         }
-        currentPlayerIdTurn = 0;
+        this.currentPlayerIndexTurn = 0;
+        String currentPlayerName =  this.playersInSession.get(this.currentPlayerIndexTurn).getName();
+        this.broadcastGameStart(currentPlayerName);
     }
 
-    public void sendToAllPlayersInSession(Packet packet){
-        for(ServerPlayer player : playersInSession){
-            player.send(packet);
+    public void broadcastGameStart(String currentPlayerName){
+       for(ServerPlayer player : playersInSession){
+            player.notifyGameStart(currentPlayerName);
         }
     }
 }

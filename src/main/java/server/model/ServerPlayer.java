@@ -5,6 +5,7 @@ import server.networking.Client;
 import packets.Packet;
 import packets.server.connection.ConfirmConnectionPacket;
 import packets.server.connection.ConnectionErrorPacket;
+import packets.server.ingame.CurrentPlayerPacket;
 import packets.server.ErrorPacket;
 import server.ServerManager;
 
@@ -15,10 +16,15 @@ public class ServerPlayer {
 
     public boolean isConnected = false;
     public boolean isInGame = false;
+    public ServerGameSession gameSession;
 
     public ServerPlayer(Client client, int clientId){
         this.client = client;
         this.clientId = clientId;
+    }
+
+    public String getName(){
+        return this.playerName;
     }
 
     public void loginWithName(String playerName){
@@ -31,12 +37,17 @@ public class ServerPlayer {
         this.client.send(new ConnectionErrorPacket("You need to login first or there were a problem logging in"));
     }
 
-    public void joinGame(){
+    public void joinGame(ServerGameSession gameSession){
         isInGame = true;
-        // game = gameSession
+        this.gameSession = gameSession;
     }
 
     public void gameFailed(){
         this.client.send(new ErrorPacket("You need to be in game or there were a problem joining a game"));
     }
+
+    public void notifyGameStart(String currentPlayerName){
+        this.client.send(new CurrentPlayerPacket(this.clientId, currentPlayerName));
+    }
+
 }
