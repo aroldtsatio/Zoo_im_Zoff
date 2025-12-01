@@ -1,14 +1,8 @@
 package server.networking;
 
-import assets.Deck;
-import assets.Hand;
 import server.handle.PacketHandler;
 import server.model.ServerPlayer;
 import packets.*;
-import packets.server.connection.ConfirmConnectionPacket;
-import packets.server.connection.ConnectPlayerPacket;
-import packets.server.connection.ConnectionErrorPacket;
-import packets.server.connection.DisconnectPlayerPacket;
 import server.ServerManager;
 
 import java.io.EOFException;
@@ -16,7 +10,6 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
-import java.util.ArrayList;
 
 public class Client implements Runnable{
     private Socket clientSocket;

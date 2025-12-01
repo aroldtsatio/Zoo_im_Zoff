@@ -1,7 +1,6 @@
 package server.handle;
 
 import packets.client.pregame.StartGamePacket;
-import packets.server.ingame.CurrentPlayerPacket;
 import packets.shared.PreGamePacket;
 import server.ServerManager;
 import server.model.ServerGameSession;
@@ -14,7 +13,6 @@ import assets.Hand;
 public class PreGameHandler {
 
     private ServerPlayer player;
-    private boolean inGame = false;
 
     private ServerGameSession gameSession;
 

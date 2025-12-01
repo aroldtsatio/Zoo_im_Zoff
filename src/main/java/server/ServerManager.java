@@ -4,7 +4,6 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import packets.Packet;
-import server.handle.InGameHandler;
 import server.model.ServerGameSession;
 import server.model.ServerPlayer;
 import server.networking.Client;

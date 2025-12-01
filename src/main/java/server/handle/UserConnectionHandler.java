@@ -1,14 +1,10 @@
 package server.handle;
 
 import server.ServerManager;
-import server.model.ServerGameSession;
 import server.model.ServerPlayer;
 import packets.shared.ConnectionPacket;
 
 import packets.client.connection.RequestConnectionPacket;
-
-import packets.server.connection.ConfirmConnectionPacket;
-
 
 
 public class UserConnectionHandler {

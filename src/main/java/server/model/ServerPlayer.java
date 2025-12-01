@@ -3,7 +3,6 @@ package server.model;
 
 import server.networking.Client;
 
-import packets.shared.*;
 import assets.Hand;
 import packets.server.ErrorPacket;
 import packets.server.connection.*;
