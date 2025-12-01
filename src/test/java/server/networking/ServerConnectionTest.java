@@ -1,5 +1,5 @@
 
-package server;
+package server.networking;
 
 import java.io.IOException;
 import java.net.Socket;

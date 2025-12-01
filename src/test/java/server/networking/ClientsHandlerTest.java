@@ -1,5 +1,5 @@
 
-package server;
+package server.networking;
 
 import static org.junit.Assert.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
