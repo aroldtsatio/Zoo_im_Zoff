@@ -15,25 +15,38 @@ public class PacketHandler {
     public PacketHandler(ServerPlayer player){
         this.player = player;
         this.userConnectionHandler = new UserConnectionHandler(this.player);
+        this.preGameHandler = new PreGameHandler(this.player);
     }
 
     public void handlePacket(Packet packet)
     {
-        if (packet instanceof ConnectionPacket connectionPacket)
+        if (!player.isConnected){
+            if (packet instanceof ConnectionPacket connectionPacket)
+            {
+                this.userConnectionHandler.handlePacket(connectionPacket);
+            }else
+            {
+                player.loginFailed();
+            }
+
+        }else if (!player.isInGame)
         {
-            this.userConnectionHandler.handlePacket(connectionPacket);
-            if (!player.isConnected()){
-                this.preGameHandler = new PreGameHandler(this.player);
+            if (packet instanceof PreGamePacket preGamePacket)
+            {
+                this.preGameHandler.handlePacket(preGamePacket);
+            }else
+            {
+                player.gameFailed();
             }
         }
-        else if (userConnectionHandler.isConnected() && packet instanceof PreGamePacket preGamePacket)
+        else if (packet instanceof InGameHandler)
         {
-            this.preGameHandler.handlePacket(preGamePacket);
-        }else if (preGameHandler.isInGame() && packet instanceof InGameHandler){
-            if(this.inGameHandler == null){
+            if(this.inGameHandler == null)
+            {
                 this.inGameHandler = this.preGameHandler.getInGameHandler();
             }
             inGameHandler.handlePacket(packet);
         }
+        
     }
 }
