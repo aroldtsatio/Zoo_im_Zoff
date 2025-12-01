@@ -7,6 +7,10 @@ import server.ServerManager;
 import server.model.ServerGameSession;
 import server.model.ServerPlayer;
 
+import java.util.Map;
+
+import assets.Hand;
+
 public class PreGameHandler {
 
     private ServerPlayer player;
@@ -32,18 +36,23 @@ public class PreGameHandler {
             //temp
             this.gameSession = ServerManager.gameSession;
 
-            this.gameSession.startGame(startGamePacket.playersCount);
+
+            System.out.println("Starting game with " + this.gameSession.getPlayersCount() + " players");
+            this.gameSession.startGame();
+            System.out.println("dealing cards...");
             this.broadcastGameStart(this.gameSession.getCurrentPlayerName());
+            System.out.println("cards dealt.");
         }
 
     }
 
-    public boolean isInGame(){
-        return inGame;
-    }
-
     public void broadcastGameStart(String currentPlayerName){
-        this.gameSession.getPlayersInSession().forEach(player -> player.notifyGameStart(currentPlayerName));
+        Map<Integer, Hand> hands = this.gameSession.getPlayerHands();
+        this.gameSession.getPlayersInSession().forEach(player -> {
+            player.dealCards(hands.get(player.getClientId())); 
+            player.notifyCurrentTurn(currentPlayerName);
+            System.out.println("it's " + currentPlayerName + " turn");
+        } );
     }
 
 }

@@ -4,6 +4,7 @@ package server.model;
 import server.networking.Client;
 
 import packets.shared.*;
+import assets.Hand;
 import packets.server.ErrorPacket;
 import packets.server.connection.*;
 import packets.server.ingame.*;
@@ -27,7 +28,7 @@ public class ServerPlayer {
     }
 
     public int getClientId(){
-        return this.getClientId();
+        return this.clientId;
     }
 
     public void loginWithName(String playerName){
@@ -41,7 +42,6 @@ public class ServerPlayer {
     }
 
     public void joinGame(ServerGameSession gameSession){
-        isInGame = true;
         this.gameSession = gameSession;
     }
 
@@ -49,8 +49,12 @@ public class ServerPlayer {
         this.client.send(new ErrorPacket("You need to be in game or there were a problem joining a game"));
     }
 
-    public void notifyGameStart(String currentPlayerName){
-        this.client.send(new CurrentPlayerPacket(this.clientId, currentPlayerName));
+    public void dealCards(Hand hand){
+        this.client.send(new InitialHandPacket(hand.getCards()));
+    }
+
+    public void notifyCurrentTurn(String currentPlayerName){
+        this.client.send(new CurrentPlayerPacket(currentPlayerName));
     }
 
     public ServerGameSession getGameSession(){
@@ -62,7 +66,6 @@ public class ServerPlayer {
     }
 
     public void notifyCardPlayed(Integer cardId){
-        this.client.send(new PlayCardPacket(cardId));
+        this.client.send(new CardPlayedPacket(cardId));
     }
-
-}
+ }

@@ -3,11 +3,11 @@ package packets.server.ingame;
 import assets.Deck;
 import packets.shared.InGamePacket;
 
-public class PlayCardPacket implements InGamePacket {
+public class CardPlayedPacket implements InGamePacket {
     private static final long serialVersionUID = 1L;
     public final int cardId;
 
-    public PlayCardPacket(int cardId) {
+    public CardPlayedPacket(int cardId) {
         this.cardId = cardId;
     }
 

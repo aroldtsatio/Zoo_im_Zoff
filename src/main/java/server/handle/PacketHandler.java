@@ -1,10 +1,8 @@
 package server.handle;
 
 import packets.Packet;
-import packets.shared.PreGamePacket;
-import server.ServerManager;
+import packets.shared.*;
 import server.model.ServerPlayer;
-import packets.shared.ConnectionPacket;
 
 public class PacketHandler {
     private final ServerPlayer player;
@@ -39,13 +37,17 @@ public class PacketHandler {
                 player.gameFailed();
             }
         }
-        else if (packet instanceof InGameHandler)
+        else if (packet instanceof InGamePacket)
         {
             if(this.inGameHandler == null)
             {
                 this.inGameHandler = this.player.getGameSession().getInGameHandler();
             }
             inGameHandler.handlePacketFromPlayer(packet, this.player);
+        }
+        else
+        {
+            System.err.println("[ServerPacketHandler] Unknown packet type: " + packet.getClass());
         }
         
     }

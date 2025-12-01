@@ -19,7 +19,7 @@ public class ClientsHandler {
     private int  lastPlayedPlayer;
 
     public int addClient(PacketInterpreter clientHandler){
-        System.out.println("Client " + clientHandler.getIP() + " with id: " + id + " joined the game.");
+
         clients.put(id, clientHandler);
         return id++;
     }

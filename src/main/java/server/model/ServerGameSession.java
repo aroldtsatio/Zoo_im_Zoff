@@ -15,7 +15,7 @@ public class ServerGameSession {
     // private final int playerHostId;
     private Map<Integer, ServerPlayer> playersInSession = new ConcurrentHashMap<>(); 
     private Map<Integer, Hand> playerHands = new ConcurrentHashMap<>();
-    private ArrayList<Integer> playerIds; // used for turn taking
+    private ArrayList<Integer> playerIds = new ArrayList<>(); // used for turn taking
 
     private int currentPlayerId;
     private ServerPlayer currentPlayer;
@@ -36,17 +36,18 @@ public class ServerGameSession {
         return playersInSession.values().stream();
     }
 
-    public void startGame(int playersCount){
+    public void startGame(){
         gameHandler = new InGameHandler(this);
 
 
         // TODO: Handle playersCount > clients.size()
-        ArrayList<ArrayList<Integer>> cardsInHands = Deck.dealCards(playersCount);
-        System.out.println("Starting game with " + playersCount + " players");
+        ArrayList<ArrayList<Integer>> cardsInHands = Deck.dealCards(getPlayersCount());
         int i = 0;
         for(Integer playerId : playersInSession.keySet()){
             playerHands.put(playerId, new Hand(cardsInHands.get(i)));
             playerIds.add(playerId);
+            ServerPlayer player = playersInSession.get(playerId);
+            player.isInGame = true;
             i++;
         }
 
@@ -60,6 +61,10 @@ public class ServerGameSession {
 
     public Integer getCurrentPlayerId(){
         return this.currentPlayerId;
+    }
+
+    public ServerPlayer getCurrentPlayer(){
+        return this.playersInSession.get(this.currentPlayerId);
     }
 
     public String getCurrentPlayerName(){
@@ -76,7 +81,8 @@ public class ServerGameSession {
     }
 
     private void nextPlayer(){
-        this.currentPlayerId = (this.currentPlayerId + 1) % this.playerIds.size();
+        int currentPlayerIndex = (this.currentPlayerId + 1) % getPlayersCount();
+        this.currentPlayerId = this.playerIds.get(currentPlayerIndex);
         this.currentPlayer = this.playersInSession.get(this.currentPlayerId);
 
         if(this.currentPlayerId == this.lastPlayedPlayerId){
@@ -90,5 +96,13 @@ public class ServerGameSession {
         this.lastPlayedPlayerId = playerId;
 
         this.nextPlayer();
+    }
+
+    public int getPlayersCount(){
+        return this.playersInSession.size();
+    }
+
+    public Map<Integer, Hand> getPlayerHands(){
+        return playerHands;
     }
 }

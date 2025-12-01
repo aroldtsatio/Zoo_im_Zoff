@@ -26,26 +26,32 @@ public class InGameHandler {
             
             int playerId = player.getClientId();
             
-            System.out.println("Player " + playerId + " played: " + cardName);
+            System.out.println("Player " + player.getName() + " played: " + cardName);
 
             if(gameSession.getCurrentPlayerId() != playerId){
-                System.out.println("Player " + playerId + " tried to play not on his turn");
+                System.out.println("Player " + player.getName() + " tried to play not on his turn");
             }
             else if(!gameSession.canPlayCard(playerId, cardId)){
-                System.out.println("Invalid move from player " + playerId);
+                System.out.println("Invalid move from player " + player.getName());
                 player.invalidMove();
             }
             else{
-                System.out.println("Card accepted: " + cardName);
-                gameSession.playerPlayedCard(playerId, cardId);
+                System.out.println("Card was accepted");
+                this.gameSession.playerPlayedCard(playerId, cardId);
 
                 this.broadcastPlayCardPacket(cardId);
             } 
         }
     }
 
-    public void broadcastPlayCardPacket(Integer cardId){
-        playersInSessionStream.forEach(player -> player.notifyCardPlayed(cardId));
+    public void broadcastPlayCardPacket(int cardId){
+        String nextPlayer = gameSession.getCurrentPlayerName();
+
+        playersInSessionStream.forEach(player -> {
+            player.notifyCardPlayed(cardId);
+            player.notifyCurrentTurn(nextPlayer);
+        });
+        System.out.println("it's " + this.gameSession.getCurrentPlayerName() + " turn");
     }
 
 

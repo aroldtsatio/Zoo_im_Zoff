@@ -22,8 +22,11 @@ public class UserConnectionHandler {
     public void handlePacket(ConnectionPacket connectionPacket){
         if(connectionPacket instanceof RequestConnectionPacket requestConnectionPacket){
             String playerName = requestConnectionPacket.name;
-            ServerManager.addPlayer(playerName, player);
+
+            System.out.println("Client " +  playerName + " with id " + player.getClientId() + " joined the game."); 
+
             player.loginWithName(playerName);
+            ServerManager.addPlayer(playerName, player);
 
             // temp
             ServerManager.gameSession.addPlayer(player);

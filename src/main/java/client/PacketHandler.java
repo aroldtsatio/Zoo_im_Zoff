@@ -1,18 +1,8 @@
 package client;
 
 import assets.Deck;
-import packets.*;
-import packets.client.ingame.PlayCardPacket;
-import packets.server.connection.ConfirmConnectionPacket;
-import packets.server.connection.ConnectPlayerPacket;
-import packets.server.connection.ConnectionErrorPacket;
-import packets.server.connection.DisconnectPlayerPacket;
-import packets.server.ingame.CurrentPlayerPacket;
-import packets.server.ingame.InitialHandPacket;
-import packets.server.ingame.InvalidCardPacket;
-import packets.server.ingame.RemovePlayedCards;
-import packets.server.ingame.TrickPacket;
-
+import packets.server.connection.*;
+import packets.server.ingame.*;
 public class PacketHandler
 {
     public Gametable gametable;
@@ -26,14 +16,15 @@ public class PacketHandler
         }
         else if(packet instanceof ConfirmConnectionPacket confirm)
         {
-            gametable.setPlayer(confirm.id, confirm.name);
+            System.out.println("connected successfully");
+            gametable.setPlayer(confirm.id);
         }
         else if(packet instanceof DisconnectPlayerPacket disc)
         {
             // TODO: (@Fede) handle player disconnect in lobby
         }
         else if(packet instanceof ConnectionErrorPacket err){
-            System.out.println(err.message);
+            System.out.println(err.error);
         }
         else if(packet instanceof InitialHandPacket initialHandPacket){
             gametable.initCards(initialHandPacket.cards);
@@ -41,13 +32,13 @@ public class PacketHandler
         // FIXME: current player bugged
         else if(packet instanceof CurrentPlayerPacket current){
             System.out.println("It's now " + current.name + "'s turn.");
-            gametable.setActivePlayer(current.id, current.name);
+            gametable.setActivePlayer(current.name);
         }
         else if(packet instanceof InvalidCardPacket){
             gametable.printInvalidMove();
             gametable.setIsActive(true);
         }
-        else if(packet instanceof PlayCardPacket playPacket) {
+        else if(packet instanceof CardPlayedPacket playPacket) {
             gametable.cardWasPlayed(Deck.getCard(playPacket.cardId));
         }
         else if(packet instanceof TrickPacket trickPacket){
@@ -58,7 +49,7 @@ public class PacketHandler
         }
         else
         {
-            System.out.println("[PacketHandler] Unknown packet type: " + packet.getClass());
+            System.out.println("[ClientPacketHandler] Unknown packet type: " + packet.getClass());
         }
     }
 }

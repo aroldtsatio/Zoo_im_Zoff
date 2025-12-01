@@ -29,7 +29,7 @@ public class Client implements Runnable{
     public Client(Socket socket){
         this.clientSocket = socket;
         this.clientId = ServerManager.addClient(this);
-        this.player = new ServerPlayer(this.clientId);
+        this.player = new ServerPlayer(this, this.clientId);
         this.packetHandler = new PacketHandler(this.player);
     }
 

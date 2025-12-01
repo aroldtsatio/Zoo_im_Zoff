@@ -1,6 +1,7 @@
 package client;
 
 import assets.Card;
+import assets.Deck;
 import assets.Hand;
 import packets.client.ingame.PlayCardPacket;
 import packets.client.pregame.StartGamePacket;
@@ -140,7 +141,8 @@ public class Gametable extends JFrame {
     public void updateCards() {
         createOpponentPanels();
         cardsTextPanel.removeAll();
-        for (Card card : playerHand.getCards()) {
+        for (Integer cardId : playerHand.getCards()) {
+            Card card = Deck.getCard(cardId);
             JButton cardButton = new JButton(card.getName());
             cardButton.setPreferredSize(new Dimension(100, 150));
             cardButton.setFont(new Font("Arial", Font.BOLD, 12));
@@ -182,10 +184,9 @@ public class Gametable extends JFrame {
         // packet PlayCardPacket should send the player that played the card to update `enemyCards`
     }
 
-    public void setActivePlayer(int activePlayerId, String activePlayerName) {
-        this.activePlayerId   = activePlayerId;
+    public void setActivePlayer(String activePlayerName) {
         this.activePlayerName = activePlayerName;
-        setIsActive(this.playerId == activePlayerId);
+        setIsActive(this.playerName.equals(this.activePlayerName));
     }
 
     public void setIsActive(boolean isActive) {
@@ -208,8 +209,7 @@ public class Gametable extends JFrame {
         updateCards();
     }
 
-    public void setPlayer(int id, String name){
+    public void setPlayer(int id){
         this.playerId   = id;
-        this.playerName = name;
     }
 }
