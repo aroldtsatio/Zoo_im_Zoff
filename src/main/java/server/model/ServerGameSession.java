@@ -43,7 +43,7 @@ public class ServerGameSession {
         // TODO: Handle playersCount > clients.size()
         ArrayList<ArrayList<Integer>> cardsInHands = Deck.dealCards(getPlayersCount());
         int i = 0;
-        for(Integer playerId : playersInSession.keySet()){
+        for(int playerId : playersInSession.keySet()){
             playerHands.put(playerId, new Hand(cardsInHands.get(i)));
             playerIds.add(playerId);
             ServerPlayer player = playersInSession.get(playerId);
@@ -59,7 +59,7 @@ public class ServerGameSession {
         return gameHandler;
     }
 
-    public Integer getCurrentPlayerId(){
+    public int getCurrentPlayerId(){
         return this.currentPlayerId;
     }
 
@@ -71,11 +71,11 @@ public class ServerGameSession {
         return currentPlayer.getName();
     }
 
-    public boolean canPlayCard(Integer playerId, Integer cardId){
+    public boolean canPlayCard(int playerId, int cardId){
         return playerHands.get(playerId).containsCard(cardId) && ServerGameRules.canPlayCard(currentCardOnTable, cardId);
     }
 
-    private void playCard(Integer cardId){
+    private void playCard(int cardId){
         this.currentCardOnTable = ServerGameRules.getCard(cardId);
         this.playerHands.get(currentPlayerId).removeCard(cardId);
     }
@@ -90,7 +90,7 @@ public class ServerGameSession {
         }
     }
 
-    public void playerPlayedCard(Integer playerId, Integer cardId){
+    public void playerPlayedCard(int playerId, int cardId){
         playCard(cardId);
 
         this.lastPlayedPlayerId = playerId;

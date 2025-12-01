@@ -65,7 +65,7 @@ public class ServerPlayer {
         this.client.send(new InvalidCardPacket());
     }
 
-    public void notifyCardPlayed(Integer cardId){
+    public void notifyCardPlayed(int cardId){
         this.client.send(new CardPlayedPacket(cardId));
     }
  }

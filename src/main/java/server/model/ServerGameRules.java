@@ -5,7 +5,7 @@ import assets.Deck;
 
 public class ServerGameRules {
 
-    public static boolean canPlayCard(Card cardOnTable, Integer selectedCardToPlayId){
+    public static boolean canPlayCard(Card cardOnTable, int selectedCardToPlayId){
         return cardOnTable == null || cardOnTable.getEnemies().contains(selectedCardToPlayId);
     }
 

@@ -13,7 +13,7 @@ public class Hand {
 
     public ArrayList<String> getCardsName(){
         ArrayList<String> names = new ArrayList<>();
-        for(Integer cardId : hand){
+        for(int cardId : hand){
             names.add(Deck.getCard(cardId).getName());
         }
         return names;

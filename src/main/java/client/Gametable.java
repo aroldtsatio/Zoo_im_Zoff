@@ -141,7 +141,7 @@ public class Gametable extends JFrame {
     public void updateCards() {
         createOpponentPanels();
         cardsTextPanel.removeAll();
-        for (Integer cardId : playerHand.getCards()) {
+        for (int cardId : playerHand.getCards()) {
             Card card = Deck.getCard(cardId);
             JButton cardButton = new JButton(card.getName());
             cardButton.setPreferredSize(new Dimension(100, 150));

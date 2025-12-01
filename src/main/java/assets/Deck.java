@@ -63,7 +63,7 @@ public final class Deck {
 
     public static ArrayList<String> getCardsName(ArrayList<Integer> cardsId){
         ArrayList<String> names = new ArrayList<>();
-        for(Integer i : cardsId){
+        for(int i : cardsId){
             names.add(Deck.getCard(i).getName());
         }
         return names;
