@@ -5,6 +5,7 @@ import server.networking.Client;
 import packets.Packet;
 import packets.server.connection.ConfirmConnectionPacket;
 import packets.server.connection.ConnectionErrorPacket;
+import packets.server.ErrorPacket;
 import server.ServerManager;
 
 public class ServerPlayer {
@@ -36,6 +37,6 @@ public class ServerPlayer {
     }
 
     public void gameFailed(){
-        this.client.send(new ErrorPacket("You need to be in game or there were a problem joining a game"))
+        this.client.send(new ErrorPacket("You need to be in game or there were a problem joining a game"));
     }
 }
