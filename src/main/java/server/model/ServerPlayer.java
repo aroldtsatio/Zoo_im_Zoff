@@ -6,6 +6,7 @@ import packets.Packet;
 import packets.server.connection.ConfirmConnectionPacket;
 import packets.server.connection.ConnectionErrorPacket;
 import packets.server.ingame.CurrentPlayerPacket;
+import packets.server.ingame.InvalidCardPacket;
 import packets.server.ErrorPacket;
 import server.ServerManager;
 
@@ -56,6 +57,10 @@ public class ServerPlayer {
 
     public ServerGameSession getGameSession(){
         return this.gameSession;
+    }
+
+    public void invalidMove(){
+        this.client.send(new InvalidCardPacket());
     }
 
 }

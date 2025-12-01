@@ -21,7 +21,7 @@ public class PreGameHandler {
     public void handlePacket(PreGamePacket preGamePacket){
         // TODO lobbys (Fede?)
         // if (preGamePacket instanceof CreateServerPacket){
-
+        //      this.gameSession = ServerManager.createGameSession();
         // }
         // else if (preGamePacket instanceof JoinServerPacket){
 
@@ -29,7 +29,11 @@ public class PreGameHandler {
         if (preGamePacket instanceof StartGamePacket startGamePacket){
             System.out.println("Game has started.");
 
-            ServerManager.gameSession.startGame(startGamePacket.playersCount);
+            //temp
+            this.gameSession = ServerManager.gameSession;
+
+            this.gameSession.startGame(startGamePacket.playersCount);
+            this.broadcastGameStart(this.gameSession.getCurrentPlayerName());
         }
 
     }
@@ -38,5 +42,8 @@ public class PreGameHandler {
         return inGame;
     }
 
+    public void broadcastGameStart(String currentPlayerName){
+        this.gameSession.getPlayersInSession().forEach(player -> player.notifyGameStart(currentPlayerName));
+    }
 
 }
