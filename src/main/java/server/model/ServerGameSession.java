@@ -1,0 +1,108 @@
+package server.model;
+
+import java.util.ArrayList;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Stream;
+
+import server.handle.InGameHandler;
+import shared.Card;
+import shared.Deck;
+import shared.Hand;
+
+public class ServerGameSession {
+    private InGameHandler gameHandler;
+    // private final int playerHostId;
+    private Map<Integer, ServerPlayer> playersInSession = new ConcurrentHashMap<>(); 
+    private Map<Integer, Hand> playerHands = new ConcurrentHashMap<>();
+    private ArrayList<Integer> playerIds = new ArrayList<>(); // used for turn taking
+
+    private int currentPlayerId;
+    private int currentPlayerIndex;
+    private ServerPlayer currentPlayer;
+    private Card currentCardOnTable = null; 
+    private int lastPlayedPlayerId;
+    
+    // TODO should be handled with lobbys
+    // public ServerGameSession(int playerHostId){
+    //     this.playerHostId = playerHostId;
+    // }
+
+    public void addPlayer(ServerPlayer player){
+        playersInSession.put(player.getClientId(), player);
+    }
+
+    // Stream is more efficient
+    public Stream<ServerPlayer> getPlayersInSession(){
+        return playersInSession.values().stream();
+    }
+
+    public void startGame(){
+        gameHandler = new InGameHandler(this);
+
+        ArrayList<ArrayList<Integer>> cardsInHands = Deck.dealCards(getPlayersCount());
+        int i = 0;
+        for(int playerId : playersInSession.keySet()){
+            playerHands.put(playerId, new Hand(cardsInHands.get(i)));
+            playerIds.add(playerId);
+            ServerPlayer player = playersInSession.get(playerId);
+            player.isInGame = true;
+            i++;
+        }
+
+        this.currentPlayerIndex = 0;
+        this.currentPlayerId = playerIds.get(this.currentPlayerIndex);
+        this.currentPlayer = this.playersInSession.get(this.currentPlayerId);
+    }
+
+    public InGameHandler getInGameHandler(){
+        return gameHandler;
+    }
+
+    public int getCurrentPlayerId(){
+        return this.currentPlayerId;
+    }
+
+    public ServerPlayer getCurrentPlayer(){
+        return this.playersInSession.get(this.currentPlayerId);
+    }
+
+    public String getCurrentPlayerName(){
+        return currentPlayer.getName();
+    }
+
+    public boolean canPlayCard(int playerId, int cardId){
+        return playerHands.get(playerId).containsCard(cardId) && ServerGameRules.canPlayCard(currentCardOnTable, cardId);
+    }
+
+    private void playCard(int cardId){
+        this.currentCardOnTable = ServerGameRules.getCard(cardId);
+        this.playerHands.get(currentPlayerId).removeCard(cardId);
+    }
+
+    private void nextPlayer(){
+        this.currentPlayerIndex = (this.currentPlayerIndex + 1) % getPlayersCount();
+        this.currentPlayerId = this.playerIds.get(this.currentPlayerIndex);
+        this.currentPlayer = this.playersInSession.get(this.currentPlayerId);
+
+        if(this.currentPlayerId == this.lastPlayedPlayerId){
+            this.currentCardOnTable = null;
+        }
+    }
+
+    public void playerPlayedCard(int playerId, int cardId){
+        playCard(cardId);
+
+        this.lastPlayedPlayerId = playerId;
+
+        this.nextPlayer();
+    }
+
+    public int getPlayersCount(){
+        return this.playersInSession.size();
+    }
+
+    public Map<Integer, Hand> getPlayerHands(){
+        return playerHands;
+    }
+}
