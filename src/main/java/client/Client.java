@@ -200,13 +200,13 @@ public class Client implements Runnable
                     if (client.connect()) {
                         client.sendObject(new RequestConnectionPacket(username));
 
-                        // Backlog: (@Daniel || @Kumai) actually await ConfirmConnectionPacket.
+                        // BACKLOG: (@Daniel || @Kumai) actually await ConfirmConnectionPacket.
                         // Login / Auth client-side. Refuse to go to the gametable until player has successfully logged in.
                         // Reject:
                         //     names in use or null name (empty string, only spaces, etc).
                         //     passwords that are too short
 
-                        // TODO: (@Fede) handle lobby selection and game logic. The server breaks after game end, currently.
+                        // TODO: (@Fede) handle lobby selection and game logic.
 
                         frame.dispose();
 

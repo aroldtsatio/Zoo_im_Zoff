@@ -13,13 +13,13 @@ import server.networking.Server;
 public final class ServerManager {
     // Concurrent is for managing concurrent modification.
     private static final Map<Integer, Client> clients = new ConcurrentHashMap<>();
-    
+
     private static final Map<String, ServerPlayer> players = new ConcurrentHashMap<>();
     private static final Map<Integer, String> clientPlayer = new ConcurrentHashMap<>();
 
     private static int clientCounter = 0;
 
-    // temp, should be edited with lobbys
+    // HACK: temp, should be edited with lobbies
     public static ServerGameSession gameSession;
 
     public static int addClient(Client client){
@@ -73,8 +73,8 @@ public final class ServerManager {
         Server server = new Server(1234);
         server.startServer();
 
-        // TODO should be edited with lobbys
-        // maybe create a map of gamesessions
+        // TODO: should be edited with lobbies
+        // maybe create a map of gamesessions?
         gameSession = new ServerGameSession();
     }
 }
