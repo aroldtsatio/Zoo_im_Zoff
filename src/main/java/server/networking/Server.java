@@ -33,9 +33,11 @@ public class Server{
             }catch(SocketException e){
                 if(running){
                     e.printStackTrace();
+                    throw new RuntimeException("server stopped unexpectedly");
                 }
             }catch(IOException e){
                 e.printStackTrace();
+                throw new RuntimeException("server stopped unexpectedly");
             }
         }
     }

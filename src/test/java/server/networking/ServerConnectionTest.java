@@ -6,10 +6,12 @@ import java.net.Socket;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import client.Client;
+import server.ServerManager;
 
 public class ServerConnectionTest {
 
@@ -18,7 +20,7 @@ public class ServerConnectionTest {
 
     private void sleepOneSecond(){
         try {
-            Thread.sleep(100);
+            Thread.sleep(10);
         } catch (InterruptedException e) {
             e.printStackTrace();
         }
@@ -36,19 +38,8 @@ public class ServerConnectionTest {
     public void stopServer(){
         System.out.println("stopping server");
         server.stopServer();
-    }
-
-    @Test
-    public void serverIsRunningTest(){
-        boolean serverIsRunning;
-        try {
-            Socket _ = new Socket("localhost", port);
-            serverIsRunning = true;
-        } catch (IOException e) {
-            System.out.print("Connection failed:" + e.getMessage());
-            serverIsRunning = false;
-        }
-        assertTrue(serverIsRunning);
+        ServerManager.reset();
+        sleepOneSecond();
     }
 
     @Test
@@ -56,6 +47,7 @@ public class ServerConnectionTest {
         Client client1 = new Client("localhost", port);
         boolean isConnected = client1.connect();
         assertTrue(isConnected);
+        client1.close();
     }
 
     @Test
@@ -67,5 +59,9 @@ public class ServerConnectionTest {
         assertTrue(client1.connect());
         assertTrue(client2.connect());
         assertTrue(client3.connect());
+
+        client1.close();
+        client2.close();
+        client3.close();
     }
 }

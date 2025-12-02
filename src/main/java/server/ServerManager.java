@@ -1,6 +1,7 @@
 package server;
 
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import packets.Packet;
@@ -23,6 +24,7 @@ public final class ServerManager {
 
     public static int addClient(Client client){
         int clientId = clientCounter++;
+        System.out.println("client (" + client.getIP() + ") with id " + clientId + " connected");
         clients.put(clientId, client);
         return clientId;
     }
@@ -34,17 +36,20 @@ public final class ServerManager {
         clientCounter = 0;
     }
 
-    public static void removeClient(int id){
-        Client client = clients.get(id);
+    public static void removeClient(int clientId){
+        Client client = clients.get(clientId);
         if(client == null){
             return;
         }
-        System.out.println("Client with IP " + client.getIP() + " left the game.");
-        clients.remove(id);
+        System.out.println("Client (" + client.getIP() + ") with id " + clientId + " disconnected");
+        clients.remove(clientId);
     }
 
     public static int getClientCount(){
         return clients.size();
+    }
+    public static Set<Integer> getClients(){
+        return clients.keySet();
     }
 
     public static void broadcast(String msg){
