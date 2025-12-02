@@ -3,6 +3,7 @@ package server.networking;
 import server.handle.PacketHandler;
 import server.model.ServerPlayer;
 import packets.*;
+import packets.client.connection.DisconnectPlayerPacket;
 import server.ServerManager;
 
 import java.io.EOFException;
@@ -10,6 +11,7 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
+import java.net.SocketException;
 
 public class Client implements Runnable{
     private Socket clientSocket;
@@ -35,12 +37,18 @@ public class Client implements Runnable{
             Object objReceived;
             while((objReceived = inStream.readObject()) != null){
                 if(objReceived instanceof Packet packetReceived){
+                    if (packetReceived instanceof DisconnectPlayerPacket) {
+                    ServerManager.removeClient(this.clientId);
+                    break;
+                    }
                     packetHandler.handlePacket(packetReceived);
                 }
             }
-        } catch (EOFException e) {
-            ServerManager.removeClient(this.clientId);
-        } catch (IOException | ClassNotFoundException e) {
+        } catch (EOFException | SocketException e) {
+            System.out.println("Client " + clientId + " disconnected abruptly."); 
+            ServerManager.removeClient(clientId);
+        }
+        catch (IOException | ClassNotFoundException e) {
             e.printStackTrace();
         } finally {
             try { this.clientSocket.close(); } catch (IOException ignored) {}

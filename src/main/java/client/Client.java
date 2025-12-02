@@ -1,8 +1,8 @@
 package client;
 
 import packets.*;
+import packets.client.connection.DisconnectPlayerPacket;
 import packets.client.connection.RequestConnectionPacket;
-import packets.server.connection.DisconnectPlayerPacket;
 
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
@@ -71,11 +71,11 @@ public class Client implements Runnable
 
     public void close()
     {
-            running = false;
-            DisconnectPlayerPacket packet = new DisconnectPlayerPacket(playerId);
-            if(this.socket != null && !socket.isClosed()) {
-                sendObject(packet);
-            }
+        running = false;
+        DisconnectPlayerPacket packet = new DisconnectPlayerPacket(playerId);
+        if(this.socket != null && !socket.isClosed()) {
+            sendObject(packet);
+        }
 
         try{
             if(inStream != null) inStream.close();

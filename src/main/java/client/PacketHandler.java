@@ -1,5 +1,6 @@
 package client;
 
+import packets.client.connection.DisconnectPlayerPacket;
 import packets.server.connection.*;
 import packets.server.ingame.*;
 import shared.Deck;
@@ -46,6 +47,10 @@ public class PacketHandler
         }
         else if(packet instanceof RemovePlayedCards){
             gametable.removePlayedCards();
+        }
+        else if(packet instanceof String msg)
+        {
+            System.out.println("received: " + msg);
         }
         else
         {
