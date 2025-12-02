@@ -1,6 +1,5 @@
 package client;
 
-import packets.*;
 import packets.client.connection.DisconnectPlayerPacket;
 import packets.client.connection.RequestConnectionPacket;
 
