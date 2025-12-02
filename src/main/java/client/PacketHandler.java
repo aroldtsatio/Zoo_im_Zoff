@@ -30,7 +30,6 @@ public class PacketHandler
         else if(packet instanceof InitialHandPacket initialHandPacket){
             gametable.initCards(initialHandPacket.cards);
         }
-        // FIXME: current player bugged
         else if(packet instanceof CurrentPlayerPacket current){
             System.out.println("It's now " + current.name + "'s turn.");
             gametable.setActivePlayer(current.name);
