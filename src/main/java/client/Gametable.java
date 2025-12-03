@@ -61,7 +61,6 @@ public class Gametable extends JFrame {
         UIManager.put("Panel.background", new Color(230, 235, 240));
         UIManager.put("Label.background", new Font("Arial", Font.BOLD, 240));
 
-
         createMainArea();
         createPlayerHandPanel();
         createOpponentPanels();
@@ -177,17 +176,24 @@ public class Gametable extends JFrame {
         cardsTextPanel.repaint();
     }
 
-    /* Shake animation if card is unplayable */
+    // FIXME: (@Arold): button can move and be stuck in red Background when spam clicking.
+
     private void shake(JButton btn) {
+        Color og_bg = btn.getBackground();
+        btn.setBackground(new Color(255, 100, 100));
+
         JPanel parent = (JPanel) btn.getParent();
         LayoutManager oldLayout = parent.getLayout();
+        final Point original = btn.getLocation();
+
+        //TESTING:
+        btn.setLocation(original);
 
         parent.setLayout(null);
         parent.revalidate();
 
         final int shakeDistance = 8;
         final int shakeTimes = 10;
-        final Point original = btn.getLocation();
 
         Timer timer = new Timer(20, null);
         timer.addActionListener(new ActionListener() {
@@ -204,7 +210,8 @@ public class Gametable extends JFrame {
                 if (count >= shakeTimes) {
                     timer.stop();
                     btn.setLocation(original);
-                    parent.setLayout(oldLayout); // restore FlowLayout
+                    btn.setBackground(og_bg);
+                    parent.setLayout(oldLayout);
                     parent.revalidate();
                     parent.repaint();
                 }
@@ -213,7 +220,6 @@ public class Gametable extends JFrame {
 
         timer.start();
     }
-
 
     // TODO: (@Daniel || @Arold): we need to show the last played card(s) on the table. (1 elephant, 2 shrimp, etc)
     // TODO: (@Kumai): implement "passing" a turn, "leer" is not needed anymore as stalemate.
