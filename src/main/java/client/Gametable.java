@@ -176,50 +176,40 @@ public class Gametable extends JFrame {
         cardsTextPanel.repaint();
     }
 
-    // FIXME: (@Arold): button can move and be stuck in red Background when spam clicking.
+
 
     private void shake(JButton btn) {
-        Color og_bg = btn.getBackground();
-        btn.setBackground(new Color(255, 100, 100));
+        Color originalColor = btn.getBackground();
 
-        JPanel parent = (JPanel) btn.getParent();
-        LayoutManager oldLayout = parent.getLayout();
-        final Point original = btn.getLocation();
+        final int shakeTimes = 6;
 
-        //TESTING:
-        btn.setLocation(original);
-
-        parent.setLayout(null);
-        parent.revalidate();
-
-        final int shakeDistance = 8;
-        final int shakeTimes = 10;
-
-        Timer timer = new Timer(20, null);
+        Timer timer = new Timer(40, null);
         timer.addActionListener(new ActionListener() {
             int count = 0;
-            boolean right = true;
+            boolean offset = false;
 
             @Override
             public void actionPerformed(ActionEvent e) {
-                int dx = right ? shakeDistance : -shakeDistance;
-                btn.setLocation(original.x + dx, original.y);
-                right = !right;
-                count++;
+                btn.setBackground(new Color(255, 120, 120));
+                if (offset) {
+                    btn.setBorder(BorderFactory.createEmptyBorder(2, 0, 0, 0));
+                } else {
+                    btn.setBorder(BorderFactory.createEmptyBorder(0, 2, 0, 0));
+                }
+                offset = !offset;
 
+                count++;
                 if (count >= shakeTimes) {
                     timer.stop();
-                    btn.setLocation(original);
-                    btn.setBackground(og_bg);
-                    parent.setLayout(oldLayout);
-                    parent.revalidate();
-                    parent.repaint();
+                    btn.setBackground(originalColor);
+                    btn.setBorder(UIManager.getBorder("Button.border"));
                 }
             }
         });
 
         timer.start();
     }
+
 
     // TODO: (@Daniel || @Arold): we need to show the last played card(s) on the table. (1 elephant, 2 shrimp, etc)
     // TODO: (@Kumai): implement "passing" a turn, "leer" is not needed anymore as stalemate.
