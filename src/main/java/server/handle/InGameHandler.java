@@ -60,5 +60,14 @@ public class InGameHandler {
         System.out.println("it's " + this.gameSession.getCurrentPlayerName() + " turn");
     }
 
+    public void broadcastSkipTurnPacket(){
+        String nextPlayer = gameSession.getCurrentPlayerName();
+
+        this.gameSession.getPlayersInSession().forEach(player -> {
+            player.notifyTurnSkipped();
+            player.notifyCurrentTurn(nextPlayer);
+        });
+        System.out.println("it's " + this.gameSession.getCurrentPlayerName() + " turn");
+    }
 
 }
