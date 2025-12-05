@@ -8,7 +8,7 @@ import packets.server.ingame.CardPlayedPacket;
 import packets.server.ingame.CurrentPlayerPacket;
 import packets.server.ingame.InitialHandPacket;
 import packets.server.ingame.InvalidCardPacket;
-import packets.server.ingame.RemovePlayedCards;
+import packets.server.ingame.StartedNewStackPacket;
 import packets.server.ingame.TrickPacket;
 import packets.server.ingame.TurnPassedPacket;
 import shared.Deck;
@@ -55,7 +55,7 @@ public class PacketHandler
         else if(packet instanceof TrickPacket trickPacket){
             // TODO
         }
-        else if(packet instanceof RemovePlayedCards){
+        else if(packet instanceof StartedNewStackPacket){
             gametable.removePlayedCards();
         }
         else if(packet instanceof String msg)
