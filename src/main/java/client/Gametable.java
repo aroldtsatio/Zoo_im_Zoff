@@ -49,7 +49,7 @@ public class Gametable extends JFrame {
     private JPanel playerHandPanel; //Panel der eigenen Hand ("issue: Es können nur die eigenen Karten gesehen werden")
     private JPanel opponentPanels;  //andere Spieler
     private JPanel cardsTextPanel;
-    private JPanel buttonPanel;
+    private final JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
 
     public Gametable(Client client, String name, int playerCount) {
         this.client      = client;
@@ -106,10 +106,16 @@ public class Gametable extends JFrame {
         cardsTextPanel.setBackground(Color.WHITE);
         cardsTextPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 10, 10));
 
-        playerHandPanel.add(buttonPanel, BorderLayout.NORTH);
+        playerHandPanel.add(this.buttonPanel, BorderLayout.NORTH);
         playerHandPanel.add(cardsTextPanel, BorderLayout.CENTER);
 
         add(playerHandPanel, BorderLayout.SOUTH);
+    }
+
+    // should be done after adding or removing the button
+    private void updateButtonPanel() {
+        this.buttonPanel.revalidate();
+        this.buttonPanel.repaint();
     }
 
     public void createStartButton(){
@@ -119,12 +125,7 @@ public class Gametable extends JFrame {
             client.sendObject(new StartGamePacket(playerCount));
         });
 
-        buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        buttonPanel.add(startButton);
-    }
-
-    public void removeStartButton(){
-        playerHandPanel.remove(buttonPanel);
+        this.buttonPanel.add(startButton);
     }
 
     public void createSkipButton(){
@@ -132,9 +133,14 @@ public class Gametable extends JFrame {
         skipButton.addActionListener(e -> {
             System.out.println("skipping turn");
             client.sendObject(new SkipRoundPacket());
+            this.removeButton();
         });
-        buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        buttonPanel.add(skipButton);
+        this.buttonPanel.add(skipButton);
+    }
+
+    public void removeButton(){
+        this.buttonPanel.removeAll();
+        this.updateButtonPanel();
     }
 
     // TODO: actually show enemies with amount of cards in hand
@@ -159,11 +165,12 @@ public class Gametable extends JFrame {
         System.out.println("Playing card: " + card.getName());
         client.sendObject(new PlayCardPacket(card.getId()));
         playerHand.removeCard(card.getId());
+        this.removeButton();
         setIsActive(false);
     }
 
     public void initCards(ArrayList<Integer> cardsId) {
-        removeStartButton();
+        removeButton();
         playerHand = new Hand(cardsId);
         System.out.println("Cards received: " + playerHand.getCardsName());
 
@@ -203,6 +210,10 @@ public class Gametable extends JFrame {
 
         cardsTextPanel.revalidate();
         cardsTextPanel.repaint();
+
+        this.removeButton();
+        if(this.isActive)
+            this.createSkipButton();
     }
 
 
@@ -261,6 +272,10 @@ public class Gametable extends JFrame {
         // TODO:
         // create enemyCards of EnemyHand
         // packet PlayCardPacket should send the player that played the card to update `enemyCards`
+    }
+
+    public void turnWasSkipped() {
+        System.out.println("Turn was skipped");
     }
 
     public void setActivePlayer(String activePlayerName) {

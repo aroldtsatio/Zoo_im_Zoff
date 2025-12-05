@@ -1,8 +1,16 @@
 package client;
 
 import packets.client.connection.DisconnectPlayerPacket;
-import packets.server.connection.*;
-import packets.server.ingame.*;
+import packets.server.connection.ConfirmConnectionPacket;
+import packets.server.connection.ConnectPlayerPacket;
+import packets.server.connection.ConnectionErrorPacket;
+import packets.server.ingame.CardPlayedPacket;
+import packets.server.ingame.CurrentPlayerPacket;
+import packets.server.ingame.InitialHandPacket;
+import packets.server.ingame.InvalidCardPacket;
+import packets.server.ingame.RemovePlayedCards;
+import packets.server.ingame.TrickPacket;
+import packets.server.ingame.TurnSkippedPacket;
 import shared.Deck;
 public class PacketHandler
 {
@@ -40,6 +48,9 @@ public class PacketHandler
         }
         else if(packet instanceof CardPlayedPacket playPacket) {
             gametable.cardWasPlayed(Deck.getCard(playPacket.cardId));
+        }
+        else if(packet instanceof TurnSkippedPacket) {
+            gametable.turnWasSkipped();
         }
         else if(packet instanceof TrickPacket trickPacket){
             // TODO
