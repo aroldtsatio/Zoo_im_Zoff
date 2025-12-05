@@ -131,9 +131,7 @@ public class Gametable extends JFrame {
     public void createPassButton(){
         JButton passButton = new JButton("pass");
         passButton.addActionListener(e -> {
-            System.out.println("passing turn");
-            client.sendObject(new PassRoundPacket());
-            this.removeButton();
+            passTurn();
         });
         this.buttonPanel.add(passButton);
     }
@@ -169,8 +167,11 @@ public class Gametable extends JFrame {
         setIsActive(false);
     }
 
-    private void passTurN(){
-
+    private void passTurn(){
+        System.out.println("passing turn");
+        client.sendObject(new PassRoundPacket());
+        this.removeButton();
+        setIsActive(false);
     }
 
     public void initCards(ArrayList<Integer> cardsId) {
