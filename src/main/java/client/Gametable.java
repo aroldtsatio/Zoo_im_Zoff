@@ -126,6 +126,7 @@ public class Gametable extends JFrame {
         });
 
         this.buttonPanel.add(startButton);
+        this.updateButtonPanel();
     }
 
     public void createPassButton(){
@@ -134,6 +135,7 @@ public class Gametable extends JFrame {
             passTurn();
         });
         this.buttonPanel.add(passButton);
+        this.updateButtonPanel();
     }
 
     public void removeButton(){
