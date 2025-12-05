@@ -98,15 +98,15 @@ public class ServerGameSession {
         this.nextPlayer();
     }
 
+    public void playerPassedTurn(){
+        this.nextPlayer();
+    }
+
     public int getPlayersCount(){
         return this.playersInSession.size();
     }
 
     public Map<Integer, Hand> getPlayerHands(){
         return playerHands;
-    }
-
-    public void playerPassedTurn(){
-        this.nextPlayer();
     }
 }

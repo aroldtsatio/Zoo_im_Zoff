@@ -45,6 +45,10 @@ public class InGameHandler {
                 this.gameSession.playerPassedTurn();
 
                 this.broadcastPassTurnPacket();
+
+                if(this.gameSession.startedNewStack()){
+                    this.broadcastNewStackPacket(this.gameSession.getCurrentPlayerId());
+                }
             }         
         }
 
@@ -70,4 +74,10 @@ public class InGameHandler {
         System.out.println("it's " + this.gameSession.getCurrentPlayerName() + " turn");
     }
 
+    public void broadcastNewStackPacket(int currentPlayerId){
+        this.gameSession.getPlayersInSession().forEach(player -> {
+            player.notifyStartedNewStack();
+        });
+        System.out.println("started new Stack");
+    }
 }
