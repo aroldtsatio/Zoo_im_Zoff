@@ -91,7 +91,7 @@ public class ServerGameSession {
     }
 
     public void playerPlayedCard(int playerId, int cardId){
-        playCard(cardId);
+        this.playCard(cardId);
 
         this.lastPlayedPlayerId = playerId;
 
@@ -104,5 +104,9 @@ public class ServerGameSession {
 
     public Map<Integer, Hand> getPlayerHands(){
         return playerHands;
+    }
+
+    public void playerSkippedTurn(){
+        this.nextPlayer();
     }
 }

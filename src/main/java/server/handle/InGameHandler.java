@@ -42,7 +42,7 @@ public class InGameHandler {
             }else{
                 System.out.println("Player " + player.getName() + " skipped his turn");
 
-                this.gameSession.playerSkippedTurn(playerId);
+                this.gameSession.playerSkippedTurn();
 
                 this.broadcastSkipTurnPacket();
             }         
