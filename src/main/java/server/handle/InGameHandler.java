@@ -1,8 +1,8 @@
 package server.handle;
 
 import packets.Packet;
+import packets.client.ingame.PassRoundPacket;
 import packets.client.ingame.PlayCardPacket;
-import packets.client.ingame.SkipRoundPacket;
 import server.model.ServerGameSession;
 import server.model.ServerPlayer;
 import shared.Deck;
@@ -36,15 +36,15 @@ public class InGameHandler {
 
                 this.broadcastPlayCardPacket(cardId);
             } 
-        }else if(packet instanceof SkipRoundPacket){            
+        }else if(packet instanceof PassRoundPacket){            
             if(gameSession.getCurrentPlayerId() != playerId){
                 System.out.println("Player " + player.getName() + " tried to play not on his turn");
             }else{
-                System.out.println("Player " + player.getName() + " skipped his turn");
+                System.out.println("Player " + player.getName() + " passed his turn");
 
-                this.gameSession.playerSkippedTurn();
+                this.gameSession.playerPassedTurn();
 
-                this.broadcastSkipTurnPacket();
+                this.broadcastPassTurnPacket();
             }         
         }
 
@@ -60,11 +60,11 @@ public class InGameHandler {
         System.out.println("it's " + this.gameSession.getCurrentPlayerName() + " turn");
     }
 
-    public void broadcastSkipTurnPacket(){
+    public void broadcastPassTurnPacket(){
         String nextPlayer = gameSession.getCurrentPlayerName();
 
         this.gameSession.getPlayersInSession().forEach(player -> {
-            player.notifyTurnSkipped();
+            player.notifyTurnPassed();
             player.notifyCurrentTurn(nextPlayer);
         });
         System.out.println("it's " + this.gameSession.getCurrentPlayerName() + " turn");

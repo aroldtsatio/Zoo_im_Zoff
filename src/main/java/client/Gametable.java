@@ -18,8 +18,8 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 
+import packets.client.ingame.PassRoundPacket;
 import packets.client.ingame.PlayCardPacket;
-import packets.client.ingame.SkipRoundPacket;
 import packets.client.pregame.StartGamePacket;
 import shared.Card;
 import shared.Deck;
@@ -128,14 +128,14 @@ public class Gametable extends JFrame {
         this.buttonPanel.add(startButton);
     }
 
-    public void createSkipButton(){
-        JButton skipButton = new JButton("skip");
-        skipButton.addActionListener(e -> {
-            System.out.println("skipping turn");
-            client.sendObject(new SkipRoundPacket());
+    public void createPassButton(){
+        JButton passButton = new JButton("pass");
+        passButton.addActionListener(e -> {
+            System.out.println("passing turn");
+            client.sendObject(new PassRoundPacket());
             this.removeButton();
         });
-        this.buttonPanel.add(skipButton);
+        this.buttonPanel.add(passButton);
     }
 
     public void removeButton(){
@@ -167,6 +167,10 @@ public class Gametable extends JFrame {
         playerHand.removeCard(card.getId());
         this.removeButton();
         setIsActive(false);
+    }
+
+    private void passTurN(){
+
     }
 
     public void initCards(ArrayList<Integer> cardsId) {
@@ -213,7 +217,7 @@ public class Gametable extends JFrame {
 
         this.removeButton();
         if(this.isActive)
-            this.createSkipButton();
+            this.createPassButton();
     }
 
 
@@ -274,8 +278,8 @@ public class Gametable extends JFrame {
         // packet PlayCardPacket should send the player that played the card to update `enemyCards`
     }
 
-    public void turnWasSkipped() {
-        System.out.println("Turn was skipped");
+    public void turnWasPassed() {
+        System.out.println("Turn was passed");
     }
 
     public void setActivePlayer(String activePlayerName) {

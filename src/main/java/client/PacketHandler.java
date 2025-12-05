@@ -10,7 +10,7 @@ import packets.server.ingame.InitialHandPacket;
 import packets.server.ingame.InvalidCardPacket;
 import packets.server.ingame.RemovePlayedCards;
 import packets.server.ingame.TrickPacket;
-import packets.server.ingame.TurnSkippedPacket;
+import packets.server.ingame.TurnPassedPacket;
 import shared.Deck;
 public class PacketHandler
 {
@@ -49,8 +49,8 @@ public class PacketHandler
         else if(packet instanceof CardPlayedPacket playPacket) {
             gametable.cardWasPlayed(Deck.getCard(playPacket.cardId));
         }
-        else if(packet instanceof TurnSkippedPacket) {
-            gametable.turnWasSkipped();
+        else if(packet instanceof TurnPassedPacket) {
+            gametable.turnWasPassed();
         }
         else if(packet instanceof TrickPacket trickPacket){
             // TODO

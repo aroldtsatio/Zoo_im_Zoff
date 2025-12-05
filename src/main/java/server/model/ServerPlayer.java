@@ -8,7 +8,7 @@ import packets.server.ingame.CardPlayedPacket;
 import packets.server.ingame.CurrentPlayerPacket;
 import packets.server.ingame.InitialHandPacket;
 import packets.server.ingame.InvalidCardPacket;
-import packets.server.ingame.TurnSkippedPacket;
+import packets.server.ingame.TurnPassedPacket;
 import server.networking.Client;
 import shared.Hand;
 
@@ -72,7 +72,7 @@ public class ServerPlayer {
         this.client.send(new CardPlayedPacket(cardId));
     }
 
-    public void notifyTurnSkipped(){
-        this.client.send(new TurnSkippedPacket());
+    public void notifyTurnPassed(){
+        this.client.send(new TurnPassedPacket());
     }
  }

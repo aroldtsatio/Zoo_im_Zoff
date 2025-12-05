@@ -106,7 +106,7 @@ public class ServerGameSession {
         return playerHands;
     }
 
-    public void playerSkippedTurn(){
+    public void playerPassedTurn(){
         this.nextPlayer();
     }
 }
