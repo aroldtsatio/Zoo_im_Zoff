@@ -1,6 +1,25 @@
 package client;
 
+
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GridLayout;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.util.ArrayList;
+
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+
 import packets.client.ingame.PlayCardPacket;
+import packets.client.ingame.SkipRoundPacket;
 import packets.client.pregame.StartGamePacket;
 import shared.Card;
 import shared.Deck;
@@ -106,6 +125,16 @@ public class Gametable extends JFrame {
 
     public void removeStartButton(){
         playerHandPanel.remove(buttonPanel);
+    }
+
+    public void createSkipButton(){
+        JButton skipButton = new JButton("skip");
+        skipButton.addActionListener(e -> {
+            System.out.println("skipping turn");
+            client.sendObject(new SkipRoundPacket());
+        });
+        buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        buttonPanel.add(skipButton);
     }
 
     // TODO: actually show enemies with amount of cards in hand
