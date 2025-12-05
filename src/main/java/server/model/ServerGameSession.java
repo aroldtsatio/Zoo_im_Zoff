@@ -109,4 +109,8 @@ public class ServerGameSession {
     public Map<Integer, Hand> getPlayerHands(){
         return playerHands;
     }
+
+    public boolean startedNewStack(){
+        return this.currentCardOnTable == null;
+    }
 }
