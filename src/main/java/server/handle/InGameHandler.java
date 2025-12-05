@@ -2,6 +2,7 @@ package server.handle;
 
 import packets.Packet;
 import packets.client.ingame.PlayCardPacket;
+import packets.client.ingame.SkipRoundPacket;
 import server.model.ServerGameSession;
 import server.model.ServerPlayer;
 import shared.Deck;
@@ -14,12 +15,11 @@ public class InGameHandler {
     }
 
     public void handlePacketFromPlayer(Packet packet, ServerPlayer player){
+        int playerId = player.getClientId();
         if (packet instanceof PlayCardPacket playCardPacket){
 
             int cardId = playCardPacket.cardId;
             String cardName = Deck.getCard(cardId).getName();
-            
-            int playerId = player.getClientId();
             
             System.out.println("Player " + player.getName() + " played: " + cardName);
 
@@ -36,7 +36,18 @@ public class InGameHandler {
 
                 this.broadcastPlayCardPacket(cardId);
             } 
+        }else if(packet instanceof SkipRoundPacket){            
+            if(gameSession.getCurrentPlayerId() != playerId){
+                System.out.println("Player " + player.getName() + " tried to play not on his turn");
+            }else{
+                System.out.println("Player " + player.getName() + " skipped his turn");
+
+                this.gameSession.playerSkippedTurn(playerId);
+
+                this.broadcastSkipTurnPacket();
+            }         
         }
+
     }
 
     public void broadcastPlayCardPacket(int cardId){
