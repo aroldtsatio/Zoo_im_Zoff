@@ -6,8 +6,11 @@ import shared.Card;
 import shared.Deck;
 import shared.Hand;
 
+import javax.management.loading.ClassLoaderRepository;
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.ArrayList;
@@ -52,6 +55,11 @@ public class Gametable extends JFrame {
         setSize(1200,800);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new BorderLayout(10,10));
+
+        getContentPane().setBackground(new Color(210, 225,240));
+        UIManager.put("Button.backgrpund", new Color(190, 200, 210));
+        UIManager.put("Panel.background", new Color(230, 235, 240));
+        UIManager.put("Label.background", new Font("Arial", Font.BOLD, 240));
 
         createMainArea();
         createPlayerHandPanel();
@@ -141,18 +149,25 @@ public class Gametable extends JFrame {
     public void updateCards() {
         createOpponentPanels();
         cardsTextPanel.removeAll();
+
         for (int cardId : playerHand.getCards()) {
             Card card = Deck.getCard(cardId);
+
             JButton cardButton = new JButton(card.getName());
-            cardButton.setPreferredSize(new Dimension(100, 150));
-            cardButton.setFont(new Font("Arial", Font.BOLD, 12));
-            if(isActive && (currentCard == null || currentCard.getEnemies().contains(card.getId()))){
-                cardButton.setBackground(Color.CYAN);
+            cardButton.setPreferredSize(new Dimension(120, 180));
+            cardButton.setFont(new Font("Arial", Font.BOLD, 14));
+            cardButton.setFocusPainted(false);
+
+            boolean playable = isActive &&
+                    (currentCard == null || currentCard.getEnemies().contains(card.getId()));
+
+            if (playable) {
+                cardButton.setBackground(new Color(140, 200, 255));
                 cardButton.addActionListener(e -> playCard(card));
-            }else{
-                cardButton.setBackground(Color.YELLOW);
+            } else {
+                cardButton.setBackground(new Color(240, 200, 100));
+                cardButton.addActionListener(e -> shake(cardButton));
             }
-            cardButton.setBorder(BorderFactory.createLineBorder(Color.BLACK, 2));
 
             cardsTextPanel.add(cardButton);
         }
@@ -160,6 +175,41 @@ public class Gametable extends JFrame {
         cardsTextPanel.revalidate();
         cardsTextPanel.repaint();
     }
+
+
+
+    private void shake(JButton btn) {
+        Color originalColor = btn.getBackground();
+
+        final int shakeTimes = 6;
+
+        Timer timer = new Timer(40, null);
+        timer.addActionListener(new ActionListener() {
+            int count = 0;
+            boolean offset = false;
+
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                btn.setBackground(new Color(255, 120, 120));
+                if (offset) {
+                    btn.setBorder(BorderFactory.createEmptyBorder(2, 0, 0, 0));
+                } else {
+                    btn.setBorder(BorderFactory.createEmptyBorder(0, 2, 0, 0));
+                }
+                offset = !offset;
+
+                count++;
+                if (count >= shakeTimes) {
+                    timer.stop();
+                    btn.setBackground(originalColor);
+                    btn.setBorder(UIManager.getBorder("Button.border"));
+                }
+            }
+        });
+
+        timer.start();
+    }
+
 
     // TODO: (@Daniel || @Arold): we need to show the last played card(s) on the table. (1 elephant, 2 shrimp, etc)
     // TODO: (@Kumai): implement "passing" a turn, "leer" is not needed anymore as stalemate.
