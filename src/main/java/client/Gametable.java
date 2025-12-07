@@ -219,7 +219,7 @@ public class Gametable extends JFrame {
         cardsTextPanel.repaint();
 
         this.removeButton();
-        if(this.isActive)
+        if(this.isActive && this.currentCard != null)
             this.createPassButton();
     }
 
