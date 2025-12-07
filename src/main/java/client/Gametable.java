@@ -39,6 +39,7 @@ public class Gametable extends JFrame {
     private int     playerCount;
     private Hand    playerHand;
     private Card    currentCard = null;
+    private final ArrayList<Card> selectedCards = new ArrayList<>();
     private int     activePlayerId;
     private String  activePlayerName;
     private boolean isActive = false;
@@ -205,8 +206,7 @@ public class Gametable extends JFrame {
                     (currentCard == null || currentCard.getEnemies().contains(card.getId()));
 
             if (playable) {
-                cardButton.setBackground(new Color(140, 200, 255));
-                cardButton.addActionListener(e -> playCard(card));
+                setCardPlayble(cardButton, card);
             } else {
                 cardButton.setBackground(new Color(240, 200, 100));
                 cardButton.addActionListener(e -> shake(cardButton));
@@ -223,7 +223,26 @@ public class Gametable extends JFrame {
             this.createPassButton();
     }
 
+    private void selectCard(JButton cardButton, Card card){
+        selectedCards.add(card);
 
+        cardButton.setBackground(Color.lightGray);
+        this.replaceListenersInButton(cardButton, e -> this.setCardPlayble(cardButton, card));
+    }
+
+    private void setCardPlayble(JButton cardButton, Card card){
+        selectedCards.remove(card);
+
+        cardButton.setBackground(new Color(140, 200, 255));
+        this.replaceListenersInButton(cardButton, e -> this.selectCard(cardButton, card));
+    }
+
+    private void replaceListenersInButton(JButton btn, ActionListener newListener) {
+    for (ActionListener l : btn.getActionListeners())
+        btn.removeActionListener(l);
+
+    btn.addActionListener(newListener);
+}
 
     private void shake(JButton btn) {
         Color originalColor = btn.getBackground();
