@@ -1,6 +1,7 @@
 package shared;
 
 import java.util.ArrayList;
+import java.util.Collections;
 
 public class Hand {
     private ArrayList<Integer> hand = new ArrayList<>();
@@ -16,6 +17,7 @@ public class Hand {
         for(int cardId : hand){
             names.add(Deck.getCard(cardId).getName());
         }
+        Collections.sort(names);
         return names;
     }
 
