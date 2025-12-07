@@ -39,7 +39,10 @@ public class InGameHandler {
         }else if(packet instanceof PassRoundPacket){            
             if(gameSession.getCurrentPlayerId() != playerId){
                 System.out.println("Player " + player.getName() + " tried to play not on his turn");
-            }else{
+            }else if (!gameSession.canPassTurn(playerId)) {
+                System.out.println("Invalid move from player " + player.getName());
+                player.invalidMove();
+            } else {
                 System.out.println("Player " + player.getName() + " passed his turn");
 
                 this.gameSession.playerPassedTurn();

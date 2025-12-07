@@ -75,6 +75,10 @@ public class ServerGameSession {
         return playerHands.get(playerId).containsCard(cardId) && ServerGameRules.canPlayCard(currentCardOnTable, cardId);
     }
 
+    public boolean canPassTurn(int playerId){
+        return ServerGameRules.canPassTurn(this.currentCardOnTable);
+    }
+
     private void playCard(int cardId){
         this.currentCardOnTable = ServerGameRules.getCard(cardId);
         this.playerHands.get(currentPlayerId).removeCard(cardId);
