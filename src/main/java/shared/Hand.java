@@ -25,6 +25,12 @@ public class Hand {
         hand.remove(cardId);
     }
 
+    public void removeCards(ArrayList<Integer> cardIds){
+        for(Integer cardId : cardIds){
+            hand.remove(cardId);
+        }
+    }
+
     public boolean containsCard(int cardId){
         return hand.contains(cardId);
     }
