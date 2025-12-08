@@ -25,11 +25,11 @@ public class Hand {
         hand.remove(cardId);
     }
 
-    public void removeCards(ArrayList<Integer> cardIds){
-        for(Integer cardId : cardIds){
-            hand.remove(cardId);
+    public void removeCards(CardsOnTable cards){
+        for(int i = 0; i < cards.getNumCards(); i++){
+            this.hand.remove(cards.getCard().getId());
         }
-    }
+   }
 
     public boolean containsCard(int cardId){
         return hand.contains(cardId);

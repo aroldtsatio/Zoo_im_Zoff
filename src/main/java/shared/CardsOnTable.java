@@ -22,8 +22,25 @@ public class CardsOnTable {
         return this.card;
     }
 
+    public void setCard(Card card){
+        this.card = card;
+        this.numCards = 1;
+    }
+
+    public int getCardId(){
+        return this.card.getId();
+    }
+
     public int getNumCards(){
         return this.numCards;
+    }
+
+    public void increment(){
+        this.numCards++;
+    }
+
+    public void decrement(){
+        this.numCards--;
     }
 
     public boolean isEmpty(){

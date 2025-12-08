@@ -10,6 +10,8 @@ import java.awt.GridLayout;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -19,7 +21,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 
 import packets.client.ingame.PassRoundPacket;
-import packets.client.ingame.PlayCardPacket;
+import packets.client.ingame.PlayCardsPacket;
 import packets.client.pregame.StartGamePacket;
 import shared.Card;
 import shared.Deck;
@@ -27,6 +29,7 @@ import shared.Hand;
 
 import javax.management.loading.ClassLoaderRepository;
 import javax.swing.*;
+
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -34,12 +37,16 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.ArrayList;
 
+import shared.CardsOnTable;
+
 public class Gametable extends JFrame {
     private Client  client;
     private int     playerCount;
     private Hand    playerHand;
-    private Card    currentCard = null;
-    private final ArrayList<Card> selectedCards = new ArrayList<>();
+    private final CardsOnTable currentCard = new CardsOnTable();
+    private final Map<JButton, Card> playerCardsButtons = new HashMap<>();
+    private final CardsOnTable selectedCards = new CardsOnTable();
+    private final ArrayList<JButton> selectedCardsButtons = new ArrayList<>();
     private int     activePlayerId;
     private String  activePlayerName;
     private boolean isActive = false;
@@ -132,27 +139,11 @@ public class Gametable extends JFrame {
     }
 
     private void playCards() {
-        System.out.println("Playing cards: " + this.getSelectedCardNames());
-        client.sendObject(new PlayCardPacket(this.getSelectedCardids()));
-        playerHand.removeCards(this.getSelectedCardIds());
+        System.out.println("Playing cards: " + this.selectedCards);
+        client.sendObject(new PlayCardsPacket(this.selectedCards.getCardId(), this.selectedCards.getNumCards()));
+        playerHand.removeCards(this.selectedCards);
         this.buttonsPanel.hideButtons();
         setIsActive(false);
-    }
-
-    private ArrayList<String> getSelectedCardNames(){
-        ArrayList<String> names = new ArrayList<>();
-        for(Card card : this.selectedCards){
-            names.add(card.getName());
-        }
-        return names;
-    }
-
-    private ArrayList<Integer> getSelectedCardIds(){
-        ArrayList<Integer> ids = new ArrayList<>();
-        for(Card card : this.selectedCards){
-            ids.add(card.getId());
-        }
-        return ids;
     }
 
     // TODO: actually show enemies with amount of cards in hand
@@ -186,27 +177,19 @@ public class Gametable extends JFrame {
 
     // TODO: (@Fede): integrate painted card assets.
 
-    public void updateCards() {
-        createOpponentPanels();
-        cardsTextPanel.removeAll();
-
+    public void createCards() {
         for (int cardId : playerHand.getCards()) {
             Card card = Deck.getCard(cardId);
 
             JButton cardButton = new JButton(card.getName());
+            this.playerCardsButtons.put(cardButton, card);
+
             cardButton.setPreferredSize(new Dimension(120, 180));
             cardButton.setFont(new Font("Arial", Font.BOLD, 14));
             cardButton.setFocusPainted(false);
 
-            boolean playable = isActive &&
-                    (currentCard == null || currentCard.getEnemies().contains(card.getId()));
-
-            if (playable) {
-                setCardPlayble(cardButton, card);
-            } else {
-                cardButton.setBackground(new Color(240, 200, 100));
-                cardButton.addActionListener(e -> shake(cardButton));
-            }
+            cardButton.setBackground(new Color(240, 200, 100));
+            cardButton.addActionListener(e -> shake(cardButton));
 
             cardsTextPanel.add(cardButton);
         }
@@ -214,28 +197,61 @@ public class Gametable extends JFrame {
         cardsTextPanel.revalidate();
         cardsTextPanel.repaint();
 
-        if(this.isActive && this.currentCard != null)
-            this.buttonsPanel.showPassButton();
     }
 
-    private void selectCard(JButton cardButton, Card card){
-        selectedCards.add(card);
+    public void updateCards() {
+        
+        for (Map.Entry<JButton, Card> cardButtonEntry : playerCardsButtons.entrySet()) {
+            JButton cardButton = cardButtonEntry.getKey();
+            Card card = cardButtonEntry.getValue();
+            
+            boolean selected = this.selectedCardsButtons.contains(cardButton);
+            boolean playable = isActive &&
+                (this.currentCard.isEmpty() || currentCard.isAnEnemey(card.getId()));
+
+            if (selected) {
+                cardButton.setBackground(Color.lightGray);
+                this.replaceListenersInButton(cardButton, e -> this.unselectCard());
+            }else if (playable) {
+                cardButton.setBackground(new Color(140, 200, 255));
+                this.replaceListenersInButton(cardButton, e -> this.selectCard(card));
+            } else {
+                cardButton.setBackground(new Color(240, 200, 100));
+                cardButton.addActionListener(e -> shake(cardButton));
+            }
+
+            if (this.isActive && this.currentCard != null)
+                this.buttonsPanel.showPassButton();
+        }
+    }
+
+    public void revalidateCards(){
+        cardsTextPanel.removeAll();
+        createCards();
+        updateCards();
+    }
+
+    private void selectCard(Card card){
+        if (this.selectedCards.getCardId() == card.getId()){
+            this.selectedCards.increment();
+        }else{
+            this.selectedCards.setCard(card);
+        }
 
         this.buttonsPanel.showPlayCardsButton();
-
-        cardButton.setBackground(Color.lightGray);
-        this.replaceListenersInButton(cardButton, e -> this.setCardPlayble(cardButton, card));
+        this.updateCards();
     }
 
-    private void setCardPlayble(JButton cardButton, Card card){
-        this.selectedCards.remove(card);
-
+    private void unselectCard(){
+        if (this.selectedCards.getNumCards() > 1){
+            this.selectedCards.decrement();
+        }else{
+            this.selectedCards.clear();
+        }
         if(this.selectedCards.isEmpty()){
            this.buttonsPanel.hidePlayCardsButton(); 
         }
-
-        cardButton.setBackground(new Color(140, 200, 255));
-        this.replaceListenersInButton(cardButton, e -> this.selectCard(cardButton, card));
+        this.updateCards();
     }
 
     private void replaceListenersInButton(JButton btn, ActionListener newListener) {
