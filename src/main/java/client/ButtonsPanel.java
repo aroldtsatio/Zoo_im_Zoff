@@ -37,7 +37,7 @@ public final class ButtonsPanel extends JPanel{
         this.buttonsPanel.repaint();
     }
 
-    public void removeButtons(){
+    public void hideButtons(){
         this.startButton.setVisible(false);
         this.passButton.setVisible(false);
         this.playCardsButton.setVisible(false);
@@ -45,5 +45,13 @@ public final class ButtonsPanel extends JPanel{
 
     public void showPassButton(){
         this.passButton.setVisible(true);
+    }
+
+    public void showPlayCardsButton() {
+        this.playCardsButton.setVisible(true);
+    }
+
+    public void hidePlayCardsButton(){
+        this.playCardsButton.setVisible(false);
     }
 }

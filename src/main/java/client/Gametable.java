@@ -205,12 +205,18 @@ public class Gametable extends JFrame {
     private void selectCard(JButton cardButton, Card card){
         selectedCards.add(card);
 
+        this.buttonsPanel.showPlayCardsButton();
+
         cardButton.setBackground(Color.lightGray);
         this.replaceListenersInButton(cardButton, e -> this.setCardPlayble(cardButton, card));
     }
 
     private void setCardPlayble(JButton cardButton, Card card){
-        selectedCards.remove(card);
+        this.selectedCards.remove(card);
+
+        if(this.selectedCards.isEmpty()){
+           this.buttonsPanel.hidePlayCardsButton(); 
+        }
 
         cardButton.setBackground(new Color(140, 200, 255));
         this.replaceListenersInButton(cardButton, e -> this.selectCard(cardButton, card));
