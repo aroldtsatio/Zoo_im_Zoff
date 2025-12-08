@@ -158,7 +158,7 @@ public class Gametable extends JFrame {
     }
 
     public void initCards(ArrayList<Integer> cardsId) {
-        removeButton();
+        this.buttonsPanel.removeButtons();
         playerHand = new Hand(cardsId);
         System.out.println("Cards received: " + playerHand.getCardsName());
 
@@ -198,9 +198,8 @@ public class Gametable extends JFrame {
         cardsTextPanel.revalidate();
         cardsTextPanel.repaint();
 
-        this.removeButton();
         if(this.isActive && this.currentCard != null)
-            this.createPassButton();
+            this.buttonsPanel.showPassButton();
     }
 
     private void selectCard(JButton cardButton, Card card){
