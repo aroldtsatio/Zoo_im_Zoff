@@ -125,9 +125,9 @@ public class Gametable extends JFrame {
     }
  
     private void passTurn(){
-        System.out.println("passing turn");
+        System.out.println("Passing turn");
         client.sendObject(new PassRoundPacket());
-        this.removeButton();
+        this.buttonsPanel.removeButtons();
         setIsActive(false);
     }
 
@@ -135,7 +135,7 @@ public class Gametable extends JFrame {
         System.out.println("Playing card: " + card.getName());
         client.sendObject(new PlayCardPacket(card.getId()));
         playerHand.removeCard(card.getId());
-        this.removeButton();
+        this.buttonsPanel.removeButtons();
         setIsActive(false);
     }
 

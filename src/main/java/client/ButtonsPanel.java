@@ -10,7 +10,7 @@ public final class ButtonsPanel extends JPanel{
     private final JPanel buttonsPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
     private final JButton startButton = new JButton("Start");
     private final JButton passButton = new JButton("Pass");
-    private final JButton playButton = new JButton("Play Card(s)");
+    private final JButton playCardsButton = new JButton("Play Card(s)");
 
     public void createStartButton(ActionListener listener){
         startButton.addActionListener(listener);
@@ -18,15 +18,17 @@ public final class ButtonsPanel extends JPanel{
     }
 
     public void createPassButton(ActionListener listener){
-        startButton.addActionListener(listener);
+        passButton.addActionListener(listener);
         buttonsPanel.add(passButton);
+
+        passButton.setVisible(false);
     }
 
     public void createPlayCardsButton(ActionListener listener){
-        startButton.addActionListener(listener);
-        buttonsPanel.add(playButton);
+        playCardsButton.addActionListener(listener);
+        buttonsPanel.add(playCardsButton);
 
-        playButton.setVisible(false);
+        playCardsButton.setVisible(false);
     }
     
     // should be done after adding or removing the button
@@ -35,9 +37,9 @@ public final class ButtonsPanel extends JPanel{
         this.buttonsPanel.repaint();
     }
 
-    public void removeButton(){
-        this.buttonPanel.removeAll();
-        this.updateButtonPanel();
+    public void removeButtons(){
+        this.startButton.setVisible(false);
+        this.passButton.setVisible(false);
+        this.playCardsButton.setVisible(false);
     }
-
-
+}
