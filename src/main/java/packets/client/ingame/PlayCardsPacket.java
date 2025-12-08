@@ -1,14 +1,14 @@
 package packets.client.ingame;
 
-import java.util.ArrayList;
-
 import packets.shared.InGamePacket;
 
 public class PlayCardsPacket implements InGamePacket {
     private static final long serialVersionUID = 1L;
-    public final ArrayList<Integer> cardIds;
+    public final int cardId;
+    public final int numCards;
 
-    public PlayCardsPacket(ArrayList<Integer> cardIds) {
-        this.cardIds = new ArrayList<>(cardIds);
+    public PlayCardsPacket(int cardId, int numCards) {
+        this.cardId = cardId;
+        this.numCards = numCards;
     }
 }

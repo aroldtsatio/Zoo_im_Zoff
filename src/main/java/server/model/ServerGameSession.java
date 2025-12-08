@@ -72,7 +72,7 @@ public class ServerGameSession {
         return currentPlayer.getName();
     }
 
-    public boolean canPlayCard(int playerId, CardsOnTable cards){
+    public boolean canPlayCards(int playerId, CardsOnTable cards){
         return playerHands.get(playerId).containsCards(cards) && ServerGameRules.canPlayCard(currentCardsOnTable, cards);
     }
 
