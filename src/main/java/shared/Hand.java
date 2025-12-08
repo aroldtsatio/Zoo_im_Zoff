@@ -10,6 +10,7 @@ public class Hand {
         for(int cardId : hand){
             this.hand.add(cardId);
         }
+        Collections.sort(hand);
     }
 
     public ArrayList<String> getCardsName(){
@@ -17,7 +18,6 @@ public class Hand {
         for(int cardId : hand){
             names.add(Deck.getCard(cardId).getName());
         }
-        Collections.sort(names);
         return names;
     }
 

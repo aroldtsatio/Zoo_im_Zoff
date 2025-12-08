@@ -129,6 +129,7 @@ public class Gametable extends JFrame {
     private void passTurn(){
         System.out.println("Passing turn");
         client.sendObject(new PassRoundPacket());
+        this.selectedCards.clear();
         this.buttonsPanel.hideButtons();
         setIsActive(false);
     }
@@ -137,6 +138,7 @@ public class Gametable extends JFrame {
         System.out.println("Playing cards: " + this.selectedCards);
         client.sendObject(new PlayCardsPacket(this.selectedCards.getCardId(), this.selectedCards.getNumCards()));
         playerHand.removeCards(this.selectedCards);
+        this.selectedCards.clear();
         this.buttonsPanel.hideButtons();
         setIsActive(false);
         this.revalidateCards();
@@ -206,9 +208,11 @@ public class Gametable extends JFrame {
             if (!isActive){
                 playable = false;
             }else if (this.selectedCards.isEmpty()){
-                playable = this.currentCard.isEmpty() || this.currentCard.isAnEnemey(card.getId());
+                playable = this.currentCard.isEmpty() || this.currentCard.isAnEnemey(card.getId()) || 
+                    this.currentCard.getCardId() == card.getId();
             }else{
-                playable = this.selectedCards.getCardId() == card.getId();
+                playable = this.selectedCards.getCardId() == card.getId() && 
+                    this.currentCard.getNumCards() >= this.selectedCards.getNumCards();
             }
 
             if (selected) {

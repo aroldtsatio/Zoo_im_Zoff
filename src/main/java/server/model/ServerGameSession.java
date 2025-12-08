@@ -73,6 +73,8 @@ public class ServerGameSession {
     }
 
     public boolean canPlayCards(int playerId, CardsOnTable cards){
+        System.out.println(playerHands.get(playerId).containsCards(cards));
+        System.out.println(ServerGameRules.canPlayCard(currentCardsOnTable, cards));
         return playerHands.get(playerId).containsCards(cards) && ServerGameRules.canPlayCard(currentCardsOnTable, cards);
     }
 
