@@ -132,11 +132,27 @@ public class Gametable extends JFrame {
     }
 
     private void playCards() {
-        System.out.println("Playing card: " + card.getName());
-        client.sendObject(new PlayCardPacket(card.getId()));
-        playerHand.removeCard(card.getId());
+        System.out.println("Playing cards: " + this.getSelectedCardNames());
+        client.sendObject(new PlayCardPacket(this.getSelectedCardids()));
+        playerHand.removeCards(this.getSelectedCardIds());
         this.buttonsPanel.hideButtons();
         setIsActive(false);
+    }
+
+    private ArrayList<String> getSelectedCardNames(){
+        ArrayList<String> names = new ArrayList<>();
+        for(Card card : this.selectedCards){
+            names.add(card.getName());
+        }
+        return names;
+    }
+
+    private ArrayList<Integer> getSelectedCardIds(){
+        ArrayList<Integer> ids = new ArrayList<>();
+        for(Card card : this.selectedCards){
+            ids.add(card.getId());
+        }
+        return ids;
     }
 
     // TODO: actually show enemies with amount of cards in hand
