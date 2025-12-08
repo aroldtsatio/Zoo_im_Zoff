@@ -6,9 +6,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 
 import server.handle.InGameHandler;
-import shared.Card;
 import shared.CardsOnTable;
 import shared.Deck;
+import shared.GameRules;
 import shared.Hand;
 
 public class ServerGameSession {
@@ -74,12 +74,12 @@ public class ServerGameSession {
 
     public boolean canPlayCards(int playerId, CardsOnTable cards){
         System.out.println(playerHands.get(playerId).containsCards(cards));
-        System.out.println(ServerGameRules.canPlayCard(currentCardsOnTable, cards));
-        return playerHands.get(playerId).containsCards(cards) && ServerGameRules.canPlayCard(currentCardsOnTable, cards);
+        System.out.println(GameRules.canPlayCard(currentCardsOnTable, cards));
+        return playerHands.get(playerId).containsCards(cards) && GameRules.canPlayCard(currentCardsOnTable, cards);
     }
 
     public boolean canPassTurn(int playerId){
-        return ServerGameRules.canPassTurn(this.currentCardsOnTable);
+        return GameRules.canPassTurn(this.currentCardsOnTable);
     }
 
     private void playCards(CardsOnTable cards){

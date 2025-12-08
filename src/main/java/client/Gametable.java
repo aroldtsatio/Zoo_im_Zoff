@@ -107,7 +107,7 @@ public class Gametable extends JFrame {
 
         cardsTextPanel = new JPanel();
         cardsTextPanel.setBackground(Color.WHITE);
-        cardsTextPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 10, 10));
+        cardsTextPanel.setLayout(new FlowLayout(FlowLayout.LEFT, 10, 10));
 
         playerHandPanel.add(this.buttonsPanel, BorderLayout.NORTH);
         playerHandPanel.add(cardsTextPanel, BorderLayout.CENTER);
@@ -141,7 +141,7 @@ public class Gametable extends JFrame {
         this.selectedCards.clear();
         this.buttonsPanel.hideButtons();
         setIsActive(false);
-        this.revalidateCards();
+        this.createCards();
     }
 
     // TODO: actually show enemies with amount of cards in hand
@@ -178,6 +178,7 @@ public class Gametable extends JFrame {
     // TODO: (@Fede): integrate painted card assets.
 
     public void createCards() {
+        cardsTextPanel.removeAll();
         for (int cardId : playerHand.getCards()) {
             Card card = Deck.getCard(cardId);
 
@@ -208,11 +209,16 @@ public class Gametable extends JFrame {
             if (!isActive){
                 playable = false;
             }else if (this.selectedCards.isEmpty()){
-                playable = this.currentCard.isEmpty() || this.currentCard.isAnEnemey(card.getId()) || 
-                    this.currentCard.getCardId() == card.getId();
+                playable = this.currentCard.isEmpty() ||
+                        this.currentCard.isAnEnemey(card.getId()) ||
+                        this.currentCard.getCardId() == card.getId();
             }else{
-                playable = this.selectedCards.getCardId() == card.getId() && 
-                    this.currentCard.getNumCards() >= this.selectedCards.getNumCards();
+                if (this.currentCard.isEmpty()) {
+                    playable = this.selectedCards.getCardId() == card.getId();
+                } else {
+                    playable = this.selectedCards.getCardId() == card.getId() &&
+                            this.currentCard.getNumCards() >= this.selectedCards.getNumCards();
+                }
             }
 
             if (selected) {
@@ -231,11 +237,7 @@ public class Gametable extends JFrame {
         }
     }
 
-    public void revalidateCards(){
-        cardsTextPanel.removeAll();
-        createCards();
-        updateCards();
-    }
+
 
     private void selectCard(JButton cardButton, Card card){
         if (!this.selectedCards.isEmpty() && this.selectedCards.getCardId() == card.getId()){
