@@ -51,6 +51,7 @@ public class Gametable extends JFrame {
     private JPanel opponentPanels;  //andere Spieler
     private JPanel cardsTextPanel;
     private final ButtonsPanel buttonsPanel = new ButtonsPanel(new FlowLayout(FlowLayout.RIGHT));
+    private Object createOpponentPanels;
 
     public Gametable(Client client, String name, int playerCount) {
         this.client      = client;
@@ -149,14 +150,16 @@ public class Gametable extends JFrame {
         opponentPanels.setPreferredSize(new Dimension (1200, 200));
         opponentPanels.setLayout(new GridLayout(1,7, 10, 0));
 
-        if(activePlayerName == null){
-            opponentPanels.add(new JLabel("The game has not started."));
-        }
-        else{
-            opponentPanels.add(new JLabel(activePlayerName + "'s turn."));
-        }
+        opponentPanels.add(new JLabel("The game has not started."));
 
         add(opponentPanels, BorderLayout.NORTH);
+    }
+    
+    private void updateOpponentPanels(){
+        opponentPanels.removeAll();
+        opponentPanels.add(new JLabel(activePlayerName + "'s turn."));
+        opponentPanels.revalidate();
+        opponentPanels.repaint();
     }
 
     public void initCards(ArrayList<Integer> cardsId) {
@@ -195,7 +198,6 @@ public class Gametable extends JFrame {
     }
 
     public void updateCards() {
-        
         for (Map.Entry<JButton, Card> cardButtonEntry : playerCardsButtons.entrySet()) {
             JButton cardButton = cardButtonEntry.getKey();
             Card card = cardButtonEntry.getValue();
@@ -322,6 +324,7 @@ public class Gametable extends JFrame {
 
     public void setActivePlayer(String activePlayerName) {
         this.activePlayerName = activePlayerName;
+        this.updateOpponentPanels();
         setIsActive(this.playerName.equals(this.activePlayerName));
     }
 
