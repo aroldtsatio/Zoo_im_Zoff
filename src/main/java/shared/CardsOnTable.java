@@ -57,6 +57,8 @@ public class CardsOnTable {
 
     @Override
     public String toString(){
+        if (isEmpty())
+            return "leer";
         return "CardsOnTable{card: " + card.getName() + ", number of cards: " + numCards + "}";
     }
 }

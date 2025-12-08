@@ -13,13 +13,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.swing.BorderFactory;
-import javax.swing.JButton;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-
 import packets.client.ingame.PassRoundPacket;
 import packets.client.ingame.PlayCardsPacket;
 import packets.client.pregame.StartGamePacket;
@@ -57,7 +50,7 @@ public class Gametable extends JFrame {
     private JPanel playerHandPanel; //Panel der eigenen Hand ("issue: Es können nur die eigenen Karten gesehen werden")
     private JPanel opponentPanels;  //andere Spieler
     private JPanel cardsTextPanel;
-    private final ButtonsPanel buttonsPanel = new ButtonsPanel();
+    private final ButtonsPanel buttonsPanel = new ButtonsPanel(new FlowLayout(FlowLayout.RIGHT));
 
     public Gametable(Client client, String name, int playerCount) {
         this.client      = client;
@@ -298,16 +291,16 @@ public class Gametable extends JFrame {
     // TODO: (@Daniel || @Arold): we need to show the last played card(s) on the table. (1 elephant, 2 shrimp, etc)
     // TODO: (@Kumai): implement "passing" a turn, "leer" is not needed anymore as stalemate.
     // When a player can't play anything, only highlight "pass" button.
-    public void cardWasPlayed(CardsOnTable cards) {
+    public void cardWasPlayed(int cardId, int numCards) {
+        this.currentCard.set(Deck.getCard(cardId), numCards);
         mainPanel.removeAll();
-        JLabel lbl = new JLabel(cards.toString());
+        JLabel lbl = new JLabel(this.currentCard.toString());
         
         lbl.setFont(new Font("Arial", Font.BOLD, 24));
         mainPanel.add(lbl);
         mainPanel.revalidate();
         mainPanel.repaint();
 
-        this.currentCard.set(cards);
 
         // TODO:
         // create enemyCards of EnemyHand
@@ -338,8 +331,7 @@ public class Gametable extends JFrame {
     }
 
     public void removePlayedCards() {
-        currentCard.clear();
-        cardWasPlayed(null);
+        cardWasPlayed(-1, 0);
         updateCards();
     }
 

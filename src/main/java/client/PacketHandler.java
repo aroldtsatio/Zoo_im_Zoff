@@ -1,5 +1,7 @@
 package client;
 
+import javax.smartcardio.Card;
+
 import packets.client.connection.DisconnectPlayerPacket;
 import packets.server.connection.ConfirmConnectionPacket;
 import packets.server.connection.ConnectPlayerPacket;
@@ -47,7 +49,7 @@ public class PacketHandler
             gametable.setIsActive(true);
         }
         else if(packet instanceof CardPlayedPacket playPacket) {
-            gametable.cardWasPlayed(Deck.getCard(playPacket.cardId));
+            gametable.cardWasPlayed(playPacket.cardId, playPacket.numCards);
         }
         else if(packet instanceof TurnPassedPacket) {
             gametable.turnWasPassed();
