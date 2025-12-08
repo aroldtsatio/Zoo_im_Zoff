@@ -50,7 +50,7 @@ public class Gametable extends JFrame {
     private JPanel playerHandPanel; //Panel der eigenen Hand ("issue: Es können nur die eigenen Karten gesehen werden")
     private JPanel opponentPanels;  //andere Spieler
     private JPanel cardsTextPanel;
-    private final JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+    private final ButtonsPanel buttonsPanel = new ButtonsPanel();
 
     public Gametable(Client client, String name, int playerCount) {
         this.client      = client;
@@ -101,47 +101,42 @@ public class Gametable extends JFrame {
         playerHandPanel.setPreferredSize(new Dimension(1200, 300));
         playerHandPanel.setLayout(new BorderLayout());
 
-        createStartButton();
+        this.initButtons();
 
         cardsTextPanel = new JPanel();
         cardsTextPanel.setBackground(Color.WHITE);
         cardsTextPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 10, 10));
 
-        playerHandPanel.add(this.buttonPanel, BorderLayout.NORTH);
+        playerHandPanel.add(this.buttonsPanel, BorderLayout.NORTH);
         playerHandPanel.add(cardsTextPanel, BorderLayout.CENTER);
 
         add(playerHandPanel, BorderLayout.SOUTH);
     }
 
-    // should be done after adding or removing the button
-    private void updateButtonPanel() {
-        this.buttonPanel.revalidate();
-        this.buttonPanel.repaint();
+    private void initButtons(){
+        buttonsPanel.createStartButton(e -> this.startGame());
+        buttonsPanel.createPassButton(e -> this.passTurn());
+        buttonsPanel.createPlayCardsButton(e -> this.playCards());
     }
 
-    public void createStartButton(){
-        JButton startButton = new JButton("Start");
-        startButton.addActionListener(e -> {
-            System.out.println("Starting Game");
-            client.sendObject(new StartGamePacket(playerCount));
-        });
-
-        this.buttonPanel.add(startButton);
-        this.updateButtonPanel();
+    private void startGame(){
+        System.out.println("Starting Game");
+        client.sendObject(new StartGamePacket(playerCount));
+    }
+ 
+    private void passTurn(){
+        System.out.println("passing turn");
+        client.sendObject(new PassRoundPacket());
+        this.removeButton();
+        setIsActive(false);
     }
 
-    public void createPassButton(){
-        JButton passButton = new JButton("pass");
-        passButton.addActionListener(e -> {
-            passTurn();
-        });
-        this.buttonPanel.add(passButton);
-        this.updateButtonPanel();
-    }
-
-    public void removeButton(){
-        this.buttonPanel.removeAll();
-        this.updateButtonPanel();
+    private void playCards() {
+        System.out.println("Playing card: " + card.getName());
+        client.sendObject(new PlayCardPacket(card.getId()));
+        playerHand.removeCard(card.getId());
+        this.removeButton();
+        setIsActive(false);
     }
 
     // TODO: actually show enemies with amount of cards in hand
@@ -160,21 +155,6 @@ public class Gametable extends JFrame {
         }
 
         add(opponentPanels, BorderLayout.NORTH);
-    }
-
-    private void playCard(Card card) {
-        System.out.println("Playing card: " + card.getName());
-        client.sendObject(new PlayCardPacket(card.getId()));
-        playerHand.removeCard(card.getId());
-        this.removeButton();
-        setIsActive(false);
-    }
-
-    private void passTurn(){
-        System.out.println("passing turn");
-        client.sendObject(new PassRoundPacket());
-        this.removeButton();
-        setIsActive(false);
     }
 
     public void initCards(ArrayList<Integer> cardsId) {

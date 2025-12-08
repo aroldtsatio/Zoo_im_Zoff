@@ -22,8 +22,22 @@ public final class ButtonsPanel extends JPanel{
         buttonsPanel.add(passButton);
     }
 
-    public void createPlayButton(ActionListener listener){
+    public void createPlayCardsButton(ActionListener listener){
         startButton.addActionListener(listener);
         buttonsPanel.add(playButton);
+
+        playButton.setVisible(false);
     }
-}
+    
+    // should be done after adding or removing the button
+    private void updateButtonPanel() {
+        this.buttonsPanel.revalidate();
+        this.buttonsPanel.repaint();
+    }
+
+    public void removeButton(){
+        this.buttonPanel.removeAll();
+        this.updateButtonPanel();
+    }
+
+
