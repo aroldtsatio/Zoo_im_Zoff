@@ -92,6 +92,7 @@ public class Gametable extends JFrame {
         mainPanel = new JPanel();
         mainPanel.setBackground(Color.LIGHT_GRAY);
         mainPanel.setPreferredSize(new Dimension(1200,300));
+        mainPanel.add(new JLabel("leer"));
         add(mainPanel, BorderLayout.CENTER);
     }
 
@@ -205,16 +206,16 @@ public class Gametable extends JFrame {
 
             if (selected) {
                 cardButton.setBackground(Color.lightGray);
-                this.replaceListenersInButton(cardButton, e -> this.unselectCard());
+                this.replaceListenersInButton(cardButton, e -> this.unselectCard(cardButton));
             }else if (playable) {
                 cardButton.setBackground(new Color(140, 200, 255));
-                this.replaceListenersInButton(cardButton, e -> this.selectCard(card));
+                this.replaceListenersInButton(cardButton, e -> this.selectCard(cardButton, card));
             } else {
                 cardButton.setBackground(new Color(240, 200, 100));
                 cardButton.addActionListener(e -> shake(cardButton));
             }
 
-            if (this.isActive && this.currentCard != null)
+            if (this.isActive && !this.currentCard.isEmpty())
                 this.buttonsPanel.showPassButton();
         }
     }
@@ -225,22 +226,27 @@ public class Gametable extends JFrame {
         updateCards();
     }
 
-    private void selectCard(Card card){
+    private void selectCard(JButton cardButton, Card card){
         if (this.selectedCards.getCardId() == card.getId()){
             this.selectedCards.increment();
+            this.selectedCardsButtons.add(cardButton);
         }else{
             this.selectedCards.setCard(card);
+            this.selectedCardsButtons.clear();
+            this.selectedCardsButtons.add(cardButton);
         }
 
         this.buttonsPanel.showPlayCardsButton();
         this.updateCards();
     }
 
-    private void unselectCard(){
+    private void unselectCard(JButton cardButton){
         if (this.selectedCards.getNumCards() > 1){
             this.selectedCards.decrement();
+            this.selectedCardsButtons.remove(cardButton);
         }else{
             this.selectedCards.clear();
+            this.selectedCardsButtons.clear();
         }
         if(this.selectedCards.isEmpty()){
            this.buttonsPanel.hidePlayCardsButton(); 
@@ -289,8 +295,6 @@ public class Gametable extends JFrame {
 
 
     // TODO: (@Daniel || @Arold): we need to show the last played card(s) on the table. (1 elephant, 2 shrimp, etc)
-    // TODO: (@Kumai): implement "passing" a turn, "leer" is not needed anymore as stalemate.
-    // When a player can't play anything, only highlight "pass" button.
     public void cardWasPlayed(int cardId, int numCards) {
         this.currentCard.set(Deck.getCard(cardId), numCards);
         mainPanel.removeAll();
