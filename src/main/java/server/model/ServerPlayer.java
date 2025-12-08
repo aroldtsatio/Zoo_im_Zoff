@@ -11,6 +11,7 @@ import packets.server.ingame.InvalidCardPacket;
 import packets.server.ingame.StartedNewStackPacket;
 import packets.server.ingame.TurnPassedPacket;
 import server.networking.Client;
+import shared.CardsOnTable;
 import shared.Hand;
 
 public class ServerPlayer {
@@ -69,8 +70,8 @@ public class ServerPlayer {
         this.client.send(new InvalidCardPacket());
     }
 
-    public void notifyCardPlayed(int cardId){
-        this.client.send(new CardPlayedPacket(cardId));
+    public void notifyCardsPlayed(CardsOnTable cards){
+        this.client.send(new CardPlayedPacket(cards.getCard(), cards.getNumCards()));
     }
 
     public void notifyTurnPassed(){

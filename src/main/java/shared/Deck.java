@@ -61,6 +61,15 @@ public final class Deck {
         return definitions.get(id);
     }
 
+    public static ArrayList<Card> getCards(ArrayList<Integer> cardsId){
+        ArrayList<Card> currCards = new ArrayList<>();
+        for(int i : cardsId){
+            currCards.add(Deck.getCard(i));
+        }
+        return currCards;
+ 
+    }
+
     public static ArrayList<String> getCardsName(ArrayList<Integer> cardsId){
         ArrayList<String> names = new ArrayList<>();
         for(int i : cardsId){
