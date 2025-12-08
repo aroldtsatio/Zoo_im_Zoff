@@ -199,10 +199,15 @@ public class Gametable extends JFrame {
         for (Map.Entry<JButton, Card> cardButtonEntry : playerCardsButtons.entrySet()) {
             JButton cardButton = cardButtonEntry.getKey();
             Card card = cardButtonEntry.getValue();
-            
             boolean selected = this.selectedCardsButtons.contains(cardButton);
-            boolean playable = isActive &&
-                (this.currentCard.isEmpty() || currentCard.isAnEnemey(card.getId()));
+            boolean playable;
+            if (!isActive){
+                playable = false;
+            }else if (this.selectedCards.isEmpty()){
+                playable = this.currentCard.isEmpty() || this.currentCard.isAnEnemey(card.getId());
+            }else{
+                playable = this.selectedCards.getCardId() == card.getId();
+            }
 
             if (selected) {
                 cardButton.setBackground(Color.lightGray);
@@ -212,7 +217,7 @@ public class Gametable extends JFrame {
                 this.replaceListenersInButton(cardButton, e -> this.selectCard(cardButton, card));
             } else {
                 cardButton.setBackground(new Color(240, 200, 100));
-                cardButton.addActionListener(e -> shake(cardButton));
+                this.replaceListenersInButton(cardButton, e -> shake(cardButton));
             }
 
             if (this.isActive && !this.currentCard.isEmpty())
@@ -227,7 +232,7 @@ public class Gametable extends JFrame {
     }
 
     private void selectCard(JButton cardButton, Card card){
-        if (this.selectedCards.getCardId() == card.getId()){
+        if (!this.selectedCards.isEmpty() && this.selectedCards.getCardId() == card.getId()){
             this.selectedCards.increment();
             this.selectedCardsButtons.add(cardButton);
         }else{
