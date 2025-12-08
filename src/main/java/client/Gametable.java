@@ -144,6 +144,7 @@ public class Gametable extends JFrame {
         playerHand.removeCards(this.selectedCards);
         this.buttonsPanel.hideButtons();
         setIsActive(false);
+        this.revalidateCards();
     }
 
     // TODO: actually show enemies with amount of cards in hand
@@ -172,7 +173,7 @@ public class Gametable extends JFrame {
         cardsTextPanel.removeAll();
         cardsTextPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 10, 10));
 
-        updateCards();
+        createCards();
     }
 
     // TODO: (@Fede): integrate painted card assets.
@@ -297,20 +298,16 @@ public class Gametable extends JFrame {
     // TODO: (@Daniel || @Arold): we need to show the last played card(s) on the table. (1 elephant, 2 shrimp, etc)
     // TODO: (@Kumai): implement "passing" a turn, "leer" is not needed anymore as stalemate.
     // When a player can't play anything, only highlight "pass" button.
-    public void cardWasPlayed(Card card) {
+    public void cardWasPlayed(CardsOnTable cards) {
         mainPanel.removeAll();
-        JLabel lbl;
-        if(card != null){
-            lbl = new JLabel("Playing card: " + card.getName());
-        }else{
-            lbl = new JLabel("leer");
-        }
+        JLabel lbl = new JLabel(cards.toString());
+        
         lbl.setFont(new Font("Arial", Font.BOLD, 24));
         mainPanel.add(lbl);
         mainPanel.revalidate();
         mainPanel.repaint();
 
-        currentCard = card;
+        this.currentCard.set(cards);
 
         // TODO:
         // create enemyCards of EnemyHand
@@ -341,7 +338,7 @@ public class Gametable extends JFrame {
     }
 
     public void removePlayedCards() {
-        currentCard = null;
+        currentCard.clear();
         cardWasPlayed(null);
         updateCards();
     }
