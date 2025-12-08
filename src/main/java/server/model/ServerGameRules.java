@@ -1,16 +1,17 @@
 package server.model;
 
 import shared.Card;
+import shared.CardsOnTable;
 import shared.Deck;
 
 public class ServerGameRules {
 
-    public static boolean canPlayCard(Card cardOnTable, int selectedCardToPlayId){
-        return cardOnTable == null || cardOnTable.getEnemies().contains(selectedCardToPlayId);
+    public static boolean canPlayCard(CardsOnTable cardsOnTable, CardsOnTable cardsToPlay){
+        return cardsOnTable.isEmpty() || (cardsOnTable.isAnEnemey(cardsToPlay.getCard().getId()) && cardsOnTable.getNumCards() == cardsToPlay.getNumCards());
     }
 
-    public static boolean canPassTurn(Card cardOnTable){
-        return cardOnTable == null;
+    public static boolean canPassTurn(CardsOnTable cards){
+        return cards.isEmpty();
     }
 
     public static Card getCard(int cardId){

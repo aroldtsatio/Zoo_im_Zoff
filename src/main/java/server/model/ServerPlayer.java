@@ -71,7 +71,7 @@ public class ServerPlayer {
     }
 
     public void notifyCardsPlayed(CardsOnTable cards){
-        this.client.send(new CardPlayedPacket(cards.getCard(), cards.getNumCards()));
+        this.client.send(new CardPlayedPacket(cards.getCard().getId(), cards.getNumCards()));
     }
 
     public void notifyTurnPassed(){

@@ -34,6 +34,10 @@ public class CardsOnTable {
         this.numCards = 0;
     }
 
+    public boolean isAnEnemey(int cardId){
+        return card.getEnemies().contains(cardId);
+    }
+
     @Override
     public String toString(){
         return "CardsOnTable{card: " + card.getName() + ", number of cards: " + numCards + "}";

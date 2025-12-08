@@ -35,6 +35,10 @@ public class Hand {
         return hand.contains(cardId);
     }
 
+    public boolean containsCards(CardsOnTable cards){
+        return Collections.frequency(hand, cards.getCard().getId()) == cards.getNumCards();
+    }
+
     public ArrayList<Integer> getCards(){
         return hand;
     }
