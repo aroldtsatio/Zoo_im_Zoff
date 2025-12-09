@@ -31,6 +31,7 @@ import java.awt.event.WindowEvent;
 import java.util.ArrayList;
 
 import shared.CardsOnTable;
+import shared.GameRules;
 
 public class Gametable extends JFrame {
     private Client  client;
@@ -201,6 +202,12 @@ public class Gametable extends JFrame {
     }
 
     public void updateCards() {
+
+        if(GameRules.canPlayCard(this.currentCard, this.selectedCards))
+            this.buttonsPanel.showPlayCardsButton();
+        else 
+            this.buttonsPanel.hidePlayCardsButton();
+
         for (Map.Entry<JButton, Card> cardButtonEntry : playerCardsButtons.entrySet()) {
             JButton cardButton = cardButtonEntry.getKey();
             Card card = cardButtonEntry.getValue();
@@ -213,12 +220,12 @@ public class Gametable extends JFrame {
                         this.currentCard.isAnEnemey(card.getId()) ||
                         this.currentCard.getCardId() == card.getId();
             }else{
-                if (this.currentCard.isEmpty()) {
+                // if (this.currentCard.isEmpty()) {
                     playable = this.selectedCards.getCardId() == card.getId();
-                } else {
-                    playable = this.selectedCards.getCardId() == card.getId() &&
-                            this.currentCard.getNumCards() >= this.selectedCards.getNumCards();
-                }
+                // } else {
+                    // playable = this.selectedCards.getCardId() == card.getId() &&
+                            // this.currentCard.getNumCards() > this.selectedCards.getNumCards();
+                // }
             }
 
             if (selected) {
@@ -232,7 +239,7 @@ public class Gametable extends JFrame {
                 this.replaceListenersInButton(cardButton, e -> shake(cardButton));
             }
 
-            if (this.isActive && !this.currentCard.isEmpty())
+            if (this.isActive && GameRules.canPassTurn(this.currentCard))
                 this.buttonsPanel.showPassButton();
         }
     }
@@ -248,8 +255,6 @@ public class Gametable extends JFrame {
             this.selectedCardsButtons.clear();
             this.selectedCardsButtons.add(cardButton);
         }
-
-        this.buttonsPanel.showPlayCardsButton();
         this.updateCards();
     }
 

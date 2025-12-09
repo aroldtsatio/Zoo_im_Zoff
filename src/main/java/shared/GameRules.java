@@ -3,13 +3,16 @@ package shared;
 public class GameRules {
 
     public static boolean canPlayCard(CardsOnTable cardsOnTable, CardsOnTable cardsToPlay){
+        if (cardsToPlay.isEmpty()) return false;
+        if (cardsOnTable.isEmpty()) return true;
+
         boolean canBeatWithStrongerCards = cardsOnTable.isAnEnemey(cardsToPlay.getCard().getId())
                 && cardsOnTable.getNumCards() == cardsToPlay.getNumCards();
 
         boolean canBeatWithSameCards = cardsOnTable.getCardId() == cardsToPlay.getCardId()
-                && cardsOnTable.getNumCards() == cardsToPlay.getNumCards() + 1;
+                && cardsOnTable.getNumCards() + 1 == cardsToPlay.getNumCards();
 
-        return cardsOnTable.isEmpty() || canBeatWithStrongerCards  || canBeatWithSameCards;
+        return canBeatWithStrongerCards  || canBeatWithSameCards;
     }
 
     public static boolean canPassTurn(CardsOnTable cards){
