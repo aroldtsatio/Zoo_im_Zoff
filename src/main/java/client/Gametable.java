@@ -78,7 +78,7 @@ public class Gametable extends JFrame {
         setLayout(new BorderLayout(10,10));
 
         getContentPane().setBackground(new Color(210, 225,240));
-        UIManager.put("Button.backgrpund", new Color(190, 200, 210));
+        UIManager.put("Button.background", new Color(190, 200, 210));
         UIManager.put("Panel.background", new Color(230, 235, 240));
         UIManager.put("Label.background", new Font("Arial", Font.BOLD, 240));
 
@@ -92,7 +92,7 @@ public class Gametable extends JFrame {
     private void createMainArea() {
         mainPanel = new JPanel();
         mainPanel.setBackground(Color.LIGHT_GRAY);
-        mainPanel.setPreferredSize(new Dimension(1200,300));
+        mainPanel.setPreferredSize(new Dimension(1200,100));
         mainPanel.add(new JLabel("leer"));
         add(mainPanel, BorderLayout.CENTER);
     }
@@ -100,7 +100,7 @@ public class Gametable extends JFrame {
     private void createPlayerHandPanel() {
         playerHandPanel = new JPanel();
         playerHandPanel.setBackground(Color.WHITE);
-        playerHandPanel.setPreferredSize(new Dimension(1200, 300));
+        playerHandPanel.setPreferredSize(new Dimension(1200, 600));
         playerHandPanel.setLayout(new BorderLayout());
 
         this.initButtons();
@@ -149,7 +149,7 @@ public class Gametable extends JFrame {
     private void createOpponentPanels() {
         opponentPanels = new JPanel();
         opponentPanels.setBackground(Color.WHITE);
-        opponentPanels.setPreferredSize(new Dimension (1200, 200));
+        opponentPanels.setPreferredSize(new Dimension (1200, 100));
         opponentPanels.setLayout(new GridLayout(1,7, 10, 0));
 
         opponentPanels.add(new JLabel("The game has not started."));
