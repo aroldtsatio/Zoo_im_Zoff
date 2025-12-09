@@ -55,6 +55,10 @@ public final class Deck {
             int playerIndex = i % playersCount;
             splits.get(playerIndex).add(shuffled.get(i).getId());
         }
+        // sort them
+        for (int i = 0; i < splits.size(); i++) {
+            Collections.sort(splits.get(i));
+        }
         return splits;
     }
     public static Card getCard(int id){
