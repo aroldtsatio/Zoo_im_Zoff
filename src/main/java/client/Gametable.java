@@ -241,6 +241,8 @@ public class Gametable extends JFrame {
 
             if (this.isActive && GameRules.canPassTurn(this.currentCard))
                 this.buttonsPanel.showPassButton();
+            else
+                this.buttonsPanel.hidePassButton();
         }
     }
 
