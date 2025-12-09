@@ -179,51 +179,52 @@ public class Client implements Runnable
             }
         });
 
-        doneButton.addActionListener(new ActionListener(){
-            public void actionPerformed(ActionEvent event){
-                try {
-                    String username = nameField.getText();
-                    String hostname = "scilab-0047.informatik.uni-kl.de";
-
-                    final int port = 1234;
-
-                    if(args.length > 0 && (args[0].equals("-l") || args[0].equals("--localhost"))){
-                        System.out.println("connecting to server on localhost...");
-                        hostname = "localhost";
-                    }
-                    else{
-                        System.out.println("connecting to server on scilab...");
-                    }
-
-                    Client client = new Client(hostname, port);
-                    if (client.connect()) {
-                        client.sendObject(new RequestConnectionPacket(username));
-
-                        // BACKLOG: (@Daniel || @Kumai) actually await ConfirmConnectionPacket.
-                        // Login / Auth client-side. Refuse to go to the gametable until player has successfully logged in.
-                        // Reject:
-                        //     names in use or null name (empty string, only spaces, etc).
-                        //     passwords that are too short
-
-                        // TODO: (@Fede) handle lobby selection and game logic.
-
-                        frame.dispose();
-
-                        // TODO: (@Fede) move playerCount (4 here) to being managed by the lobby
-
-                        Gametable gametable = new Gametable(client, username, 4);
-
-                        gametable.setVisible(true);
-                        client.getPacketHandler().gametable = gametable;
-                    }
-                    else {
-                        System.out.printf("Failed to connect to the server: %s:%i\n", hostname, port);
-                    }
-                } catch (NumberFormatException e) {
-                    System.out.println(e.getMessage());
-                }
-            }
-        });
+        doneButton.addActionListener(e -> openGame(args, nameField, frame));
+        nameField.addActionListener(e -> openGame(args, nameField, frame));
 
     }
+
+    public static void openGame(String[] args, JTextField nameField, JFrame frame) {
+        try {
+            String username = nameField.getText();
+            String hostname = "scilab-0047.informatik.uni-kl.de";
+
+            final int port = 1234;
+
+            if (args.length > 0 && (args[0].equals("-l") || args[0].equals("--localhost"))) {
+                System.out.println("connecting to server on localhost...");
+                hostname = "localhost";
+            } else {
+                System.out.println("connecting to server on scilab...");
+            }
+
+            Client client = new Client(hostname, port);
+            if (client.connect()) {
+                client.sendObject(new RequestConnectionPacket(username));
+
+                // BACKLOG: (@Daniel || @Kumai) actually await ConfirmConnectionPacket.
+                // Login / Auth client-side. Refuse to go to the gametable until player has
+                // successfully logged in.
+                // Reject:
+                // names in use or null name (empty string, only spaces, etc).
+                // passwords that are too short
+
+                // TODO: (@Fede) handle lobby selection and game logic.
+
+                frame.dispose();
+
+                // TODO: (@Fede) move playerCount (4 here) to being managed by the lobby
+
+                Gametable gametable = new Gametable(client, username, 4);
+
+                gametable.setVisible(true);
+                client.getPacketHandler().gametable = gametable;
+            } else {
+                System.out.printf("Failed to connect to the server: %s:%i\n", hostname, port);
+            }
+        } catch (NumberFormatException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
 }
