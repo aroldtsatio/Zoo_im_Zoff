@@ -1,11 +1,18 @@
 
 package server.model;
 
-import server.networking.Client;
-import shared.Hand;
 import packets.server.ErrorPacket;
-import packets.server.connection.*;
-import packets.server.ingame.*;
+import packets.server.connection.ConfirmConnectionPacket;
+import packets.server.connection.ConnectionErrorPacket;
+import packets.server.ingame.CardPlayedPacket;
+import packets.server.ingame.CurrentPlayerPacket;
+import packets.server.ingame.InitialHandPacket;
+import packets.server.ingame.InvalidCardPacket;
+import packets.server.ingame.StartedNewStackPacket;
+import packets.server.ingame.TurnPassedPacket;
+import server.networking.Client;
+import shared.CardsOnTable;
+import shared.Hand;
 
 public class ServerPlayer {
     private final Client client;
@@ -63,7 +70,15 @@ public class ServerPlayer {
         this.client.send(new InvalidCardPacket());
     }
 
-    public void notifyCardPlayed(int cardId){
-        this.client.send(new CardPlayedPacket(cardId));
+    public void notifyCardsPlayed(CardsOnTable cards){
+        this.client.send(new CardPlayedPacket(cards.getCard().getId(), cards.getNumCards()));
+    }
+
+    public void notifyTurnPassed(){
+        this.client.send(new TurnPassedPacket());
+    }
+
+    public void notifyStartedNewStack(){
+        this.client.send(new StartedNewStackPacket());
     }
  }

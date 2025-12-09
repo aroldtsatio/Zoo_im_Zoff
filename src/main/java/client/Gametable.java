@@ -1,6 +1,20 @@
 package client;
 
-import packets.client.ingame.PlayCardPacket;
+
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GridLayout;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
+
+import packets.client.ingame.PassRoundPacket;
+import packets.client.ingame.PlayCardsPacket;
 import packets.client.pregame.StartGamePacket;
 import shared.Card;
 import shared.Deck;
@@ -8,6 +22,7 @@ import shared.Hand;
 
 import javax.management.loading.ClassLoaderRepository;
 import javax.swing.*;
+
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -15,11 +30,17 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.ArrayList;
 
+import shared.CardsOnTable;
+import shared.GameRules;
+
 public class Gametable extends JFrame {
     private Client  client;
     private int     playerCount;
     private Hand    playerHand;
-    private Card    currentCard = null;
+    private final CardsOnTable currentCard = new CardsOnTable();
+    private final Map<JButton, Card> playerCardsButtons = new HashMap<>();
+    private final CardsOnTable selectedCards = new CardsOnTable();
+    private final ArrayList<JButton> selectedCardsButtons = new ArrayList<>();
     private int     activePlayerId;
     private String  activePlayerName;
     private boolean isActive = false;
@@ -30,7 +51,8 @@ public class Gametable extends JFrame {
     private JPanel playerHandPanel; //Panel der eigenen Hand ("issue: Es können nur die eigenen Karten gesehen werden")
     private JPanel opponentPanels;  //andere Spieler
     private JPanel cardsTextPanel;
-    private JPanel buttonPanel;
+    private final ButtonsPanel buttonsPanel = new ButtonsPanel(new FlowLayout(FlowLayout.RIGHT));
+    private Object createOpponentPanels;
 
     public Gametable(Client client, String name, int playerCount) {
         this.client      = client;
@@ -57,7 +79,7 @@ public class Gametable extends JFrame {
         setLayout(new BorderLayout(10,10));
 
         getContentPane().setBackground(new Color(210, 225,240));
-        UIManager.put("Button.backgrpund", new Color(190, 200, 210));
+        UIManager.put("Button.background", new Color(190, 200, 210));
         UIManager.put("Panel.background", new Color(230, 235, 240));
         UIManager.put("Label.background", new Font("Arial", Font.BOLD, 240));
 
@@ -71,41 +93,56 @@ public class Gametable extends JFrame {
     private void createMainArea() {
         mainPanel = new JPanel();
         mainPanel.setBackground(Color.LIGHT_GRAY);
-        mainPanel.setPreferredSize(new Dimension(1200,300));
+        mainPanel.setPreferredSize(new Dimension(1200,100));
+        mainPanel.add(new JLabel("leer"));
         add(mainPanel, BorderLayout.CENTER);
     }
 
     private void createPlayerHandPanel() {
         playerHandPanel = new JPanel();
         playerHandPanel.setBackground(Color.WHITE);
-        playerHandPanel.setPreferredSize(new Dimension(1200, 300));
+        playerHandPanel.setPreferredSize(new Dimension(1200, 600));
         playerHandPanel.setLayout(new BorderLayout());
 
-        createStartButton();
+        this.initButtons();
 
         cardsTextPanel = new JPanel();
         cardsTextPanel.setBackground(Color.WHITE);
-        cardsTextPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 10, 10));
+        cardsTextPanel.setLayout(new FlowLayout(FlowLayout.LEFT, 10, 10));
 
-        playerHandPanel.add(buttonPanel, BorderLayout.NORTH);
+        playerHandPanel.add(this.buttonsPanel, BorderLayout.NORTH);
         playerHandPanel.add(cardsTextPanel, BorderLayout.CENTER);
 
         add(playerHandPanel, BorderLayout.SOUTH);
     }
 
-    public void createStartButton(){
-        JButton startButton = new JButton("Start");
-        startButton.addActionListener(e -> {
-            System.out.println("Starting Game");
-            client.sendObject(new StartGamePacket(playerCount));
-        });
-
-        buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        buttonPanel.add(startButton);
+    private void initButtons(){
+        buttonsPanel.createStartButton(e -> this.startGame());
+        buttonsPanel.createPassButton(e -> this.passTurn());
+        buttonsPanel.createPlayCardsButton(e -> this.playCards());
     }
 
-    public void removeStartButton(){
-        playerHandPanel.remove(buttonPanel);
+    private void startGame(){
+        System.out.println("Starting Game");
+        client.sendObject(new StartGamePacket(playerCount));
+    }
+ 
+    private void passTurn(){
+        System.out.println("Passing turn");
+        client.sendObject(new PassRoundPacket());
+        this.selectedCards.clear();
+        this.buttonsPanel.hideButtons();
+        setIsActive(false);
+    }
+
+    private void playCards() {
+        System.out.println("Playing cards: " + this.selectedCards);
+        client.sendObject(new PlayCardsPacket(this.selectedCards.getCardId(), this.selectedCards.getNumCards()));
+        playerHand.removeCards(this.selectedCards);
+        this.selectedCards.clear();
+        this.buttonsPanel.hideButtons();
+        setIsActive(false);
+        this.createCards();
     }
 
     // TODO: actually show enemies with amount of cards in hand
@@ -113,70 +150,136 @@ public class Gametable extends JFrame {
     private void createOpponentPanels() {
         opponentPanels = new JPanel();
         opponentPanels.setBackground(Color.WHITE);
-        opponentPanels.setPreferredSize(new Dimension (1200, 200));
+        opponentPanels.setPreferredSize(new Dimension (1200, 100));
         opponentPanels.setLayout(new GridLayout(1,7, 10, 0));
 
-        if(activePlayerName == null){
-            opponentPanels.add(new JLabel("The game has not started."));
-        }
-        else{
-            opponentPanels.add(new JLabel(activePlayerName + "'s turn."));
-        }
+        opponentPanels.add(new JLabel("The game has not started."));
 
         add(opponentPanels, BorderLayout.NORTH);
     }
-
-    private void playCard(Card card) {
-        System.out.println("Playing card: " + card.getName());
-        client.sendObject(new PlayCardPacket(card.getId()));
-        playerHand.removeCard(card.getId());
-        setIsActive(false);
+    
+    private void updateOpponentPanels(){
+        opponentPanels.removeAll();
+        opponentPanels.add(new JLabel(activePlayerName + "'s turn."));
+        opponentPanels.revalidate();
+        opponentPanels.repaint();
     }
 
     public void initCards(ArrayList<Integer> cardsId) {
-        removeStartButton();
+        this.buttonsPanel.hideButtons();
         playerHand = new Hand(cardsId);
         System.out.println("Cards received: " + playerHand.getCardsName());
 
         cardsTextPanel.removeAll();
         cardsTextPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 10, 10));
 
-        updateCards();
+        createCards();
     }
 
     // TODO: (@Fede): integrate painted card assets.
 
-    public void updateCards() {
-        createOpponentPanels();
+    public void createCards() {
         cardsTextPanel.removeAll();
-
         for (int cardId : playerHand.getCards()) {
             Card card = Deck.getCard(cardId);
 
             JButton cardButton = new JButton(card.getName());
+            this.playerCardsButtons.put(cardButton, card);
+
             cardButton.setPreferredSize(new Dimension(120, 180));
             cardButton.setFont(new Font("Arial", Font.BOLD, 14));
             cardButton.setFocusPainted(false);
 
-            boolean playable = isActive &&
-                    (currentCard == null || currentCard.getEnemies().contains(card.getId()));
-
-            if (playable) {
-                cardButton.setBackground(new Color(140, 200, 255));
-                cardButton.addActionListener(e -> playCard(card));
-            } else {
-                cardButton.setBackground(new Color(240, 200, 100));
-                cardButton.addActionListener(e -> shake(cardButton));
-            }
+            cardButton.setBackground(new Color(240, 200, 100));
+            cardButton.addActionListener(e -> shake(cardButton));
 
             cardsTextPanel.add(cardButton);
         }
 
         cardsTextPanel.revalidate();
         cardsTextPanel.repaint();
+
+    }
+
+    public void updateCards() {
+
+        if(GameRules.canPlayCard(this.currentCard, this.selectedCards))
+            this.buttonsPanel.showPlayCardsButton();
+        else 
+            this.buttonsPanel.hidePlayCardsButton();
+
+        for (Map.Entry<JButton, Card> cardButtonEntry : playerCardsButtons.entrySet()) {
+            JButton cardButton = cardButtonEntry.getKey();
+            Card card = cardButtonEntry.getValue();
+            boolean selected = this.selectedCardsButtons.contains(cardButton);
+            boolean playable;
+            if (!isActive){
+                playable = false;
+            }else if (this.selectedCards.isEmpty()){
+                playable = this.currentCard.isEmpty() ||
+                        this.currentCard.isAnEnemey(card.getId()) ||
+                        this.currentCard.getCardId() == card.getId();
+            }else{
+                // if (this.currentCard.isEmpty()) {
+                    playable = this.selectedCards.getCardId() == card.getId();
+                // } else {
+                    // playable = this.selectedCards.getCardId() == card.getId() &&
+                            // this.currentCard.getNumCards() > this.selectedCards.getNumCards();
+                // }
+            }
+
+            if (selected) {
+                cardButton.setBackground(Color.lightGray);
+                this.replaceListenersInButton(cardButton, e -> this.unselectCard(cardButton));
+            }else if (playable) {
+                cardButton.setBackground(new Color(140, 200, 255));
+                this.replaceListenersInButton(cardButton, e -> this.selectCard(cardButton, card));
+            } else {
+                cardButton.setBackground(new Color(240, 200, 100));
+                this.replaceListenersInButton(cardButton, e -> shake(cardButton));
+            }
+
+            if (this.isActive && GameRules.canPassTurn(this.currentCard))
+                this.buttonsPanel.showPassButton();
+            else
+                this.buttonsPanel.hidePassButton();
+        }
     }
 
 
+
+    private void selectCard(JButton cardButton, Card card){
+        if (!this.selectedCards.isEmpty() && this.selectedCards.getCardId() == card.getId()){
+            this.selectedCards.increment();
+            this.selectedCardsButtons.add(cardButton);
+        }else{
+            this.selectedCards.setCard(card);
+            this.selectedCardsButtons.clear();
+            this.selectedCardsButtons.add(cardButton);
+        }
+        this.updateCards();
+    }
+
+    private void unselectCard(JButton cardButton){
+        if (this.selectedCards.getNumCards() > 1){
+            this.selectedCards.decrement();
+            this.selectedCardsButtons.remove(cardButton);
+        }else{
+            this.selectedCards.clear();
+            this.selectedCardsButtons.clear();
+        }
+        if(this.selectedCards.isEmpty()){
+           this.buttonsPanel.hidePlayCardsButton(); 
+        }
+        this.updateCards();
+    }
+
+    private void replaceListenersInButton(JButton btn, ActionListener newListener) {
+    for (ActionListener l : btn.getActionListeners())
+        btn.removeActionListener(l);
+
+    btn.addActionListener(newListener);
+}
 
     private void shake(JButton btn) {
         Color originalColor = btn.getBackground();
@@ -212,30 +315,29 @@ public class Gametable extends JFrame {
 
 
     // TODO: (@Daniel || @Arold): we need to show the last played card(s) on the table. (1 elephant, 2 shrimp, etc)
-    // TODO: (@Kumai): implement "passing" a turn, "leer" is not needed anymore as stalemate.
-    // When a player can't play anything, only highlight "pass" button.
-    public void cardWasPlayed(Card card) {
+    public void cardWasPlayed(int cardId, int numCards) {
+        this.currentCard.set(Deck.getCard(cardId), numCards);
         mainPanel.removeAll();
-        JLabel lbl;
-        if(card != null){
-            lbl = new JLabel("Playing card: " + card.getName());
-        }else{
-            lbl = new JLabel("leer");
-        }
+        JLabel lbl = new JLabel(this.currentCard.toString());
+        
         lbl.setFont(new Font("Arial", Font.BOLD, 24));
         mainPanel.add(lbl);
         mainPanel.revalidate();
         mainPanel.repaint();
 
-        currentCard = card;
 
         // TODO:
         // create enemyCards of EnemyHand
         // packet PlayCardPacket should send the player that played the card to update `enemyCards`
     }
 
+    public void turnWasPassed() {
+        System.out.println("Turn was passed");
+    }
+
     public void setActivePlayer(String activePlayerName) {
         this.activePlayerName = activePlayerName;
+        this.updateOpponentPanels();
         setIsActive(this.playerName.equals(this.activePlayerName));
     }
 
@@ -254,8 +356,7 @@ public class Gametable extends JFrame {
     }
 
     public void removePlayedCards() {
-        currentCard = null;
-        cardWasPlayed(null);
+        cardWasPlayed(-1, 0);
         updateCards();
     }
 

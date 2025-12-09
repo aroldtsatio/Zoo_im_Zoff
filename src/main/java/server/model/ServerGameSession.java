@@ -6,8 +6,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 
 import server.handle.InGameHandler;
-import shared.Card;
+import shared.CardsOnTable;
 import shared.Deck;
+import shared.GameRules;
 import shared.Hand;
 
 public class ServerGameSession {
@@ -20,7 +21,7 @@ public class ServerGameSession {
     private int currentPlayerId;
     private int currentPlayerIndex;
     private ServerPlayer currentPlayer;
-    private Card currentCardOnTable = null; 
+    private final CardsOnTable currentCardsOnTable = new CardsOnTable(); 
     private int lastPlayedPlayerId;
     
     // TODO should be handled with lobbys
@@ -71,13 +72,21 @@ public class ServerGameSession {
         return currentPlayer.getName();
     }
 
-    public boolean canPlayCard(int playerId, int cardId){
-        return playerHands.get(playerId).containsCard(cardId) && ServerGameRules.canPlayCard(currentCardOnTable, cardId);
+    public boolean canPlayCards(int playerId, CardsOnTable cards){
+        System.out.println(playerHands.get(playerId).containsCards(cards));
+        System.out.println(GameRules.canPlayCard(currentCardsOnTable, cards));
+        return playerHands.get(playerId).containsCards(cards) && GameRules.canPlayCard(currentCardsOnTable, cards);
     }
 
-    private void playCard(int cardId){
-        this.currentCardOnTable = ServerGameRules.getCard(cardId);
-        this.playerHands.get(currentPlayerId).removeCard(cardId);
+    public boolean canPassTurn(int playerId){
+        return GameRules.canPassTurn(this.currentCardsOnTable);
+    }
+
+    private void playCards(CardsOnTable cards){
+        this.currentCardsOnTable.set(cards);
+        for(int i = 0; i < currentCardsOnTable.getNumCards(); i++){
+            this.playerHands.get(currentPlayerId).removeCard(currentCardsOnTable.getCard().getId());
+        }
     }
 
     private void nextPlayer(){
@@ -86,15 +95,19 @@ public class ServerGameSession {
         this.currentPlayer = this.playersInSession.get(this.currentPlayerId);
 
         if(this.currentPlayerId == this.lastPlayedPlayerId){
-            this.currentCardOnTable = null;
+            this.currentCardsOnTable.clear();
         }
     }
 
-    public void playerPlayedCard(int playerId, int cardId){
-        playCard(cardId);
+    public void playerPlayedCards(int playerId, CardsOnTable cardsOnTable){
+        this.playCards(cardsOnTable);
 
         this.lastPlayedPlayerId = playerId;
 
+        this.nextPlayer();
+    }
+
+    public void playerPassedTurn(){
         this.nextPlayer();
     }
 
@@ -104,5 +117,9 @@ public class ServerGameSession {
 
     public Map<Integer, Hand> getPlayerHands(){
         return playerHands;
+    }
+
+    public boolean startedNewStack(){
+        return this.currentCardsOnTable.isEmpty();
     }
 }
