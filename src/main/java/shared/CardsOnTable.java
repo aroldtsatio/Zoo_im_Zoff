@@ -1,16 +1,27 @@
 package shared;
 
+import java.util.ArrayList;
+
 public class CardsOnTable {
+    private final Card Chameleon = Deck.getCard(12);
+    private final Card Mosquito = Deck.getCard(11);
+
     private Card card;
     private int numCards;
+    private int numChameleons;
+    private int numMosquitos;
 
     public CardsOnTable(){
         this.numCards = 0;
+        this.numChameleons = 0;
+        this.numMosquitos = 0;
     }
 
     public void set(CardsOnTable cardsOnTable){
         this.card = cardsOnTable.getCard();
         this.numCards = cardsOnTable.getNumCards();
+        this.numChameleons = cardsOnTable.getNumChameleons();
+        this.numMosquitos = cardsOnTable.getNumMosquitos();
     } 
 
     public void set(Card card, int numCards){
@@ -20,6 +31,23 @@ public class CardsOnTable {
 
     public Card getCard(){
         return this.card;
+    }
+
+    public ArrayList<Card> getCards(){
+        ArrayList<Card> cards = new ArrayList<>();
+        for (int i = 0; i < numCards; i++) {
+            cards.add(this.card);
+        }
+
+        for (int i = 0; i < numChameleons; i++) {
+            cards.add(this.Chameleon);
+        }
+
+        for (int i = 0; i < numMosquitos; i++) {
+            cards.add(this.Mosquito);
+        }
+
+        return cards;
     }
 
     public void setCard(Card card){
@@ -33,6 +61,14 @@ public class CardsOnTable {
 
     public int getNumCards(){
         return this.numCards;
+    }
+
+    public int getNumChameleons(){
+        return this.numChameleons;
+    }
+
+    public int getNumMosquitos(){
+        return this.numMosquitos;
     }
 
     public void increment(){
