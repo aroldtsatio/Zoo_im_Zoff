@@ -134,6 +134,7 @@ public class Gametable extends JFrame {
         this.buttonsPanel.disablePassButton();
         this.buttonsPanel.disablePlayCardsButton();
         setIsActive(false);
+        this.updateCards();
     }
 
     private void playCards() {
