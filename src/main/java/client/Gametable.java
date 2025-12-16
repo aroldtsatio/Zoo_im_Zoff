@@ -131,7 +131,8 @@ public class Gametable extends JFrame {
         System.out.println("Passing turn");
         client.sendObject(new PassRoundPacket());
         this.selectedCards.clear();
-        this.buttonsPanel.hideButtons();
+        this.buttonsPanel.disablePassButton();
+        this.buttonsPanel.disablePlayCardsButton();
         setIsActive(false);
     }
 
@@ -140,7 +141,8 @@ public class Gametable extends JFrame {
         client.sendObject(new PlayCardsPacket(this.selectedCards.getCardId(), this.selectedCards.getNumCards()));
         playerHand.removeCards(this.selectedCards);
         this.selectedCards.clear();
-        this.buttonsPanel.hideButtons();
+        this.buttonsPanel.disablePassButton();
+        this.buttonsPanel.disablePlayCardsButton();
         setIsActive(false);
         this.createCards();
     }
@@ -167,6 +169,8 @@ public class Gametable extends JFrame {
 
     public void initCards(ArrayList<Integer> cardsId) {
         this.buttonsPanel.hideButtons();
+        this.buttonsPanel.showPlayCardsButton();
+        this.buttonsPanel.showPassButton();
         playerHand = new Hand(cardsId);
         System.out.println("Cards received: " + playerHand.getCardsName());
 
@@ -203,10 +207,15 @@ public class Gametable extends JFrame {
 
     public void updateCards() {
 
+        if (this.isActive && GameRules.canPassTurn(this.currentCard))
+            this.buttonsPanel.enablePassButton();
+        else
+            this.buttonsPanel.disablePassButton();
+
         if(GameRules.canPlayCard(this.currentCard, this.selectedCards))
-            this.buttonsPanel.showPlayCardsButton();
+            this.buttonsPanel.enablePlayCardsButton();
         else 
-            this.buttonsPanel.hidePlayCardsButton();
+            this.buttonsPanel.disablePlayCardsButton();
 
         for (Map.Entry<JButton, Card> cardButtonEntry : playerCardsButtons.entrySet()) {
             JButton cardButton = cardButtonEntry.getKey();
@@ -238,11 +247,6 @@ public class Gametable extends JFrame {
                 cardButton.setBackground(new Color(240, 200, 100));
                 this.replaceListenersInButton(cardButton, e -> shake(cardButton));
             }
-
-            if (this.isActive && GameRules.canPassTurn(this.currentCard))
-                this.buttonsPanel.showPassButton();
-            else
-                this.buttonsPanel.hidePassButton();
         }
     }
 
@@ -269,7 +273,7 @@ public class Gametable extends JFrame {
             this.selectedCardsButtons.clear();
         }
         if(this.selectedCards.isEmpty()){
-           this.buttonsPanel.hidePlayCardsButton(); 
+           this.buttonsPanel.disablePassButton();
         }
         this.updateCards();
     }

@@ -1,6 +1,7 @@
 package client;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.event.ActionListener;
 
@@ -50,21 +51,29 @@ public final class ButtonsPanel extends JPanel{
 
     public void showPassButton(){
         this.passButton.setVisible(true);
+        this.passButton.setEnabled(false);
         this.updateButtonPanel();
     }
 
-    public void hidePassButton(){
-        this.passButton.setVisible(false);
-        this.updateButtonPanel();
+    public void enablePassButton() {
+        this.passButton.setEnabled(true);
+    }
+
+    public void disablePassButton() {
+        this.passButton.setEnabled(false);
     }
 
     public void showPlayCardsButton() {
         this.playCardsButton.setVisible(true);
+        this.playCardsButton.setEnabled(false);
         this.updateButtonPanel();
     }
 
-    public void hidePlayCardsButton(){
-        this.playCardsButton.setVisible(false);
-        this.updateButtonPanel();
+    public void enablePlayCardsButton() {
+        this.playCardsButton.setEnabled(true);
+    }
+
+    public void disablePlayCardsButton() {
+        this.playCardsButton.setEnabled(false);
     }
 }
