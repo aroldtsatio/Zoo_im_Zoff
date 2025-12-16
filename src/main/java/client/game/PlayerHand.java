@@ -11,27 +11,59 @@ public class PlayerHand extends Hand{
         super(hand);
     }
 
-    public ArrayList<Integer> getPlayableCards(CardsOnTable cardsOnTable, CardsOnTable selectedCards) {
-        ArrayList<Integer> playableCards = new ArrayList<>();
-        for(int cardId : this.hand){
-            boolean playable =  false;
+    public int[] getPlayableCardsList(CardsOnTable cardsOnTable, CardsOnTable selectedCards) {
+        // WARNING: number of cards is fixed
+        int[] cardsList = new int[13];
+        for (int i = 0; i < cardsList.length; i++){
 
-            if (selectedCards.isEmpty()){
-                playable = cardsOnTable.isEmpty() ||
-                        cardsOnTable.isAnEnemey(cardId) ||
-                        cardsOnTable.getCardId() == cardId;
-            }else{
-                // if (this.currentCard.isEmpty()) {
-                    playable = selectedCards.getCardId() == cardId;
-                // } else {
-                    // playable = this.selectedCards.getCardId() == card.getId() &&
-                            // this.currentCard.getNumCards() > this.selectedCards.getNumCards();
-                // }
-            }
-            if(playable){
-                playableCards.add(cardId);
+            if (selectedCards.isEmpty() && cardsOnTable.isEmpty()) {
+            // all cards are available to play
+               
+                cardsList[i] = this.getCardNum(i);
+
+            }else {
+
+                if (selectedCards.isEmpty()) {
+                // no cards are selected. And there are cards in the center
+                    
+                    if (cardsOnTable.isAnEnemey(i) && this.getCardNum(i) >= cardsOnTable.getNumCards()){
+                    // does the player have the enemy of the card.
+                        cardsList[i] = cardsOnTable.getNumCards();
+                    }else if (cardsOnTable.getCard().getId() == i && this.getCardNum(i) > cardsOnTable.getNumCards()){
+                    // does the player have the same card.
+                        cardsList[i] = cardsOnTable.getNumCards() + 1;
+                    }
+
+                }else if (cardsOnTable.isEmpty()){
+                // there are no cards in the center. A bunch of cards are selected.
+
+                    if (selectedCards.getCard().getId() == i){
+                        cardsList[i] = this.getCardNum(i);
+                    }
+                }else if (selectedCards.getCard().getId() == i) {
+                // some cards are chosen. and there are cards in the center.
+
+                    int playableCardsWithoutSelection = this.getCardNum(i) - selectedCards.getNumCards();
+                    if (cardsOnTable.isAnEnemey(i) && playableCardsWithoutSelection >= cardsOnTable.getNumCards()){
+                    // does the player have the enemy of the card.
+                        cardsList[i] = playableCardsWithoutSelection;
+                    }else if (cardsOnTable.getCard().getId() == i && playableCardsWithoutSelection > cardsOnTable.getNumCards()){
+                    // does the player have the same card.
+                        cardsList[i] = playableCardsWithoutSelection + 1;
+                    }
+                }
             }
         }
-        return playableCards;
+        return cardsList;
+    }
+
+    private int getCardNum(int goalCardId){
+        int sum = 0;
+        for (int cardId : hand){
+            if (cardId == goalCardId){
+                sum++;
+            } 
+        }
+        return sum;
     }
 }

@@ -23,6 +23,7 @@ import shared.CardsOnTable;
 import shared.GameRules;
 import client.gui.CardsPanel;
 import client.gui.ButtonsPanel;
+import client.game.PlayerHand;
 
 import javax.management.loading.ClassLoaderRepository;
 import javax.swing.*;
@@ -38,7 +39,7 @@ import java.util.ArrayList;
 public class Gametable extends JFrame {
     private Client  client;
     private int     playerCount;
-    private Hand    playerHand;
+    private PlayerHand    playerHand;
     private final CardsOnTable currentCard = new CardsOnTable();
     private final Map<JButton, Card> playerCardsButtons = new HashMap<>();
     private final CardsOnTable selectedCards = new CardsOnTable();
@@ -174,7 +175,7 @@ public class Gametable extends JFrame {
         this.buttonsPanel.hideButtons();
         this.buttonsPanel.showPlayCardsButton();
         this.buttonsPanel.showPassButton();
-        playerHand = new Hand(cardsId);
+        playerHand = new PlayerHand(cardsId);
         System.out.println("Cards received: " + playerHand.getCardsName());
 
         cardsTextPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 10, 10));
@@ -209,6 +210,8 @@ public class Gametable extends JFrame {
 
     public void updateCards() {
 
+        int[] playableCardsList = playerHand.getPlayableCardsList(this.currentCard, this.selectedCards);
+
         if (this.isActive && GameRules.canPassTurn(this.currentCard))
             this.buttonsPanel.enablePassButton();
         else
@@ -223,20 +226,11 @@ public class Gametable extends JFrame {
             JButton cardButton = cardButtonEntry.getKey();
             Card card = cardButtonEntry.getValue();
             boolean selected = this.selectedCardsButtons.contains(cardButton);
-            boolean playable;
-            if (!isActive){
-                playable = false;
-            }else if (this.selectedCards.isEmpty()){
-                playable = this.currentCard.isEmpty() ||
-                        this.currentCard.isAnEnemey(card.getId()) ||
-                        this.currentCard.getCardId() == card.getId();
-            }else{
-                // if (this.currentCard.isEmpty()) {
-                    playable = this.selectedCards.getCardId() == card.getId();
-                // } else {
-                    // playable = this.selectedCards.getCardId() == card.getId() &&
-                            // this.currentCard.getNumCards() > this.selectedCards.getNumCards();
-                // }
+            boolean playable = false;
+
+            if (isActive && playableCardsList[card.getId()] > 0) {
+                    playable = true;
+                    playableCardsList[card.getId()]--;
             }
 
             if (selected) {
@@ -323,18 +317,28 @@ public class Gametable extends JFrame {
     // TODO: (@Daniel || @Arold): we need to show the last played card(s) on the table. (1 elephant, 2 shrimp, etc)
     public void cardWasPlayed(int cardId, int numCards) {
         this.currentCard.set(Deck.getCard(cardId), numCards);
-        mainPanel.removeAll();
-        JLabel lbl = new JLabel(this.currentCard.toString());
-        
-        lbl.setFont(new Font("Arial", Font.BOLD, 24));
-        mainPanel.add(lbl);
-        mainPanel.revalidate();
-        mainPanel.repaint();
 
+        this.updateMainPanel();
 
         // TODO:
         // create enemyCards of EnemyHand
         // packet PlayCardPacket should send the player that played the card to update `enemyCards`
+    }
+
+    public void removePlayedCards() {
+        this.currentCard.clear();
+
+        this.updateMainPanel();
+    }
+
+    private void updateMainPanel(){
+        mainPanel.removeAll();
+        JLabel lbl = new JLabel(this.currentCard.toString());
+
+        lbl.setFont(new Font("Arial", Font.BOLD, 24));
+        mainPanel.add(lbl);
+        mainPanel.revalidate();
+        mainPanel.repaint();
     }
 
     public void turnWasPassed() {
@@ -359,11 +363,6 @@ public class Gametable extends JFrame {
                 "Warning",
                 JOptionPane.WARNING_MESSAGE
         );
-    }
-
-    public void removePlayedCards() {
-        cardWasPlayed(-1, 0);
-        updateCards();
     }
 
     public void setPlayer(int id){
