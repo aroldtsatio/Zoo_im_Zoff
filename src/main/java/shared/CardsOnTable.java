@@ -24,7 +24,7 @@ public class CardsOnTable {
         this.numMosquitos = cardsOnTable.getNumMosquitos();
     } 
 
-    //TODO: deprecated
+    // WARNING: deprecated
     public void set(Card card, int numCards){
         this.card = card;
         this.numCards = numCards;
@@ -60,6 +60,7 @@ public class CardsOnTable {
         return cards;
     }
 
+    // WARNING: deprecated 
     public void setCard(Card card){
         this.card = card;
         this.numCards = 1;
@@ -70,7 +71,7 @@ public class CardsOnTable {
     }
 
     public int getNumCards(){
-        return this.numCards;
+        return this.numCards + this.numChameleons + this.numMosquitos;
     }
 
     public int getNumChameleons(){
@@ -105,6 +106,9 @@ public class CardsOnTable {
     public String toString(){
         if (isEmpty())
             return "leer";
-        return "CardsOnTable{card: " + card.getName() + ", number of cards: " + numCards + "}";
+        return "CardsOnTable{card: " + card.getName() +
+                ", number of cards: " + numCards +
+                ", with: " + this.numChameleons + "  Chameleons and " +
+                this.numMosquitos + " Mosquitos.}";
     }
 }
