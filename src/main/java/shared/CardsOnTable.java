@@ -24,9 +24,19 @@ public class CardsOnTable {
         this.numMosquitos = cardsOnTable.getNumMosquitos();
     } 
 
+    //TODO: deprecated
     public void set(Card card, int numCards){
         this.card = card;
         this.numCards = numCards;
+        this.numChameleons = 0;
+        this.numMosquitos = 0;
+    }
+
+    public void set(Card card, int numCards, int numChameleons, int numMosquitos){
+        this.card = card;
+        this.numCards = numCards;
+        this.numChameleons = numChameleons;
+        this.numMosquitos = numMosquitos;
     }
 
     public Card getCard(){
