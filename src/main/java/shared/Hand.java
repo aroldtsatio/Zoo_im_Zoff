@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 
 public class Hand {
-    private ArrayList<Integer> hand = new ArrayList<>();
+    protected ArrayList<Integer> hand = new ArrayList<>();
 
     public Hand(ArrayList<Integer> hand){
         for(int cardId : hand){

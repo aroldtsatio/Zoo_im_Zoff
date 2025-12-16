@@ -19,6 +19,10 @@ import packets.client.pregame.StartGamePacket;
 import shared.Card;
 import shared.Deck;
 import shared.Hand;
+import shared.CardsOnTable;
+import shared.GameRules;
+import client.gui.CardsPanel;
+import client.gui.ButtonsPanel;
 
 import javax.management.loading.ClassLoaderRepository;
 import javax.swing.*;
@@ -30,8 +34,6 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.ArrayList;
 
-import shared.CardsOnTable;
-import shared.GameRules;
 
 public class Gametable extends JFrame {
     private Client  client;
@@ -175,7 +177,6 @@ public class Gametable extends JFrame {
         playerHand = new Hand(cardsId);
         System.out.println("Cards received: " + playerHand.getCardsName());
 
-        cardsTextPanel.removeAll();
         cardsTextPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 10, 10));
 
         createCards();
