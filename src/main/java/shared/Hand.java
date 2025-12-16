@@ -46,8 +46,6 @@ public class Hand {
                 freq++;
             }
         }
-        System.out.println("freq " + freq);
-        System.out.println("cardsnum" + cards.getNumCards());
         return cards.getNumCards() <= freq;
     }
 
