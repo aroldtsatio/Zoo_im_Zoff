@@ -11,6 +11,7 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 import packets.client.ingame.PassRoundPacket;
@@ -40,8 +41,8 @@ public class Gametable extends JFrame {
     private Client  client;
     private int     playerCount;
     private PlayerHand    playerHand;
-    private final CardsOnTable currentCard = new CardsOnTable();
-    private final Map<JButton, Card> playerCardsButtons = new HashMap<>();
+    private final CardsOnTable cardsOnTable = new CardsOnTable();
+    private final Map<JButton, Card> playerCardsButtons = new LinkedHashMap<>();
     private final CardsOnTable selectedCards = new CardsOnTable();
     private final ArrayList<JButton> selectedCardsButtons = new ArrayList<>();
     private int     activePlayerId;
@@ -210,14 +211,21 @@ public class Gametable extends JFrame {
 
     public void updateCards() {
 
-        int[] playableCardsList = playerHand.getPlayableCardsList(this.currentCard, this.selectedCards);
+        int[] playableCardsList;
 
-        if (this.isActive && GameRules.canPassTurn(this.currentCard))
+        if (this.isActive){
+            playableCardsList = playerHand.getPlayableCardsList(this.selectedCards);
+        } else{
+            playableCardsList = new int[13];
+        }
+
+
+        if (this.isActive && GameRules.canPassTurn(this.cardsOnTable))
             this.buttonsPanel.enablePassButton();
         else
             this.buttonsPanel.disablePassButton();
 
-        if(GameRules.canPlayCard(this.currentCard, this.selectedCards))
+        if(GameRules.canPlayCard(this.cardsOnTable, this.selectedCards))
             this.buttonsPanel.enablePlayCardsButton();
         else 
             this.buttonsPanel.disablePlayCardsButton();
@@ -228,7 +236,7 @@ public class Gametable extends JFrame {
             boolean selected = this.selectedCardsButtons.contains(cardButton);
             boolean playable = false;
 
-            if (isActive && playableCardsList[card.getId()] > 0) {
+            if (playableCardsList[card.getId()] > 0) {
                     playable = true;
                     playableCardsList[card.getId()]--;
             }
@@ -316,7 +324,7 @@ public class Gametable extends JFrame {
 
     // TODO: (@Daniel || @Arold): we need to show the last played card(s) on the table. (1 elephant, 2 shrimp, etc)
     public void cardWasPlayed(int cardId, int numCards) {
-        this.currentCard.set(Deck.getCard(cardId), numCards);
+        this.cardsOnTable.set(Deck.getCard(cardId), numCards);
 
         this.updateMainPanel();
 
@@ -326,14 +334,14 @@ public class Gametable extends JFrame {
     }
 
     public void removePlayedCards() {
-        this.currentCard.clear();
+        this.cardsOnTable.clear();
 
         this.updateMainPanel();
     }
 
     private void updateMainPanel(){
         mainPanel.removeAll();
-        JLabel lbl = new JLabel(this.currentCard.toString());
+        JLabel lbl = new JLabel(this.cardsOnTable.toString());
 
         lbl.setFont(new Font("Arial", Font.BOLD, 24));
         mainPanel.add(lbl);
@@ -353,6 +361,9 @@ public class Gametable extends JFrame {
 
     public void setIsActive(boolean isActive) {
         this.isActive = isActive;
+        if (this.isActive){
+            playerHand.calculatePlayableCards(this.cardsOnTable);
+        }
         updateCards();
     }
 

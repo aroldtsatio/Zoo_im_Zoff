@@ -6,55 +6,65 @@ import shared.Hand;
 import java.util.ArrayList;
 
 public class PlayerHand extends Hand{
+    // WARNING: number of cards is fixed
+    private int[] playalbeCardsList = new int[13];
     
     public PlayerHand(ArrayList<Integer> hand) {
         super(hand);
     }
 
-    public int[] getPlayableCardsList(CardsOnTable cardsOnTable, CardsOnTable selectedCards) {
-        // WARNING: number of cards is fixed
-        int[] cardsList = new int[13];
-        for (int i = 0; i < cardsList.length; i++){
+    private void reset() {
+        playalbeCardsList = new int[13];
+    }
 
-            if (selectedCards.isEmpty() && cardsOnTable.isEmpty()) {
-            // all cards are available to play
-               
-                cardsList[i] = this.getCardNum(i);
+    public void calculatePlayableCards(CardsOnTable cardsOnTable){
+        this.reset();
+        for (int i = 0; i < playalbeCardsList.length; i++) {
+            if (cardsOnTable.isEmpty()) {
+                // all cards are available to play
 
-            }else {
+                playalbeCardsList[i] = this.getCardNum(i);
 
-                if (selectedCards.isEmpty()) {
-                // no cards are selected. And there are cards in the center
+            }else{
+            // no cards are selected. And there are cards in the center
                     
-                    if (cardsOnTable.isAnEnemey(i) && this.getCardNum(i) >= cardsOnTable.getNumCards()){
+                if (cardsOnTable.isAnEnemey(i) && this.getCardNum(i) >= cardsOnTable.getNumCards()) {
                     // does the player have the enemy of the card.
-                        cardsList[i] = cardsOnTable.getNumCards();
-                    }else if (cardsOnTable.getCard().getId() == i && this.getCardNum(i) > cardsOnTable.getNumCards()){
+                    playalbeCardsList[i] = cardsOnTable.getNumCards();
+                } else if (cardsOnTable.getCard().getId() == i && this.getCardNum(i) > cardsOnTable.getNumCards()) {
                     // does the player have the same card.
-                        cardsList[i] = cardsOnTable.getNumCards() + 1;
-                    }
-
-                }else if (cardsOnTable.isEmpty()){
-                // there are no cards in the center. A bunch of cards are selected.
-
-                    if (selectedCards.getCard().getId() == i){
-                        cardsList[i] = this.getCardNum(i);
-                    }
-                }else if (selectedCards.getCard().getId() == i) {
-                // some cards are chosen. and there are cards in the center.
-
-                    int playableCardsWithoutSelection = this.getCardNum(i) - selectedCards.getNumCards();
-                    if (cardsOnTable.isAnEnemey(i) && playableCardsWithoutSelection >= cardsOnTable.getNumCards()){
-                    // does the player have the enemy of the card.
-                        cardsList[i] = playableCardsWithoutSelection;
-                    }else if (cardsOnTable.getCard().getId() == i && playableCardsWithoutSelection > cardsOnTable.getNumCards()){
-                    // does the player have the same card.
-                        cardsList[i] = playableCardsWithoutSelection + 1;
-                    }
+                    playalbeCardsList[i] = cardsOnTable.getNumCards() + 1;
                 }
+
             }
         }
-        return cardsList;
+    }
+
+    public int[] getPlayableCardsList(CardsOnTable selectedCards) {
+        if (selectedCards.isEmpty()){
+            return this.playalbeCardsList;
+        }
+
+        int selectedCardId = selectedCards.getCardId();
+
+        int[] playableCardsAfterSelection = new int[13];
+
+        // cards with same type
+        playableCardsAfterSelection[selectedCardId] = this.playalbeCardsList[selectedCardId];
+
+        // chameleon
+        playableCardsAfterSelection[12] = 1;
+
+        // mosquito
+        if (selectedCardId == 4) {// 4 is Elephant
+            int playalbeMoquitos = selectedCards.getNumCards() - selectedCards.getNumMosquitos();
+            playableCardsAfterSelection[11] = playalbeMoquitos;
+        }
+
+        // todo
+        // if mosquito is chosen first then elephant, make the selectedCards of type elephant
+        
+        return playableCardsAfterSelection;
     }
 
     private int getCardNum(int goalCardId){
