@@ -19,21 +19,21 @@ public class PlayerHand extends Hand{
 
     public void calculatePlayableCards(CardsOnTable cardsOnTable){
         this.reset();
-        for (int i = 0; i < playalbeCardsList.length; i++) {
+        for (int i = 0; i < this.playalbeCardsList.length - 1; i++) {
             if (cardsOnTable.isEmpty()) {
-                // all cards are available to play
+                // all cards are available to play except the chameleon (we iterate till 11)
 
-                playalbeCardsList[i] = this.getCardNum(i);
+                this.playalbeCardsList[i] = this.getCardNum(i);
 
             }else{
             // no cards are selected. And there are cards in the center
                     
                 if (cardsOnTable.isAnEnemey(i) && this.getCardNum(i) >= cardsOnTable.getNumCards()) {
                     // does the player have the enemy of the card.
-                    playalbeCardsList[i] = cardsOnTable.getNumCards();
+                    this.playalbeCardsList[i] = cardsOnTable.getNumCards();
                 } else if (cardsOnTable.getCard().getId() == i && this.getCardNum(i) > cardsOnTable.getNumCards()) {
                     // does the player have the same card.
-                    playalbeCardsList[i] = cardsOnTable.getNumCards() + 1;
+                    this.playalbeCardsList[i] = cardsOnTable.getNumCards() + 1;
                 }
 
             }
@@ -42,7 +42,7 @@ public class PlayerHand extends Hand{
 
     public int[] getPlayableCardsList(CardsOnTable selectedCards) {
         if (selectedCards.isEmpty()){
-            return this.playalbeCardsList;
+            return this.playalbeCardsList.clone();
         }
 
         int selectedCardId = selectedCards.getCardId();
