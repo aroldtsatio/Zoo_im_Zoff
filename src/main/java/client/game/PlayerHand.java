@@ -62,7 +62,7 @@ public class PlayerHand extends Hand{
 
         // mosquito
         if (selectedCardId == 4) {// 4 is Elephant
-            int playableMoquitos = selectedCards.getNumCards() - selectedCards.getNumMosquitos();
+            int playableMoquitos = selectedCards.getNumCards() - 2*selectedCards.getNumMosquitos();
             playableCardsAfterSelection[11] = playableMoquitos;
         }
 
