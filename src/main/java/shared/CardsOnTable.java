@@ -78,8 +78,24 @@ public class CardsOnTable {
         return this.numChameleons;
     }
 
+    public void addChameleon(){
+        this.numChameleons = 1;
+    }
+
+    public void removeChameleon(){
+        this.numChameleons = 0;
+    }
+
     public int getNumMosquitos(){
         return this.numMosquitos;
+    }
+
+    public void addMosquito(){
+        this.numMosquitos += 1;
+    }
+
+    public void removeMosquito(){
+        this.numMosquitos -= 1;
     }
 
     public void increment(){

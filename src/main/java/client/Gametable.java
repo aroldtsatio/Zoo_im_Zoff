@@ -244,7 +244,7 @@ public class Gametable extends JFrame {
 
             if (selected) {
                 cardButton.setBackground(Color.lightGray);
-                this.replaceListenersInButton(cardButton, e -> this.unselectCard(cardButton));
+                this.replaceListenersInButton(cardButton, e -> this.unselectCard(cardButton, card));
             }else if (playable) {
                 cardButton.setBackground(new Color(140, 200, 255));
                 this.replaceListenersInButton(cardButton, e -> this.selectCard(cardButton, card));
@@ -258,9 +258,19 @@ public class Gametable extends JFrame {
 
 
     private void selectCard(JButton cardButton, Card card){
-        if (!this.selectedCards.isEmpty() && this.selectedCards.getCardId() == card.getId()){
-            this.selectedCards.increment();
+        if (!this.selectedCards.isEmpty()){
             this.selectedCardsButtons.add(cardButton);
+            if (this.selectedCards.getCardId() == card.getId()) {
+                this.selectedCards.increment();
+            } else if (card.getId() == Deck.CHAMAELEON) {
+                this.selectedCards.addChameleon();
+            } else if (card.getId() == Deck.MUECKE && this.selectedCards.getCardId() == Deck.ELEFANT && this.selectedCards.getNumCards() - 2*this.selectedCards.getNumMosquitos() > 0) {
+                // card chosen is Muecke and there is enough elefants
+                this.selectedCards.addMosquito();
+            } else {
+                System.err.println("now allowed to choose card: " + card);
+                this.selectedCardsButtons.remove(cardButton);
+            }
         }else{
             this.selectedCards.setCard(card);
             this.selectedCardsButtons.clear();
@@ -269,10 +279,21 @@ public class Gametable extends JFrame {
         this.updateCards();
     }
 
-    private void unselectCard(JButton cardButton){
+    private void unselectCard(JButton cardButton, Card card){
         if (this.selectedCards.getNumCards() > 1){
-            this.selectedCards.decrement();
+
             this.selectedCardsButtons.remove(cardButton);
+
+            if (this.selectedCards.getCardId() == card.getId()){
+                this.selectedCards.decrement();
+            }else if(card.getId() == Deck.CHAMAELEON){
+                this.selectedCards.removeChameleon();
+            }else if(card.getId() == Deck.MUECKE){
+                this.selectedCards.removeMosquito();
+            }else{
+                System.err.println("now allowed to remove card: " + card);
+                this.selectedCardsButtons.add(cardButton);
+            }
         }else{
             this.selectedCards.clear();
             this.selectedCardsButtons.clear();

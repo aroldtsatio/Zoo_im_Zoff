@@ -6,6 +6,20 @@ public final class Deck {
     static final private Map<Integer, Card> definitions = new HashMap<>();
     static final private ArrayList<Card> cards = new ArrayList<>();
 
+    public static final int MAUS = 0;
+    public static final int IGEL = 1;
+    public static final int LOEWE = 2;
+    public static final int FUCHS = 3;
+    public static final int ELEFANT = 4;
+    public static final int ROBBE = 5;
+    public static final int KROKODIL = 6;
+    public static final int EISBAER = 7;
+    public static final int KRILL = 8;
+    public static final int FISCH = 9;
+    public static final int WAL = 10;
+    public static final int MUECKE = 11;
+    public static final int CHAMAELEON = 12;
+
     static {
         definitions.put(0, new Card(0, "Maus", new ArrayList<>(List.of(1, 2, 3, 5, 6, 7))));
         definitions.put(1, new Card(1, "Igel", new ArrayList<>(List.of(3))));
