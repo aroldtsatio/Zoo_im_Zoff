@@ -4,13 +4,14 @@ public class GameRules {
 
     public static boolean canPlayCard(CardsOnTable cardsOnTable, CardsOnTable cardsToPlay){
         if (cardsToPlay.isEmpty()) return false;
-        if (cardsOnTable.isEmpty()) return true;
+        if (cardsOnTable.isEmpty()) 
+            return cardsToPlay.getCardId() != Deck.CHAMAELEON; // card is not chameleon
 
         boolean canBeatWithStrongerCards = cardsOnTable.isAnEnemey(cardsToPlay.getCard().getId())
-                && cardsOnTable.getNumCards() == cardsToPlay.getNumCards();
+                && cardsOnTable.getTotalCards() == cardsToPlay.getTotalCards();
 
         boolean canBeatWithSameCards = cardsOnTable.getCardId() == cardsToPlay.getCardId()
-                && cardsOnTable.getNumCards() + 1 == cardsToPlay.getNumCards();
+                && cardsOnTable.getTotalCards() + 1 == cardsToPlay.getTotalCards();
 
         return canBeatWithStrongerCards  || canBeatWithSameCards;
     }

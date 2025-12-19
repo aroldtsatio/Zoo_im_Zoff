@@ -11,6 +11,7 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 import packets.client.ingame.PassRoundPacket;
@@ -19,6 +20,11 @@ import packets.client.pregame.StartGamePacket;
 import shared.Card;
 import shared.Deck;
 import shared.Hand;
+import shared.CardsOnTable;
+import shared.GameRules;
+import client.gui.CardsPanel;
+import client.gui.ButtonsPanel;
+import client.game.PlayerHand;
 
 import javax.management.loading.ClassLoaderRepository;
 import javax.swing.*;
@@ -30,15 +36,13 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.ArrayList;
 
-import shared.CardsOnTable;
-import shared.GameRules;
 
 public class Gametable extends JFrame {
     private Client  client;
     private int     playerCount;
-    private Hand    playerHand;
-    private final CardsOnTable currentCard = new CardsOnTable();
-    private final Map<JButton, Card> playerCardsButtons = new HashMap<>();
+    private PlayerHand    playerHand;
+    private final CardsOnTable cardsOnTable = new CardsOnTable();
+    private final Map<JButton, Card> playerCardsButtons = new LinkedHashMap<>();
     private final CardsOnTable selectedCards = new CardsOnTable();
     private final ArrayList<JButton> selectedCardsButtons = new ArrayList<>();
     private int     activePlayerId;
@@ -131,16 +135,24 @@ public class Gametable extends JFrame {
         System.out.println("Passing turn");
         client.sendObject(new PassRoundPacket());
         this.selectedCards.clear();
-        this.buttonsPanel.hideButtons();
+        this.buttonsPanel.disablePassButton();
+        this.buttonsPanel.disablePlayCardsButton();
         setIsActive(false);
+        this.updateCards();
     }
 
     private void playCards() {
         System.out.println("Playing cards: " + this.selectedCards);
-        client.sendObject(new PlayCardsPacket(this.selectedCards.getCardId(), this.selectedCards.getNumCards()));
+        client.sendObject(new PlayCardsPacket(
+            this.selectedCards.getCardId(),
+            this.selectedCards.getNumCards(),
+            this.selectedCards.getNumChameleons(),
+            this.selectedCards.getNumChameleons()
+        ));
         playerHand.removeCards(this.selectedCards);
         this.selectedCards.clear();
-        this.buttonsPanel.hideButtons();
+        this.buttonsPanel.disablePassButton();
+        this.buttonsPanel.disablePlayCardsButton();
         setIsActive(false);
         this.createCards();
     }
@@ -167,10 +179,11 @@ public class Gametable extends JFrame {
 
     public void initCards(ArrayList<Integer> cardsId) {
         this.buttonsPanel.hideButtons();
-        playerHand = new Hand(cardsId);
+        this.buttonsPanel.showPlayCardsButton();
+        this.buttonsPanel.showPassButton();
+        playerHand = new PlayerHand(cardsId);
         System.out.println("Cards received: " + playerHand.getCardsName());
 
-        cardsTextPanel.removeAll();
         cardsTextPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 10, 10));
 
         createCards();
@@ -180,6 +193,7 @@ public class Gametable extends JFrame {
 
     public void createCards() {
         cardsTextPanel.removeAll();
+        this.playerCardsButtons.clear();
         for (int cardId : playerHand.getCards()) {
             Card card = Deck.getCard(cardId);
 
@@ -203,34 +217,39 @@ public class Gametable extends JFrame {
 
     public void updateCards() {
 
-        if(GameRules.canPlayCard(this.currentCard, this.selectedCards))
-            this.buttonsPanel.showPlayCardsButton();
+        int[] playableCardsList;
+
+        if (this.isActive){
+            playableCardsList = playerHand.getPlayableCardsList(this.cardsOnTable, this.selectedCards);
+        } else{
+            playableCardsList = new int[13];
+        }
+
+
+        if (this.isActive && GameRules.canPassTurn(this.cardsOnTable))
+            this.buttonsPanel.enablePassButton();
+        else
+            this.buttonsPanel.disablePassButton();
+
+        if(GameRules.canPlayCard(this.cardsOnTable, this.selectedCards))
+            this.buttonsPanel.enablePlayCardsButton();
         else 
-            this.buttonsPanel.hidePlayCardsButton();
+            this.buttonsPanel.disablePlayCardsButton();
 
         for (Map.Entry<JButton, Card> cardButtonEntry : playerCardsButtons.entrySet()) {
             JButton cardButton = cardButtonEntry.getKey();
             Card card = cardButtonEntry.getValue();
             boolean selected = this.selectedCardsButtons.contains(cardButton);
-            boolean playable;
-            if (!isActive){
-                playable = false;
-            }else if (this.selectedCards.isEmpty()){
-                playable = this.currentCard.isEmpty() ||
-                        this.currentCard.isAnEnemey(card.getId()) ||
-                        this.currentCard.getCardId() == card.getId();
-            }else{
-                // if (this.currentCard.isEmpty()) {
-                    playable = this.selectedCards.getCardId() == card.getId();
-                // } else {
-                    // playable = this.selectedCards.getCardId() == card.getId() &&
-                            // this.currentCard.getNumCards() > this.selectedCards.getNumCards();
-                // }
+            boolean playable = false;
+
+            if (playableCardsList[card.getId()] > 0) {
+                    playable = true;
+                    playableCardsList[card.getId()]--;
             }
 
             if (selected) {
                 cardButton.setBackground(Color.lightGray);
-                this.replaceListenersInButton(cardButton, e -> this.unselectCard(cardButton));
+                this.replaceListenersInButton(cardButton, e -> this.unselectCard(cardButton, card));
             }else if (playable) {
                 cardButton.setBackground(new Color(140, 200, 255));
                 this.replaceListenersInButton(cardButton, e -> this.selectCard(cardButton, card));
@@ -238,20 +257,25 @@ public class Gametable extends JFrame {
                 cardButton.setBackground(new Color(240, 200, 100));
                 this.replaceListenersInButton(cardButton, e -> shake(cardButton));
             }
-
-            if (this.isActive && GameRules.canPassTurn(this.currentCard))
-                this.buttonsPanel.showPassButton();
-            else
-                this.buttonsPanel.hidePassButton();
         }
     }
 
 
 
     private void selectCard(JButton cardButton, Card card){
-        if (!this.selectedCards.isEmpty() && this.selectedCards.getCardId() == card.getId()){
-            this.selectedCards.increment();
+        if (!this.selectedCards.isEmpty()){
             this.selectedCardsButtons.add(cardButton);
+            if (this.selectedCards.getCardId() == card.getId()) {
+                this.selectedCards.increment();
+            } else if (card.getId() == Deck.CHAMAELEON) {
+                this.selectedCards.addChameleon();
+            } else if (card.getId() == Deck.MUECKE && this.selectedCards.getCardId() == Deck.ELEFANT && this.selectedCards.getNumCards() - 2*this.selectedCards.getNumMosquitos() > 0) {
+                // card chosen is Muecke and there is enough elefants
+                this.selectedCards.addMosquito();
+            } else {
+                System.err.println("now allowed to choose card: " + card);
+                this.selectedCardsButtons.remove(cardButton);
+            }
         }else{
             this.selectedCards.setCard(card);
             this.selectedCardsButtons.clear();
@@ -260,16 +284,27 @@ public class Gametable extends JFrame {
         this.updateCards();
     }
 
-    private void unselectCard(JButton cardButton){
+    private void unselectCard(JButton cardButton, Card card){
         if (this.selectedCards.getNumCards() > 1){
-            this.selectedCards.decrement();
+
             this.selectedCardsButtons.remove(cardButton);
+
+            if (this.selectedCards.getCardId() == card.getId()){
+                this.selectedCards.decrement();
+            }else if(card.getId() == Deck.CHAMAELEON){
+                this.selectedCards.removeChameleon();
+            }else if(card.getId() == Deck.MUECKE){
+                this.selectedCards.removeMosquito();
+            }else{
+                System.err.println("now allowed to remove card: " + card);
+                this.selectedCardsButtons.add(cardButton);
+            }
         }else{
             this.selectedCards.clear();
             this.selectedCardsButtons.clear();
         }
         if(this.selectedCards.isEmpty()){
-           this.buttonsPanel.hidePlayCardsButton(); 
+           this.buttonsPanel.disablePassButton();
         }
         this.updateCards();
     }
@@ -315,20 +350,30 @@ public class Gametable extends JFrame {
 
 
     // TODO: (@Daniel || @Arold): we need to show the last played card(s) on the table. (1 elephant, 2 shrimp, etc)
-    public void cardWasPlayed(int cardId, int numCards) {
-        this.currentCard.set(Deck.getCard(cardId), numCards);
-        mainPanel.removeAll();
-        JLabel lbl = new JLabel(this.currentCard.toString());
-        
-        lbl.setFont(new Font("Arial", Font.BOLD, 24));
-        mainPanel.add(lbl);
-        mainPanel.revalidate();
-        mainPanel.repaint();
+    public void cardWasPlayed(CardsOnTable cards) {
+        this.cardsOnTable.set(cards);
 
+        this.updateMainPanel();
 
         // TODO:
         // create enemyCards of EnemyHand
         // packet PlayCardPacket should send the player that played the card to update `enemyCards`
+    }
+
+    public void removePlayedCards() {
+        this.cardsOnTable.clear();
+
+        this.updateMainPanel();
+    }
+
+    private void updateMainPanel(){
+        mainPanel.removeAll();
+        JLabel lbl = new JLabel(this.cardsOnTable.toString());
+
+        lbl.setFont(new Font("Arial", Font.BOLD, 24));
+        mainPanel.add(lbl);
+        mainPanel.revalidate();
+        mainPanel.repaint();
     }
 
     public void turnWasPassed() {
@@ -343,6 +388,9 @@ public class Gametable extends JFrame {
 
     public void setIsActive(boolean isActive) {
         this.isActive = isActive;
+        if (this.isActive){
+            playerHand.calculatePlayableCards(this.cardsOnTable);
+        }
         updateCards();
     }
 
@@ -353,11 +401,6 @@ public class Gametable extends JFrame {
                 "Warning",
                 JOptionPane.WARNING_MESSAGE
         );
-    }
-
-    public void removePlayedCards() {
-        cardWasPlayed(-1, 0);
-        updateCards();
     }
 
     public void setPlayer(int id){

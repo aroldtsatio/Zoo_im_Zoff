@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 
 public class Hand {
-    private ArrayList<Integer> hand = new ArrayList<>();
+    protected ArrayList<Integer> hand = new ArrayList<>();
 
     public Hand(ArrayList<Integer> hand){
         for(int cardId : hand){
@@ -29,6 +29,13 @@ public class Hand {
         for(int i = 0; i < cards.getNumCards(); i++){
             this.hand.remove(cards.getCard().getId());
         }
+        for(int i = 0; i < cards.getNumMosquitos(); i++){
+            this.hand.remove(Deck.MUECKE);
+        }
+        if (cards.getNumChameleons() == 1){ // because there is one Chameleon
+            this.hand.remove(Deck.CHAMAELEON);
+        }
+        
    }
 
     public boolean containsCard(int cardId){
@@ -46,8 +53,6 @@ public class Hand {
                 freq++;
             }
         }
-        System.out.println("freq " + freq);
-        System.out.println("cardsnum" + cards.getNumCards());
         return cards.getNumCards() <= freq;
     }
 
