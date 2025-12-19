@@ -36,6 +36,7 @@ public class InGameHandler {
                 this.gameSession.playerPlayedCards(playerId, cardsOnTable);
 
                 this.broadcastPlayCardsPacket(cardsOnTable);
+                this.broadcastCurrentTurn();
             } 
         }else if(packet instanceof PassRoundPacket){            
             if(gameSession.getCurrentPlayerId() != playerId){
@@ -53,29 +54,23 @@ public class InGameHandler {
                 if(this.gameSession.startedNewStack()){
                     this.broadcastNewStackPacket(this.gameSession.getCurrentPlayerId());
                 }
+            
+                this.broadcastCurrentTurn();
             }         
         }
 
     }
 
     public void broadcastPlayCardsPacket(CardsOnTable cardsOnTable){
-        String nextPlayer = gameSession.getCurrentPlayerName();
-
         this.gameSession.getPlayersInSession().forEach(player -> {
             player.notifyCardsPlayed(cardsOnTable);
-            player.notifyCurrentTurn(nextPlayer);
         });
-        System.out.println("it's " + this.gameSession.getCurrentPlayerName() + " turn");
     }
 
     public void broadcastPassTurnPacket(){
-        String nextPlayer = gameSession.getCurrentPlayerName();
-
         this.gameSession.getPlayersInSession().forEach(player -> {
             player.notifyTurnPassed();
-            player.notifyCurrentTurn(nextPlayer);
         });
-        System.out.println("it's " + this.gameSession.getCurrentPlayerName() + " turn");
     }
 
     public void broadcastNewStackPacket(int currentPlayerId){
@@ -83,5 +78,14 @@ public class InGameHandler {
             player.notifyStartedNewStack();
         });
         System.out.println("started new Stack");
+    }
+
+    public void broadcastCurrentTurn(){
+        String nextPlayer = gameSession.getCurrentPlayerName();
+
+        this.gameSession.getPlayersInSession().forEach(player -> {
+            player.notifyCurrentTurn(nextPlayer);
+        });
+        System.out.println("it's " + this.gameSession.getCurrentPlayerName() + " turn");
     }
 }
