@@ -70,8 +70,12 @@ public class CardsOnTable {
         return this.card.getId();
     }
 
-    public int getNumCards(){
+    public int getTotalCards(){
         return this.numCards + this.numChameleons + this.numMosquitos;
+    }
+
+    public int getNumCards(){
+        return this.numCards;
     }
 
     public int getNumChameleons(){
@@ -112,6 +116,8 @@ public class CardsOnTable {
 
     public void clear(){
         this.numCards = 0;
+        this.numChameleons = 0;
+        this.numMosquitos = 0;
     }
 
     public boolean isAnEnemey(int cardId){
@@ -123,7 +129,7 @@ public class CardsOnTable {
         if (isEmpty())
             return "leer";
         return "CardsOnTable{card: " + card.getName() +
-                ", number of cards: " + numCards +
+                ", number of cards: " + this.numCards +
                 ", with: " + this.numChameleons + "  Chameleons and " +
                 this.numMosquitos + " Mosquitos.}";
     }

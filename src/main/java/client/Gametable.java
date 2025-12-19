@@ -215,7 +215,7 @@ public class Gametable extends JFrame {
         int[] playableCardsList;
 
         if (this.isActive){
-            playableCardsList = playerHand.getPlayableCardsList(this.selectedCards);
+            playableCardsList = playerHand.getPlayableCardsList(this.cardsOnTable, this.selectedCards);
         } else{
             playableCardsList = new int[13];
         }

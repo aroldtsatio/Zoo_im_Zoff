@@ -29,6 +29,13 @@ public class Hand {
         for(int i = 0; i < cards.getNumCards(); i++){
             this.hand.remove(cards.getCard().getId());
         }
+        for(int i = 0; i < cards.getNumMosquitos(); i++){
+            this.hand.remove(Deck.MUECKE);
+        }
+        if (cards.getNumChameleons() == 1){ // because there is one Chameleon
+            this.hand.remove(Deck.CHAMAELEON);
+        }
+        
    }
 
     public boolean containsCard(int cardId){

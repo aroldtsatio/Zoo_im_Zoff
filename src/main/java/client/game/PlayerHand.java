@@ -1,9 +1,12 @@
 package client.game;
 
 import shared.CardsOnTable;
+import shared.Deck;
 import shared.Hand;
 
 import java.util.ArrayList;
+
+import shared.GameRules;
 
 public class PlayerHand extends Hand{
     // WARNING: number of cards is fixed
@@ -45,9 +48,13 @@ public class PlayerHand extends Hand{
         }
     }
 
-    public int[] getPlayableCardsList(CardsOnTable selectedCards) {
+    public int[] getPlayableCardsList(CardsOnTable cardsOnTable, CardsOnTable selectedCards) {
         if (selectedCards.isEmpty()){
             return this.playableCardsList.clone();
+        }
+
+        if (GameRules.canPlayCard(cardsOnTable, selectedCards) && !cardsOnTable.isEmpty()){
+            return new int[13];
         }
 
         int selectedCardId = selectedCards.getCardId();
@@ -58,12 +65,12 @@ public class PlayerHand extends Hand{
         playableCardsAfterSelection[selectedCardId] = this.playableCardsList[selectedCardId];
 
         // chameleon
-        playableCardsAfterSelection[12] = 1;
+        playableCardsAfterSelection[Deck.CHAMAELEON] = 1;
 
         // mosquito
-        if (selectedCardId == 4) {// 4 is Elephant
+        if (selectedCardId == Deck.ELEFANT) {
             int playableMoquitos = selectedCards.getNumCards() - 2*selectedCards.getNumMosquitos();
-            playableCardsAfterSelection[11] = playableMoquitos;
+            playableCardsAfterSelection[Deck.MUECKE] = playableMoquitos;
         }
 
         // todo
