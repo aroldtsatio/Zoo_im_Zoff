@@ -188,6 +188,7 @@ public class Gametable extends JFrame {
 
     public void createCards() {
         cardsTextPanel.removeAll();
+        this.playerCardsButtons.clear();
         for (int cardId : playerHand.getCards()) {
             Card card = Deck.getCard(cardId);
 

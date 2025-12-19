@@ -21,7 +21,7 @@ public class PlayerHand extends Hand{
 
     public void calculatePlayableCards(CardsOnTable cardsOnTable){
         this.reset();
-        System.out.println(cardsOnTable.isEmpty());
+
         boolean empty = cardsOnTable.isEmpty();
 
         for (int i = 0; i < this.playableCardsList.length - 1; i++) {
