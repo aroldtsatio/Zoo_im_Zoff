@@ -35,11 +35,16 @@ public class PlayerHand extends Hand{
 
             }else{
             // no cards are selected. And there are cards in the center
-                    
-                if (cardsOnTable.isAnEnemey(i) && this.getCardNum(i) >= cardsOnTable.getNumCards()) {
+                int numOfCardiWithChameleonAndMosquito = this.getCardNum(i);    
+                if (i == Deck.ELEFANT){
+                    numOfCardiWithChameleonAndMosquito += this.getCardNum(Deck.MUECKE);
+                }
+                numOfCardiWithChameleonAndMosquito += this.getCardNum(Deck.CHAMAELEON);
+
+                if (cardsOnTable.isAnEnemey(i) && numOfCardiWithChameleonAndMosquito >= cardsOnTable.getNumCards()) {
                     // does the player have the enemy of the card.
                     this.playableCardsList[i] = cardsOnTable.getNumCards();
-                } else if (cardsOnTable.getCard().getId() == i && this.getCardNum(i) > cardsOnTable.getNumCards()) {
+                } else if (cardsOnTable.getCard().getId() == i && numOfCardiWithChameleonAndMosquito > cardsOnTable.getNumCards()) {
                     // does the player have the same card.
                     this.playableCardsList[i] = cardsOnTable.getNumCards() + 1;
                 }
