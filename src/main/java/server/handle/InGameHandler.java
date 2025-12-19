@@ -20,7 +20,12 @@ public class InGameHandler {
         if (packet instanceof PlayCardsPacket playCardsPacket){
 
             CardsOnTable cardsOnTable = new CardsOnTable();
-            cardsOnTable.set(playCardsPacket.cards);
+            cardsOnTable.set(
+                playCardsPacket.cardId,
+                playCardsPacket.numCards,
+                playCardsPacket.numChameleons,
+                playCardsPacket.numMosquitos
+            );
 
             System.out.println("Player " + player.getName() + " played: " + cardsOnTable);
 

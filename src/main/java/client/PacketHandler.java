@@ -13,6 +13,7 @@ import packets.server.ingame.InvalidCardPacket;
 import packets.server.ingame.StartedNewStackPacket;
 import packets.server.ingame.TrickPacket;
 import packets.server.ingame.TurnPassedPacket;
+import shared.CardsOnTable;
 import shared.Deck;
 public class PacketHandler
 {
@@ -49,7 +50,13 @@ public class PacketHandler
             gametable.setIsActive(true);
         }
         else if(packet instanceof CardPlayedPacket playPacket) {
-            gametable.cardWasPlayed(playPacket.cards);
+            CardsOnTable cardsOnTable = new CardsOnTable();
+            cardsOnTable.set(
+                    playPacket.cardId,
+                    playPacket.numCards,
+                    playPacket.numChameleons,
+                    playPacket.numMosquitos);
+            gametable.cardWasPlayed(cardsOnTable);
         }
         else if(packet instanceof TurnPassedPacket) {
             gametable.turnWasPassed();

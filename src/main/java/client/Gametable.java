@@ -143,7 +143,12 @@ public class Gametable extends JFrame {
 
     private void playCards() {
         System.out.println("Playing cards: " + this.selectedCards);
-        client.sendObject(new PlayCardsPacket(this.selectedCards));
+        client.sendObject(new PlayCardsPacket(
+            this.selectedCards.getCardId(),
+            this.selectedCards.getNumCards(),
+            this.selectedCards.getNumChameleons(),
+            this.selectedCards.getNumChameleons()
+        ));
         playerHand.removeCards(this.selectedCards);
         this.selectedCards.clear();
         this.buttonsPanel.disablePassButton();

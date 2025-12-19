@@ -2,11 +2,9 @@ package shared;
 
 import java.util.ArrayList;
 
-public class CardsOnTable {
-    private final Card Chameleon = Deck.getCard(12);
-    private final Card Mosquito = Deck.getCard(11);
+public class CardsOnTable{
 
-    private Card card;
+    private int cardId = -1;
     private int numCards;
     private int numChameleons;
     private int numMosquitos;
@@ -18,7 +16,7 @@ public class CardsOnTable {
     }
 
     public void set(CardsOnTable cardsOnTable){
-        this.card = cardsOnTable.getCard();
+        this.cardId = cardsOnTable.getCardId();
         this.numCards = cardsOnTable.getNumCards();
         this.numChameleons = cardsOnTable.getNumChameleons();
         this.numMosquitos = cardsOnTable.getNumMosquitos();
@@ -26,35 +24,35 @@ public class CardsOnTable {
 
     // WARNING: deprecated
     public void set(Card card, int numCards){
-        this.card = card;
+        this.cardId = card.getId();
         this.numCards = numCards;
         this.numChameleons = 0;
         this.numMosquitos = 0;
     }
 
-    public void set(Card card, int numCards, int numChameleons, int numMosquitos){
-        this.card = card;
+    public void set(int cardId, int numCards, int numChameleons, int numMosquitos){
+        this.cardId = cardId;
         this.numCards = numCards;
         this.numChameleons = numChameleons;
         this.numMosquitos = numMosquitos;
     }
 
     public Card getCard(){
-        return this.card;
+        return Deck.getCard(this.cardId);
     }
 
     public ArrayList<Card> getCards(){
         ArrayList<Card> cards = new ArrayList<>();
         for (int i = 0; i < numCards; i++) {
-            cards.add(this.card);
+            cards.add(Deck.getCard(this.cardId));
         }
 
         for (int i = 0; i < numChameleons; i++) {
-            cards.add(this.Chameleon);
+            cards.add(Deck.getCard(Deck.CHAMAELEON));
         }
 
         for (int i = 0; i < numMosquitos; i++) {
-            cards.add(this.Mosquito);
+            cards.add(Deck.getCard(Deck.MUECKE));
         }
 
         return cards;
@@ -62,12 +60,12 @@ public class CardsOnTable {
 
     // WARNING: deprecated 
     public void setCard(Card card){
-        this.card = card;
+        this.cardId = card.getId();
         this.numCards = 1;
     }
 
     public int getCardId(){
-        return this.card.getId();
+        return this.cardId;
     }
 
     public int getTotalCards(){
@@ -115,20 +113,21 @@ public class CardsOnTable {
     }
 
     public void clear(){
+        this.cardId = -1;
         this.numCards = 0;
         this.numChameleons = 0;
         this.numMosquitos = 0;
     }
 
     public boolean isAnEnemey(int cardId){
-        return card.getEnemies().contains(cardId);
+        return Deck.getCard(this.cardId).getEnemies().contains(cardId);
     }
 
     @Override
     public String toString(){
         if (isEmpty())
             return "leer";
-        return "CardsOnTable{card: " + card.getName() +
+        return "CardsOnTable{card: " + Deck.getCard(this.cardId).getName() +
                 ", number of cards: " + this.numCards +
                 ", with: " + this.numChameleons + "  Chameleons and " +
                 this.numMosquitos + " Mosquitos.}";
