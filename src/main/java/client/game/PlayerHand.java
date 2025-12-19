@@ -7,33 +7,38 @@ import java.util.ArrayList;
 
 public class PlayerHand extends Hand{
     // WARNING: number of cards is fixed
-    private int[] playalbeCardsList = new int[13];
+    private int[] playableCardsList = new int[13];
+    private int[] counts;
     
     public PlayerHand(ArrayList<Integer> hand) {
         super(hand);
     }
 
     private void reset() {
-        playalbeCardsList = new int[13];
+        this.playableCardsList = new int[13];
+        this.count();
     }
 
     public void calculatePlayableCards(CardsOnTable cardsOnTable){
         this.reset();
-        for (int i = 0; i < this.playalbeCardsList.length - 1; i++) {
-            if (cardsOnTable.isEmpty()) {
+        System.out.println(cardsOnTable.isEmpty());
+        boolean empty = cardsOnTable.isEmpty();
+
+        for (int i = 0; i < this.playableCardsList.length - 1; i++) {
+            if (empty) {
                 // all cards are available to play except the chameleon (we iterate till 11)
 
-                this.playalbeCardsList[i] = this.getCardNum(i);
+                this.playableCardsList[i] = this.getCardNum(i);
 
             }else{
             // no cards are selected. And there are cards in the center
                     
                 if (cardsOnTable.isAnEnemey(i) && this.getCardNum(i) >= cardsOnTable.getNumCards()) {
                     // does the player have the enemy of the card.
-                    this.playalbeCardsList[i] = cardsOnTable.getNumCards();
+                    this.playableCardsList[i] = cardsOnTable.getNumCards();
                 } else if (cardsOnTable.getCard().getId() == i && this.getCardNum(i) > cardsOnTable.getNumCards()) {
                     // does the player have the same card.
-                    this.playalbeCardsList[i] = cardsOnTable.getNumCards() + 1;
+                    this.playableCardsList[i] = cardsOnTable.getNumCards() + 1;
                 }
 
             }
@@ -42,7 +47,7 @@ public class PlayerHand extends Hand{
 
     public int[] getPlayableCardsList(CardsOnTable selectedCards) {
         if (selectedCards.isEmpty()){
-            return this.playalbeCardsList.clone();
+            return this.playableCardsList.clone();
         }
 
         int selectedCardId = selectedCards.getCardId();
@@ -50,15 +55,15 @@ public class PlayerHand extends Hand{
         int[] playableCardsAfterSelection = new int[13];
 
         // cards with same type
-        playableCardsAfterSelection[selectedCardId] = this.playalbeCardsList[selectedCardId];
+        playableCardsAfterSelection[selectedCardId] = this.playableCardsList[selectedCardId];
 
         // chameleon
         playableCardsAfterSelection[12] = 1;
 
         // mosquito
         if (selectedCardId == 4) {// 4 is Elephant
-            int playalbeMoquitos = selectedCards.getNumCards() - selectedCards.getNumMosquitos();
-            playableCardsAfterSelection[11] = playalbeMoquitos;
+            int playableMoquitos = selectedCards.getNumCards() - selectedCards.getNumMosquitos();
+            playableCardsAfterSelection[11] = playableMoquitos;
         }
 
         // todo
@@ -67,13 +72,13 @@ public class PlayerHand extends Hand{
         return playableCardsAfterSelection;
     }
 
-    private int getCardNum(int goalCardId){
-        int sum = 0;
-        for (int cardId : hand){
-            if (cardId == goalCardId){
-                sum++;
-            } 
+    private void count() {
+        this.counts = new int[13];
+        for (int cardId : hand) {
+            this.counts[cardId]++;
         }
-        return sum;
+    }
+    private int getCardNum(int goalCardId){
+        return counts[goalCardId];
     }
 }

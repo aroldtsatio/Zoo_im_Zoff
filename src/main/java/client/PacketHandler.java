@@ -58,6 +58,7 @@ public class PacketHandler
             // TODO
         }
         else if(packet instanceof StartedNewStackPacket){
+            System.out.println("Started new stack");
             gametable.removePlayedCards();
         }
         else if(packet instanceof String msg)
