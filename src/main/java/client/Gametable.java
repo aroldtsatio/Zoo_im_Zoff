@@ -143,7 +143,7 @@ public class Gametable extends JFrame {
 
     private void playCards() {
         System.out.println("Playing cards: " + this.selectedCards);
-        client.sendObject(new PlayCardsPacket(this.selectedCards.getCardId(), this.selectedCards.getNumCards()));
+        client.sendObject(new PlayCardsPacket(this.selectedCards));
         playerHand.removeCards(this.selectedCards);
         this.selectedCards.clear();
         this.buttonsPanel.disablePassButton();
@@ -345,8 +345,8 @@ public class Gametable extends JFrame {
 
 
     // TODO: (@Daniel || @Arold): we need to show the last played card(s) on the table. (1 elephant, 2 shrimp, etc)
-    public void cardWasPlayed(int cardId, int numCards) {
-        this.cardsOnTable.set(Deck.getCard(cardId), numCards);
+    public void cardWasPlayed(CardsOnTable cards) {
+        this.cardsOnTable.set(cards);
 
         this.updateMainPanel();
 

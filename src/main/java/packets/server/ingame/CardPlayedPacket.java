@@ -1,15 +1,14 @@
 package packets.server.ingame;
 
 import packets.shared.InGamePacket;
+import shared.CardsOnTable;
 
 public class CardPlayedPacket implements InGamePacket {
     private static final long serialVersionUID = 1L;
-    public final int cardId;
-    public final int numCards;
+    public final CardsOnTable cards;
 
-    public CardPlayedPacket(int cardId, int numCards) {
-        this.cardId = cardId;
-        this.numCards = numCards;
+    public CardPlayedPacket(CardsOnTable cards) {
+        this.cards = cards;
     }
 
 }

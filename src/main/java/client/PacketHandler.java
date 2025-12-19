@@ -49,7 +49,7 @@ public class PacketHandler
             gametable.setIsActive(true);
         }
         else if(packet instanceof CardPlayedPacket playPacket) {
-            gametable.cardWasPlayed(playPacket.cardId, playPacket.numCards);
+            gametable.cardWasPlayed(playPacket.cards);
         }
         else if(packet instanceof TurnPassedPacket) {
             gametable.turnWasPassed();
