@@ -147,7 +147,7 @@ public class Gametable extends JFrame {
             this.selectedCards.getCardId(),
             this.selectedCards.getNumCards(),
             this.selectedCards.getNumChameleons(),
-            this.selectedCards.getNumChameleons()
+            this.selectedCards.getNumMosquitos()
         ));
         playerHand.removeCards(this.selectedCards);
         this.selectedCards.clear();

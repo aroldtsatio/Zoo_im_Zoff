@@ -75,7 +75,7 @@ public class ServerPlayer {
             cards.getCardId(),
             cards.getNumCards(),
             cards.getNumChameleons(),
-            cards.getNumChameleons()
+            cards.getNumMosquitos()
         ));
     }
 
