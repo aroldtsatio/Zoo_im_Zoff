@@ -3,6 +3,10 @@ package server.handle;
 import server.ServerManager;
 import server.model.ServerPlayer;
 import packets.shared.ConnectionPacket;
+import packets.client.connection.RegisterRequestPacket;
+import server.database.DatabaseManager;
+import packets.server.connection.ConfirmConnectionPacket;
+import packets.server.connection.ConnectionErrorPacket;
 
 import packets.client.connection.RequestConnectionPacket;
 
@@ -27,6 +31,28 @@ public class UserConnectionHandler {
             // temp
             ServerManager.gameSession.addPlayer(player);
             player.joinGame(ServerManager.gameSession);
+
+            ServerManager.send(player.getClientId(), new ConfirmConnectionPacket(player.getClientId())); //hinzugefügt damit bestätigung an Cleint geschickt wird
         }
+        else if(connectionPacket instanceof RegisterRequestPacket registerPacket){
+            String username = registerPacket.username;
+            String password = registerPacket.password;
+
+            System.out.println("Processing registration for: " + username); //mehr oder weniger nur debug
+
+            boolean success = DatabaseManager.registerUser(username, password);
+
+            if(success) {
+                System.out.println("Registration successful for: " + username);
+                //danach soll spieler eingeloggt werden bzw. erfolgsmeldung gesendet werden
+                ServerManager.send(player.getClientId(), new ConfirmConnectionPacket(player.getClientId()));
+            } else {
+                System.out.println("Registration failed for: " + username + " (Username might exist)");
+                //Fehler an Client senden
+                ServerManager.send(player.getClientId(), new ConnectionErrorPacket("Username already taken or database error."));
+            }
+        }
+
+
     }
 }
