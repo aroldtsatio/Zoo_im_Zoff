@@ -1,3 +1,5 @@
+package server.database;
+
 import java.security.MessageDigest;
 
 public class Hash {
