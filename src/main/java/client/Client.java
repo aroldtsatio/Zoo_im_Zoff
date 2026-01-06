@@ -1,13 +1,12 @@
 package client;
 
 import packets.client.connection.DisconnectPlayerPacket;
-import packets.client.connection.RequestConnectionPacket;
 import packets.client.connection.LoginRequestPacket;
+import packets.client.connection.RegisterRequestPacket;
 
-import java.awt.BorderLayout;
-import java.awt.FlowLayout;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import java.awt.*;
 import java.io.EOFException;
 import java.io.IOException;
 import java.io.ObjectInputStream;
@@ -16,22 +15,24 @@ import java.net.ConnectException;
 import java.net.Socket;
 import java.net.SocketException;
 
-import javax.swing.*;
-
 public class Client implements Runnable {
-    private String host;
-    private int port;
+
+    private final String host;
+    private final int port;
+
     private Socket socket;
     private ObjectInputStream inStream;
     private ObjectOutputStream outStream;
+
     private PacketHandler packetHandler;
     private Object lastReceivedMessage;
-    private boolean running = false;
+
+    private volatile boolean running = false;
     private int playerId;
 
-    public Client(String _host, int _port) {
-        this.host = _host;
-        this.port = _port;
+    public Client(String host, int port) {
+        this.host = host;
+        this.port = port;
     }
 
     public boolean connect() {
@@ -39,8 +40,10 @@ public class Client implements Runnable {
             socket = new Socket(host, port);
             outStream = new ObjectOutputStream(socket.getOutputStream());
             inStream = new ObjectInputStream(socket.getInputStream());
+
             packetHandler = new PacketHandler();
-            new Thread(this).start();
+            new Thread(this, "client-listener").start();
+
             return true;
         } catch (ConnectException e) {
             System.out.println("Failed to establish server connection.");
@@ -50,39 +53,27 @@ public class Client implements Runnable {
             e.printStackTrace();
             return false;
         }
-
     }
 
     public PacketHandler getPacketHandler() {
         return packetHandler;
     }
 
+    public Object getLastReceivedMessage() {
+        return lastReceivedMessage;
+    }
+
     public void close() {
         running = false;
+
         DisconnectPlayerPacket packet = new DisconnectPlayerPacket(playerId);
-        if (this.socket != null && !socket.isClosed()) {
+        if (socket != null && !socket.isClosed()) {
             sendObject(packet);
         }
 
-        try {
-            if (inStream != null) inStream.close();
-        } catch (IOException ignored) {
-        }
-
-        try {
-            if (outStream != null) outStream.close();
-        } catch (IOException ignored) {
-        }
-
-        try {
-            if (socket != null && !socket.isClosed()) socket.close();
-        } catch (IOException ignored) {
-        }
-        ;
-    }
-
-    public Object getLastReceivedMessage() {
-        return lastReceivedMessage;
+        try { if (inStream != null) inStream.close(); } catch (IOException ignored) {}
+        try { if (outStream != null) outStream.close(); } catch (IOException ignored) {}
+        try { if (socket != null && !socket.isClosed()) socket.close(); } catch (IOException ignored) {}
     }
 
     public void sendObject(Object packet) {
@@ -101,7 +92,6 @@ public class Client implements Runnable {
     public void run() {
         try {
             running = true;
-
             while (running) {
                 try {
                     Object packet = inStream.readObject();
@@ -109,9 +99,7 @@ public class Client implements Runnable {
                     packetHandler.receivePacket(packet);
                 } catch (ClassNotFoundException e) {
                     e.printStackTrace();
-                } catch (SocketException e) {
-                    close();
-                } catch (EOFException e) {
+                } catch (SocketException | EOFException e) {
                     close();
                 }
             }
@@ -121,194 +109,354 @@ public class Client implements Runnable {
     }
 
     public static void main(String[] args) {
-        final JFrame frame = new JFrame();
-        JPanel inputPanel = new JPanel();
-        JPanel buttonPanel = new JPanel();
+        try {
+            com.formdev.flatlaf.FlatLightLaf.setup();
 
-        JLabel nameLabel = new JLabel("Enter your username:");
-        JTextField nameField = new JTextField();
+            UIManager.put("Button.arc", 12);
+            UIManager.put("Component.arc", 12);
+            UIManager.put("TextComponent.arc", 12);
+        } catch (Exception e) {
+            System.err.println("ohne Flatlaf ausführen");
+        }
 
-        JLabel passLabel = new JLabel("Enter your password:");
-        javax.swing.JPasswordField passField = new javax.swing.JPasswordField(20);
+        SwingUtilities.invokeLater(() -> {
+            JFrame f = createLoginFrame(args);
+            f.setVisible(true);
+        });
+    }
 
-        JButton doneButton = new JButton("Done");
-        JButton registerButton = new JButton("Register");
-        JButton cancelButton = new JButton("Cancel");
-
-        inputPanel.setLayout(new BoxLayout(inputPanel, BoxLayout.PAGE_AXIS));
-        buttonPanel.setLayout(new FlowLayout());
-
-        inputPanel.add(nameLabel);
-        inputPanel.add(nameField);
-        inputPanel.add(passLabel);
-        inputPanel.add(passField);
-
-        buttonPanel.add(cancelButton);
-        buttonPanel.add(doneButton);
-        buttonPanel.add(registerButton);
-
-        frame.add(inputPanel, BorderLayout.PAGE_START);
-        frame.add(buttonPanel, BorderLayout.PAGE_END);
-
+    private static JFrame createLoginFrame(String[] args) {
+        JFrame frame = new JFrame("Zoff im Zoo – Login");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.pack();
-        frame.setVisible(true);
+        frame.setMinimumSize(new Dimension(520, 340));
+        frame.setLocationRelativeTo(null);
 
-        cancelButton.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent event) {
-                System.out.println("User cancelled.");
-                System.exit(0);
-            }
+        Font baseFont = new Font("Segoe UI", Font.PLAIN, 14);
+        Font titleFont = new Font("Segoe UI", Font.BOLD, 22);
+
+        // Background gradient panel
+        GradientPanel background = new GradientPanel(
+                new Color(18, 42, 120),
+                new Color(52, 98, 170)
+        );
+        background.setLayout(new GridBagLayout());
+        background.setBorder(new EmptyBorder(20, 20, 20, 20));
+
+        // Card
+        RoundedPanel card = new RoundedPanel(22, new Color(255, 255, 255, 245));
+        card.setLayout(new BorderLayout(0, 12));
+        card.setBorder(new EmptyBorder(18, 22, 18, 22));
+
+        JLabel title = new JLabel("Anmelden");
+        title.setFont(titleFont);
+        title.setForeground(new Color(20, 28, 35));
+
+        JLabel subtitle = new JLabel("Bitte Benutzername und Passwort eingeben.");
+        subtitle.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        subtitle.setForeground(new Color(90, 100, 112));
+
+        JPanel header = new JPanel();
+        header.setOpaque(false);
+        header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
+        header.add(title);
+        header.add(Box.createVerticalStrut(6));
+        header.add(subtitle);
+
+        JTextField usernameField = new JTextField();
+        usernameField.setFont(baseFont);
+
+        JPasswordField passwordField = new JPasswordField();
+        passwordField.setFont(baseFont);
+
+        JPanel form = new JPanel(new GridBagLayout());
+        form.setOpaque(false);
+        GridBagConstraints c = new GridBagConstraints();
+        c.insets = new Insets(6, 0, 6, 0);
+        c.fill = GridBagConstraints.HORIZONTAL;
+        c.weightx = 1;
+
+        c.gridx = 0; c.gridy = 0;
+        form.add(label("Benutzername", baseFont), c);
+        c.gridy = 1;
+        form.add(usernameField, c);
+
+        c.gridy = 2;
+        form.add(label("Passwort", baseFont), c);
+        c.gridy = 3;
+        form.add(passwordField, c);
+
+        JLabel statusLabel = new JLabel(" ");
+        statusLabel.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        statusLabel.setForeground(new Color(170, 0, 0));
+
+        JButton loginButton = primaryButton("Login", baseFont);
+        JButton registerButton = secondaryButton("Registrieren", baseFont);
+        JButton cancelButton = secondaryButton("Abbrechen", baseFont);
+
+        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        buttons.setOpaque(false);
+        buttons.add(cancelButton);
+        buttons.add(registerButton);
+        buttons.add(loginButton);
+
+        JPanel bottom = new JPanel(new BorderLayout());
+        bottom.setOpaque(false);
+        bottom.add(statusLabel, BorderLayout.CENTER);
+        bottom.add(buttons, BorderLayout.SOUTH);
+
+        card.add(header, BorderLayout.NORTH);
+        card.add(form, BorderLayout.CENTER);
+        card.add(bottom, BorderLayout.SOUTH);
+
+        background.add(card, new GridBagConstraints());
+        frame.setContentPane(background);
+
+        frame.getRootPane().setDefaultButton(loginButton);
+
+        cancelButton.addActionListener(e -> System.exit(0));
+        registerButton.addActionListener(e -> openRegistrationDialog(frame, args));
+
+        loginButton.addActionListener(e -> {
+            String username = usernameField.getText().trim();
+            String password = new String(passwordField.getPassword());
+
+            if (!validateCredentials(username, password, statusLabel)) return;
+
+            openGame(args, username, password, frame, false);
         });
 
-        //doneButton.addActionListener(e -> openGame(args, nameField, frame));
-        //nameField.addActionListener(e -> openGame(args, nameField, frame));
-        doneButton.addActionListener(e -> openGame(args, nameField, passField, frame, false));
-        registerButton.addActionListener(e -> openRegistrationDialog(frame, args));
-        nameField.addActionListener(e -> openGame(args, nameField, passField, frame, false));
+        usernameField.addActionListener(e -> loginButton.doClick());
+        passwordField.addActionListener(e -> loginButton.doClick());
 
+        frame.pack();
+        return frame;
+    }
+
+    private static JLabel label(String text, Font font) {
+        JLabel l = new JLabel(text);
+        l.setFont(font);
+        l.setForeground(new Color(45, 55, 65));
+        return l;
+    }
+
+    private static boolean validateCredentials(String username, String password, JLabel statusLabel) {
+        if (username == null || username.trim().isEmpty()) {
+            statusLabel.setText("Bitte Benutzername eingeben.");
+            return false;
+        }
+        if (password == null || password.isEmpty()) {
+            statusLabel.setText("Bitte Passwort eingeben.");
+            return false;
+        }
+        if (password.length() < 4) {
+            statusLabel.setText("Passwort ist zu kurz (min. 4 Zeichen).");
+            return false;
+        }
+        statusLabel.setText(" ");
+        return true;
     }
 
     public static void openRegistrationDialog(JFrame parent, String[] args) {
-        javax.swing.JDialog regDialog = new javax.swing.JDialog(parent, "Sign Up", true);
-        regDialog.setLayout(new java.awt.GridLayout(0, 1));
+        JDialog dialog = new JDialog(parent, "Registrieren", true);
+        dialog.setMinimumSize(new Dimension(520, 360));
+        dialog.setLocationRelativeTo(parent);
 
-        JTextField nameField = new JTextField(20);
-        javax.swing.JPasswordField passField1 = new javax.swing.JPasswordField(20);
-        javax.swing.JPasswordField passField2 = new javax.swing.JPasswordField(20);
-        JButton signUpBtn = new JButton("Create Account");
+        Font baseFont = new Font("Segoe UI", Font.PLAIN, 14);
 
-        regDialog.add(new JLabel("Username:"));
-        regDialog.add(nameField);
-        regDialog.add(new JLabel("Password:"));
-        regDialog.add(passField1);
-        regDialog.add(new JLabel("Confirm Password:"));
-        regDialog.add(passField2);
-        regDialog.add(signUpBtn);
+        GradientPanel background = new GradientPanel(
+                new Color(18, 42, 120),
+                new Color(52, 98, 170)
+        );
+        background.setLayout(new GridBagLayout());
+        background.setBorder(new EmptyBorder(18, 18, 18, 18));
 
-        signUpBtn.addActionListener(e -> {
-            String p1 = new String(passField1.getPassword());
-            String p2 = new String(passField2.getPassword());
+        RoundedPanel card = new RoundedPanel(22, new Color(255, 255, 255, 245));
+        card.setLayout(new BorderLayout(0, 12));
+        card.setBorder(new EmptyBorder(18, 22, 18, 22));
 
-            if (nameField.getText().isEmpty() || p1.isEmpty()) {
-                javax.swing.JOptionPane.showMessageDialog(regDialog, "Please fill all fields.");
+        JLabel title = new JLabel("Neues Konto erstellen");
+        title.setFont(new Font("Segoe UI", Font.BOLD, 18));
+        title.setForeground(new Color(20, 28, 35));
+
+        JTextField usernameField = new JTextField();
+        usernameField.setFont(baseFont);
+
+        JPasswordField pw1 = new JPasswordField();
+        pw1.setFont(baseFont);
+
+        JPasswordField pw2 = new JPasswordField();
+        pw2.setFont(baseFont);
+
+        JLabel statusLabel = new JLabel(" ");
+        statusLabel.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        statusLabel.setForeground(new Color(170, 0, 0));
+
+        JPanel form = new JPanel(new GridBagLayout());
+        form.setOpaque(false);
+
+        GridBagConstraints c = new GridBagConstraints();
+        c.insets = new Insets(6, 0, 6, 0);
+        c.fill = GridBagConstraints.HORIZONTAL;
+        c.weightx = 1;
+
+        c.gridx = 0; c.gridy = 0;
+        form.add(label("Benutzername", baseFont), c);
+        c.gridy = 1;
+        form.add(usernameField, c);
+
+        c.gridy = 2;
+        form.add(label("Passwort", baseFont), c);
+        c.gridy = 3;
+        form.add(pw1, c);
+
+        c.gridy = 4;
+        form.add(label("Passwort bestätigen", baseFont), c);
+        c.gridy = 5;
+        form.add(pw2, c);
+
+        JButton createBtn = primaryButton("Account erstellen", baseFont);
+        JButton cancelBtn = secondaryButton("Abbrechen", baseFont);
+
+        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        buttons.setOpaque(false);
+        buttons.add(cancelBtn);
+        buttons.add(createBtn);
+
+        JPanel bottom = new JPanel(new BorderLayout());
+        bottom.setOpaque(false);
+        bottom.add(statusLabel, BorderLayout.CENTER);
+        bottom.add(buttons, BorderLayout.SOUTH);
+
+        card.add(title, BorderLayout.NORTH);
+        card.add(form, BorderLayout.CENTER);
+        card.add(bottom, BorderLayout.SOUTH);
+
+        background.add(card, new GridBagConstraints());
+        dialog.setContentPane(background);
+
+        cancelBtn.addActionListener(e -> dialog.dispose());
+
+        createBtn.addActionListener(e -> {
+            String username = usernameField.getText().trim();
+            String p1 = new String(pw1.getPassword());
+            String p2 = new String(pw2.getPassword());
+
+            if (username.isEmpty()) {
+                statusLabel.setText("Bitte Benutzername eingeben.");
+                return;
+            }
+            if (p1.isEmpty() || p2.isEmpty()) {
+                statusLabel.setText("Bitte Passwort eingeben.");
                 return;
             }
             if (!p1.equals(p2)) {
-                javax.swing.JOptionPane.showMessageDialog(regDialog, "Passwords do not match!");
+                statusLabel.setText("Passwörter stimmen nicht überein.");
                 return;
             }
-            regDialog.dispose();
-            // verbindung im registrierungs modus starten (true flag)
-            openGame(args, nameField, passField1, parent, true);
+            if (p1.length() < 4) {
+                statusLabel.setText("Passwort ist zu kurz (min. 4 Zeichen).");
+                return;
+            }
+
+            dialog.dispose();
+            openGame(args, username, p1, parent, true);
         });
 
-        regDialog.pack();
-        regDialog.setLocationRelativeTo(parent);
-        regDialog.setVisible(true);
+        dialog.getRootPane().setDefaultButton(createBtn);
+        dialog.pack();
+        dialog.setVisible(true);
     }
 
-    public static void openGame(String[] args, JTextField nameField, javax.swing.JPasswordField passField, JFrame frame, boolean isRegistering) {
+    public static void openGame(String[] args, String username, String password, JFrame loginFrame, boolean isRegistering) {
         try {
-            String username = nameField.getText();
-            String password = new String(passField.getPassword()); // Passwort auslesen
             String hostname = "scilab-0047.informatik.uni-kl.de";
-
             final int port = 1234;
 
             if (args.length > 0 && (args[0].equals("-l") || args[0].equals("--localhost"))) {
-                System.out.println("connecting to server on localhost...");
                 hostname = "localhost";
+                System.out.println("connecting to server on localhost...");
             } else {
                 System.out.println("connecting to server on scilab...");
             }
 
             Client client = new Client(hostname, port);
-            if (client.connect()) {
-                //neu hinzugefügt für das dritte To do hier: Gametable erstellen für packetHandler, wenn ConfirmConnectionPacket kommt
-                Gametable gametable = new Gametable(client,username, 4);
-                gametable.setVisible(false);
-
-                client.getPacketHandler().gametable = gametable;
-                client.getPacketHandler().loginFrame = frame; //das frame in den paramtern von openGame, das gerade vom Benutzer offen ist (Loginframe)
-
-                if (isRegistering) { //nur wenn registrierung ist (flag)
-                    client.sendObject(new packets.client.connection.RegisterRequestPacket(username, password)); //neues register packet
-                } else {
-                    client.sendObject(new packets.client.connection.LoginRequestPacket(username, password));
-                }
-
-                // BACKLOG: (@Daniel || @Kumai) actually await ConfirmConnectionPacket.
-                // Login / Auth client-side. Refuse to go to the gametable until player has
-                // successfully logged in.
-                // Reject:
-                // names in use or null name (empty string, only spaces, etc).
-                // passwords that are too short
-
-                // TODO: (@Fede) handle lobby selection and game logic.
-
-                //frame.dispose(); //ERSTMAL auskommmentiert, damit nicht direkt Fenster weggeht und Gametable kommt bei fehlerhafter Registerirung
-
-                // TODO: (@Fede) move playerCount (4 here) to being managed by the lobby
-
-                // TODO: Gametable fixen, wenn man openGame macht (nach Registrierung bzw. Login), momentan auskommentiert
-                //Gametable gametable = new Gametable(client, username, 4); //kommentar von zeile drüber
-
-                //gametable.setVisible(true); //kommentar von zeile drüber
-                //client.getPacketHandler().gametable = gametable;
-            } else {
-                System.out.printf("Failed to connect to the server: %s:%d\n", hostname, port);//habe hier %d anstatt %i erstmal gemacht, da error
+            if (!client.connect()) {
+                JOptionPane.showMessageDialog(
+                        loginFrame,
+                        "Verbindung zum Server fehlgeschlagen: " + hostname + ":" + port,
+                        "Fehler",
+                        JOptionPane.ERROR_MESSAGE
+                );
+                return;
             }
-        } catch (NumberFormatException e) {
-            System.out.println(e.getMessage());
+
+            Gametable gametable = new Gametable(client, username, 4);
+            gametable.setVisible(false);
+
+            client.getPacketHandler().gametable = gametable;
+            client.getPacketHandler().loginFrame = loginFrame;
+
+            if (isRegistering) {
+                client.sendObject(new RegisterRequestPacket(username, password));
+            } else {
+                client.sendObject(new LoginRequestPacket(username, password));
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(
+                    loginFrame,
+                    "Unerwarteter Fehler: " + e.getMessage(),
+                    "Fehler",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+    // Gradient background panel
+    static class GradientPanel extends JPanel {
+        private final Color top;
+        private final Color bottom;
+
+        GradientPanel(Color top, Color bottom) {
+            this.top = top;
+            this.bottom = bottom;
+            setOpaque(true);
+        }
+
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+            GradientPaint gp = new GradientPaint(0, 0, top, 0, getHeight(), bottom);
+            g2.setPaint(gp);
+            g2.fillRect(0, 0, getWidth(), getHeight());
+            g2.dispose();
         }
     }
 
+    // Rounded card panel
+    static class RoundedPanel extends JPanel {
+        private final int radius;
+        private final Color fill;
 
-    /*
-    public static void openGame(String[] args, JTextField nameField, JFrame frame) {
-        try {
-            String username = nameField.getText();
-            String hostname = "scilab-0047.informatik.uni-kl.de";
+        RoundedPanel(int radius, Color fill) {
+            this.radius = radius;
+            this.fill = fill;
+            setOpaque(false);
+        }
 
-            final int port = 1234;
-
-            if (args.length > 0 && (args[0].equals("-l") || args[0].equals("--localhost"))) {
-                System.out.println("connecting to server on localhost...");
-                hostname = "localhost";
-            } else {
-                System.out.println("connecting to server on scilab...");
-            }
-
-            Client client = new Client(hostname, port);
-            if (client.connect()) {
-                client.sendObject(new RequestConnectionPacket(username));
-
-                // BACKLOG: (@Daniel || @Kumai) actually await ConfirmConnectionPacket.
-                // Login / Auth client-side. Refuse to go to the gametable until player has
-                // successfully logged in.
-                // Reject:
-                // names in use or null name (empty string, only spaces, etc).
-                // passwords that are too short
-
-                // TODO: (@Fede) handle lobby selection and game logic.
-
-                frame.dispose();
-
-                // TODO: (@Fede) move playerCount (4 here) to being managed by the lobby
-
-                Gametable gametable = new Gametable(client, username, 4);
-
-                gametable.setVisible(true);
-                client.getPacketHandler().gametable = gametable;
-            } else {
-                System.out.printf("Failed to connect to the server: %s:%i\n", hostname, port);
-            }
-        } catch (NumberFormatException e) {
-            System.out.println(e.getMessage());
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(fill);
+            g2.fillRoundRect(0, 0, getWidth(), getHeight(), radius, radius);
+            g2.setColor(new Color(230, 235, 242));
+            g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, radius, radius);
+            g2.dispose();
+            super.paintComponent(g);
         }
     }
-
-     */
-
 }
