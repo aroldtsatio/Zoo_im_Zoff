@@ -39,7 +39,7 @@ public class ServerPlayer {
     public void loginWithName(String playerName){
         this.isConnected = true;
         this.playerName = playerName;
-        this.client.send(new ConfirmConnectionPacket(this.clientId));
+        this.client.send(new ConfirmConnectionPacket(this.playerName));
     }
 
     public void loginFailed(){

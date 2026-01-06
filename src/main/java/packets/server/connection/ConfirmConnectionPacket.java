@@ -6,9 +6,9 @@ public class ConfirmConnectionPacket implements ConnectionPacket
 {
     private static final long serialVersionUID = 1L;
 
-    public final int id;
+    public final String name;
 
-    public ConfirmConnectionPacket(int id){
-        this.id   = id;
+    public ConfirmConnectionPacket(String name){
+        this.name = name;
     }
 }

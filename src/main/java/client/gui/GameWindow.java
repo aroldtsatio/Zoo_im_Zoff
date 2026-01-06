@@ -39,9 +39,9 @@ public class GameWindow implements NavigationController{
         GameTableScreen gameTable = new GameTableScreen(this, client, 4); 
 
 
-        rootPanel.add(login , ScreenID.LOGIN);
+        rootPanel.add(login , ScreenID.LOGIN.name());
         // rootPanel.add(new LobbyScreen(this, client), ScreenID.LOBBY);
-        rootPanel.add(gameTable, ScreenID.GAMETABLE);
+        rootPanel.add(gameTable, ScreenID.GAMETABLE.name());
 
 
         PacketHandler handler = this.client.getPacketHandler();

@@ -4,13 +4,11 @@ import java.util.ArrayList;
 
 import javax.swing.SwingUtilities;
 
-import client.controller.GameController;
-import client.controller.GameListener;
 import client.gui.GameTableScreen;
 import client.gui.GameWindow;
 import client.gui.ScreenID;
 
-public class ClientManager implements GameListener{
+public class ClientManager{
     String[] args;
     Client client;
     GameWindow window;

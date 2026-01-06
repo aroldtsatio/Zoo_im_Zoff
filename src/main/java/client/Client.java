@@ -61,6 +61,7 @@ public class Client implements Runnable {
     {
         this.host = config.hostname;
         this.port = config.port;
+        this.packetHandler = new PacketHandler();
     }
 
     public boolean connect()
@@ -70,7 +71,6 @@ public class Client implements Runnable {
             socket = new Socket(host, port);
             outStream = new ObjectOutputStream(socket.getOutputStream());
             inStream  = new ObjectInputStream(socket.getInputStream());
-            packetHandler = new PacketHandler();
             new Thread(this).start();
             return true;
         }

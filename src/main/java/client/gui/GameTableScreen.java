@@ -58,7 +58,6 @@ public class GameTableScreen extends GameScreen {
     public GameTableScreen(NavigationController controller, Client client, int playerCount) {
         super(controller);
         this.client      = client;
-        this.playerName  = client.getUsername();
         this.playerCount = playerCount;
 
         openUI();
@@ -387,5 +386,9 @@ public class GameTableScreen extends GameScreen {
                 "Warning",
                 JOptionPane.WARNING_MESSAGE
         );
+    }
+
+    public void setPlayer(String name){
+        this.playerName = name;
     }
 }

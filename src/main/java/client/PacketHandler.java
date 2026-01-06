@@ -45,6 +45,7 @@ public class PacketHandler
         }
         else if(packet instanceof ConfirmConnectionPacket confirm)
         {
+            gameTable.setPlayer(confirm.name);
             System.out.println("connected successfully");
 
             if (gametable != null) {
