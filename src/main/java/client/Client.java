@@ -225,6 +225,12 @@ public class Client implements Runnable {
 
             Client client = new Client(hostname, port);
             if (client.connect()) {
+                //neu hinzugefügt für das dritte To do hier: Gametable erstellen für packetHandler, wenn ConfirmConnectionPacket kommt
+                Gametable gametable = new Gametable(client,username, 4);
+                gametable.setVisible(false);
+
+                client.getPacketHandler().gametable = gametable;
+
                 if (isRegistering) { //nur wenn registrierung ist (flag)
                     client.sendObject(new packets.client.connection.RegisterRequestPacket(username, password)); //neues register packet
                 } else {
