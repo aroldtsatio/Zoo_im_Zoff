@@ -7,6 +7,7 @@ public class ClientManager {
         ClientConfig config = new ClientConfig(args);
         
         Client client = new Client(config);
+        client.connect();
         
         new GameWindow(client); 
     }

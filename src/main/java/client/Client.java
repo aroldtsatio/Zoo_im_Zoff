@@ -45,6 +45,7 @@ public class Client implements Runnable {
 
     private final String host;
     private final int port;
+    private String username;
 
     private Socket socket;
     private ObjectInputStream inStream;
@@ -550,4 +551,8 @@ public class Client implements Runnable {
             super.paintComponent(g);
         }
     }
+    public String getUsername(){
+        return username;
+    }
+
 }

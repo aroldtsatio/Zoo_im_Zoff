@@ -1,7 +1,6 @@
 package client;
 
-import javax.smartcardio.Card;
-
+import client.gui.PlayScreen;
 import packets.client.connection.DisconnectPlayerPacket;
 import packets.server.connection.ConfirmConnectionPacket;
 import packets.server.connection.ConnectPlayerPacket;
@@ -51,15 +50,15 @@ public class PacketHandler
             System.out.println(err.error);
         }
         else if(packet instanceof InitialHandPacket initialHandPacket){
-            gametable.initCards(initialHandPacket.cards);
+            playScreen.initCards(initialHandPacket.cards);
         }
         else if(packet instanceof CurrentPlayerPacket current){
             System.out.println("It's now " + current.name + "'s turn.");
-            gametable.setActivePlayer(current.name);
+            playScreen.setActivePlayer(current.name);
         }
         else if(packet instanceof InvalidCardPacket){
-            gametable.printInvalidMove();
-            gametable.setIsActive(true);
+            playScreen.printInvalidMove();
+            playScreen.setIsActive(true);
         }
         else if(packet instanceof CardPlayedPacket playPacket) {
             CardsOnTable cardsOnTable = new CardsOnTable();
@@ -68,17 +67,17 @@ public class PacketHandler
                     playPacket.numCards,
                     playPacket.numChameleons,
                     playPacket.numMosquitos);
-            gametable.cardWasPlayed(cardsOnTable);
+            playScreen.cardWasPlayed(cardsOnTable);
         }
         else if(packet instanceof TurnPassedPacket) {
-            gametable.turnWasPassed();
+            playScreen.turnWasPassed();
         }
         else if(packet instanceof TrickPacket trickPacket){
             // TODO
         }
         else if(packet instanceof StartedNewStackPacket){
             System.out.println("Started new stack");
-            gametable.removePlayedCards();
+            playScreen.removePlayedCards();
         }
         else if(packet instanceof String msg)
         {

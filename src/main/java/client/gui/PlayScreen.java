@@ -57,24 +57,23 @@ public class PlayScreen extends GameScreen {
     private final ButtonsPanel buttonsPanel = new ButtonsPanel(new FlowLayout(FlowLayout.RIGHT));
     private Object createOpponentPanels;
 
-    public PlayScreen(NavigationController controller, Client client, String name, int playerCount) {
+    public PlayScreen(NavigationController controller, Client client, int playerCount) {
         super(controller);
         this.client      = client;
-        this.playerName  = name;
+        this.playerName  = client.getUsername();
         this.playerCount = playerCount;
 
         openUI();
 
-        client.getPacketHandler().gametable = this;
+        client.getPacketHandler().playScreen = this;
     }
 
     public void openUI() {
-        setTitle("Gametable von " + playerName);
+        controller.setTitle("Gametable von " + playerName);
         setSize(1200,800);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new BorderLayout(10,10));
 
-        getContentPane().setBackground(new Color(210, 225,240));
+        // getContentPane().setBackground(new Color(210, 225,240));
         UIManager.put("Button.background", new Color(190, 200, 210));
         UIManager.put("Panel.background", new Color(230, 235, 240));
         UIManager.put("Label.background", new Font("Arial", Font.BOLD, 240));
@@ -83,7 +82,7 @@ public class PlayScreen extends GameScreen {
         createPlayerHandPanel();
         createOpponentPanels();
 
-        getContentPane().setBackground(Color.GREEN);
+        // getContentPane().setBackground(Color.GREEN);
     }
 
     private void createMainArea() {

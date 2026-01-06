@@ -18,7 +18,7 @@ public class GameWindow implements NavigationController{
         rootPanel = new JPanel(cardLayout);
 
         rootPanel.add(new LoginScreen(this, client), "MENU");
-        rootPanel.add(new PlayScreen(this), "PLAY");
+        rootPanel.add(new PlayScreen(this, client, 4), "PLAY");
 
         frame.add(rootPanel);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -29,5 +29,10 @@ public class GameWindow implements NavigationController{
     @Override
     public void showScreen(String screenName) {
         cardLayout.show(rootPanel, screenName);
+    }
+
+    @Override
+    public void setTitle(String title){
+        frame.setTitle(title);
     }
 }
