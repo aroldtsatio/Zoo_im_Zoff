@@ -28,7 +28,7 @@ public class DatabaseManager {
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             //Passwort hashen
-            String hashedPass = HashUtil.hash(pass);
+            String hashedPass = Hash.hash(pass);
 
             pstmt.setString(1, user);
             pstmt.setString(2, hashedPass);
@@ -54,7 +54,7 @@ public class DatabaseManager {
                 }
 
                 String storedHash = rs.getString("password");
-                String inputHash = HashUtil.hash(pass);
+                String inputHash = Hash.hash(pass);
 
                 return storedHash.equals(inputHash);
             }

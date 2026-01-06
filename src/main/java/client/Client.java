@@ -2,6 +2,7 @@ package client;
 
 import packets.client.connection.DisconnectPlayerPacket;
 import packets.client.connection.RequestConnectionPacket;
+import packets.client.connection.LoginRequestPacket;
 
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
@@ -227,7 +228,7 @@ public class Client implements Runnable {
                 if (isRegistering) { //nur wenn registrierung ist (flag)
                     client.sendObject(new packets.client.connection.RegisterRequestPacket(username, password)); //neues register packet
                 } else {
-                    client.sendObject(new RequestConnectionPacket(username));
+                    client.sendObject(new packets.client.connection.LoginRequestPacket(username, password));
                 }
 
                 // BACKLOG: (@Daniel || @Kumai) actually await ConfirmConnectionPacket.
@@ -243,6 +244,7 @@ public class Client implements Runnable {
 
                 // TODO: (@Fede) move playerCount (4 here) to being managed by the lobby
 
+                // TODO: Gametable fixen, wenn man openGame macht (nach Registrierung bzw. Login), momentan auskommentiert
                 //Gametable gametable = new Gametable(client, username, 4); //kommentar von zeile drüber
 
                 //gametable.setVisible(true); //kommentar von zeile drüber

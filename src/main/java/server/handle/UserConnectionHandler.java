@@ -1,5 +1,6 @@
 package server.handle;
 
+import packets.client.connection.LoginRequestPacket;
 import server.ServerManager;
 import server.model.ServerPlayer;
 import packets.shared.ConnectionPacket;
@@ -20,7 +21,30 @@ public class UserConnectionHandler {
     }
 
     public void handlePacket(ConnectionPacket connectionPacket){
-        if(connectionPacket instanceof RequestConnectionPacket requestConnectionPacket){
+        if (connectionPacket instanceof LoginRequestPacket loginPacket) {
+            String username = loginPacket.username;
+            String password = loginPacket.password;
+
+            System.out.println("Login attempt for user:"+username);
+
+            //Passwort checken in Datenbank
+            boolean authorized = DatabaseManager.checkLogin(username, password);
+
+            if(authorized){
+                System.out.println("Login successful for user:"+username);
+                player.loginWithName(username);
+                ServerManager.addPlayer(username, player);
+
+                ServerManager.gameSession.addPlayer(player);
+                player.joinGame(ServerManager.gameSession);
+
+                ServerManager.send(player.getClientId(), new ConfirmConnectionPacket(player.getClientId()));
+            } else {
+                System.out.println("Login failed for user:"+username);
+                ServerManager.send(player.getClientId(), new ConnectionErrorPacket("Invalid username orpassword."));
+            }
+        }
+        else if(connectionPacket instanceof RequestConnectionPacket requestConnectionPacket){
             String playerName = requestConnectionPacket.name;
 
             System.out.println("Client " +  playerName + " with id " + player.getClientId() + " joined the game."); 
@@ -44,7 +68,11 @@ public class UserConnectionHandler {
 
             if(success) {
                 System.out.println("Registration successful for: " + username);
-                //danach soll spieler eingeloggt werden bzw. erfolgsmeldung gesendet werden
+                player.loginWithName(username);
+                ServerManager.addPlayer(username, player);
+                ServerManager.gameSession.addPlayer(player);
+                player.joinGame(ServerManager.gameSession);
+
                 ServerManager.send(player.getClientId(), new ConfirmConnectionPacket(player.getClientId()));
             } else {
                 System.out.println("Registration failed for: " + username + " (Username might exist)");
