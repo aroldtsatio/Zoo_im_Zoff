@@ -1,10 +1,5 @@
 package client;
 
-import java.util.ArrayList;
-
-import javax.swing.SwingUtilities;
-
-import client.gui.GameTableScreen;
 import client.gui.GameWindow;
 import client.gui.ScreenID;
 
