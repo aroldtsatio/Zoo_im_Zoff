@@ -62,8 +62,6 @@ public class GameTableScreen extends GameScreen {
         this.playerCount = playerCount;
 
         openUI();
-
-        client.getPacketHandler().setGameTableScreen(this);
     }
 
     public void openUI() {

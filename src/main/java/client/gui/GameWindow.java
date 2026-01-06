@@ -6,20 +6,22 @@ import javax.swing.JFrame;
 import javax.swing.JPanel;
 
 import client.Client;
+import client.PacketHandler;
 
 public class GameWindow implements NavigationController{
     private JFrame frame;
     private JPanel rootPanel;
     private CardLayout cardLayout;
+    private Client client;
 
     public GameWindow(Client client) {
+        this.client = client;
+
         frame = new JFrame("Zoff Im Zoo");
         cardLayout = new CardLayout();
         rootPanel = new JPanel(cardLayout);
 
-        rootPanel.add(new LoginScreen(this, client), ScreenID.LOGIN);
-        // rootPanel.add(new LobbyScreen(this, client), ScreenID.LOBBY);
-        rootPanel.add(new GameTableScreen(this, client, 4), ScreenID.GAMETABLE);
+        this.createScreens();
 
         frame.add(rootPanel);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -32,9 +34,19 @@ public class GameWindow implements NavigationController{
         cardLayout.show(rootPanel, id.name());
     }
 
-    @Override
-    public void setTitle(String title){
-        frame.setTitle(title);
-    }
+    private void createScreens() {
+        LoginScreen login = new LoginScreen(this, this.client);
+        GameTableScreen gameTable = new GameTableScreen(this, client, 4); 
 
+
+        rootPanel.add(login , ScreenID.LOGIN);
+        // rootPanel.add(new LobbyScreen(this, client), ScreenID.LOBBY);
+        rootPanel.add(gameTable, ScreenID.GAMETABLE);
+
+
+        PacketHandler handler = this.client.getPacketHandler();
+
+        handler.setLoginScreen(login);
+        handler.setGameTableScreen(gameTable);
+    }
 }
