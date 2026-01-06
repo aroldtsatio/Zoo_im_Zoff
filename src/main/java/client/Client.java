@@ -412,6 +412,36 @@ public class Client implements Runnable {
             );
         }
     }
+
+    //farblich markiert wird der primaryButton (Hier Login und Account erstellen). auch mit Enter ausführbar
+    private static JButton primaryButton(String text, Font font) {
+        JButton b = new JButton(text);
+        b.setFont(font);
+
+        b.putClientProperty("JButton.buttonType", "roundRect");
+
+        b.setBackground(new Color(35, 125, 220));
+        b.setForeground(Color.WHITE);
+
+        b.setOpaque(true);
+
+        b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        b.setPreferredSize(new Dimension(140, 36));
+        return b;
+    }
+
+    private static JButton secondaryButton(String text, Font font) {
+        JButton b = new JButton(text);
+        b.setFont(font);
+
+        b.putClientProperty("JButton.buttonType", "roundRect");
+
+        //beim sekundären button standard
+        b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        b.setPreferredSize(new Dimension(140, 36));
+        return b;
+    }
+
     // Gradient background panel
     static class GradientPanel extends JPanel {
         private final Color top;
