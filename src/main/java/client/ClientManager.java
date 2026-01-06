@@ -9,6 +9,7 @@ public class ClientManager {
         Client client = new Client(config);
         client.connect();
         
-        new GameWindow(client); 
+        GameWindow window = new GameWindow(client); 
+        window.showScreen("LOGIN");
     }
 }

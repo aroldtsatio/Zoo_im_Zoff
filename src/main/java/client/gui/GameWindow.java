@@ -8,6 +8,7 @@ import javax.swing.JPanel;
 import client.Client;
 
 public class GameWindow implements NavigationController{
+    private ScreenID currentScreen;
     private JFrame frame;
     private JPanel rootPanel;
     private CardLayout cardLayout;
@@ -17,8 +18,9 @@ public class GameWindow implements NavigationController{
         cardLayout = new CardLayout();
         rootPanel = new JPanel(cardLayout);
 
-        rootPanel.add(new LoginScreen(this, client), "MENU");
-        rootPanel.add(new PlayScreen(this, client, 4), "PLAY");
+        rootPanel.add(new LoginScreen(this, client), ScreenID.LOGIN);
+        // rootPanel.add(new LobbyScreen(this, client), ScreenID.LOBBY);
+        rootPanel.add(new GameTableScreen(this, client, 4), ScreenID.GAMETABLE);
 
         frame.add(rootPanel);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -27,12 +29,17 @@ public class GameWindow implements NavigationController{
     }
 
     @Override
-    public void showScreen(String screenName) {
-        cardLayout.show(rootPanel, screenName);
+    public void showScreen(ScreenID id) {
+        cardLayout.show(rootPanel, id.name());
+        this.currentScreen = id;
     }
 
     @Override
     public void setTitle(String title){
         frame.setTitle(title);
+    }
+
+    public ScreenID getCurrentScreen() {
+        return currentScreen;
     }
 }

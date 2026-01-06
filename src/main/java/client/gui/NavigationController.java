@@ -1,6 +1,6 @@
 package client.gui;
 
 public interface NavigationController {
-    void showScreen(String screenName);
+    void showScreen(ScreenID id);
     void setTitle(String title);
 }

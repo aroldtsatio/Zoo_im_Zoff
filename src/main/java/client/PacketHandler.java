@@ -1,6 +1,7 @@
 package client;
 
-import client.gui.PlayScreen;
+import client.controller.GameListener;
+import client.gui.GameTableScreen;
 import packets.client.connection.DisconnectPlayerPacket;
 import packets.server.connection.ConfirmConnectionPacket;
 import packets.server.connection.ConnectPlayerPacket;
@@ -25,6 +26,8 @@ public class PacketHandler
 
     public void receivePacket(Object packet)
     {
+        if (listener == null) return;
+
         if(packet instanceof ConnectPlayerPacket conn)
         {
             System.out.println("A new player has joined your lobby:");

@@ -36,7 +36,7 @@ import java.awt.event.WindowEvent;
 import java.util.ArrayList;
 
 
-public class PlayScreen extends GameScreen {
+public class GameTableScreen extends GameScreen {
     private Client  client;
     private int     playerCount;
     private PlayerHand    playerHand;
@@ -44,10 +44,8 @@ public class PlayScreen extends GameScreen {
     private final Map<JButton, Card> playerCardsButtons = new LinkedHashMap<>();
     private final CardsOnTable selectedCards = new CardsOnTable();
     private final ArrayList<JButton> selectedCardsButtons = new ArrayList<>();
-    private int     activePlayerId;
     private String  activePlayerName;
     private boolean isActive = false;
-    private int     playerId;
     private String  playerName;
 
     private JPanel mainPanel;       //Hauptpanel
@@ -57,7 +55,7 @@ public class PlayScreen extends GameScreen {
     private final ButtonsPanel buttonsPanel = new ButtonsPanel(new FlowLayout(FlowLayout.RIGHT));
     private Object createOpponentPanels;
 
-    public PlayScreen(NavigationController controller, Client client, int playerCount) {
+    public GameTableScreen(NavigationController controller, Client client, int playerCount) {
         super(controller);
         this.client      = client;
         this.playerName  = client.getUsername();
@@ -69,7 +67,6 @@ public class PlayScreen extends GameScreen {
     }
 
     public void openUI() {
-        controller.setTitle("Gametable von " + playerName);
         setSize(1200,800);
         setLayout(new BorderLayout(10,10));
 
@@ -392,9 +389,5 @@ public class PlayScreen extends GameScreen {
                 "Warning",
                 JOptionPane.WARNING_MESSAGE
         );
-    }
-
-    public void setPlayer(int id){
-        this.playerId   = id;
     }
 }
