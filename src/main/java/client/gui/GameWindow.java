@@ -5,17 +5,19 @@ import java.awt.CardLayout;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 
+import client.Client;
+
 public class GameWindow implements NavigationController{
     private JFrame frame;
     private JPanel rootPanel;
     private CardLayout cardLayout;
 
-    public GameWindow() {
+    public GameWindow(Client client) {
         frame = new JFrame("Zoff Im Zoo");
         cardLayout = new CardLayout();
         rootPanel = new JPanel(cardLayout);
 
-        rootPanel.add(new LoginScreen(this), "MENU");
+        rootPanel.add(new LoginScreen(this, client), "MENU");
         rootPanel.add(new PlayScreen(this), "PLAY");
 
         frame.add(rootPanel);

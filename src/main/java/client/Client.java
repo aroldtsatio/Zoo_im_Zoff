@@ -39,6 +39,8 @@ import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import javax.swing.border.EmptyBorder;
 
+import client.gui.GameWindow;
+
 public class Client implements Runnable {
 
     private final String host;
@@ -54,10 +56,10 @@ public class Client implements Runnable {
     private volatile boolean running = false;
     private int playerId;
 
-    public Client(String _host, int _port)
+    public Client(ClientConfig config)
     {
-        this.host = _host;
-        this.port = _port;
+        this.host = config.hostname;
+        this.port = config.port;
     }
 
     public boolean connect()

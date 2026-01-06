@@ -5,21 +5,23 @@ import java.awt.FlowLayout;
 
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
-import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 
 import client.Client;
 
 public class LoginScreen extends GameScreen{
+    private final JTextField nameField;
 
-    public LoginScreen(String[] args) {
+    public LoginScreen(NavigationController controller, Client client) {
+        super(controller);
 
         JPanel inputPanel    = new JPanel();
         JPanel buttonPanel   = new JPanel();
         JLabel nameLabel     = new JLabel("Enter your username:");
-        JTextField nameField = new JTextField();
+        this.nameField = new JTextField();
         JButton doneButton   = new JButton("Done");
         JButton cancelButton = new JButton("Cancel");
 
@@ -39,18 +41,24 @@ public class LoginScreen extends GameScreen{
             System.exit(0);
         });
 
-        doneButton.addActionListener(e -> openGame(args, nameField));
-        nameField.addActionListener(e -> openGame(args, nameField));
+        doneButton.addActionListener(e -> handleLogin(client));
+        nameField.addActionListener(e -> handleLogin(client));
     }
 
-    public void openGame(String[] args, JTextField nameField) {
-        if (Client.tryConnect(args, nameField.getText())){
+    public void handleLogin(Client client) {
+        String username = nameField.getText();
 
-            RootPanel.showGameTable();
+        if (username.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Username cannot be empty!");
+            return;
+        }
+        if (client.tryConnect(username)){
+
+            this.controller.showScreen("PLAY");
 
         } else {
             // TODO
-            System.out.printf("Failed to connect to the server: %s:%i\n", hostname, port);
+            System.out.printf("Failed to connect to the server");
         }
 
     }
