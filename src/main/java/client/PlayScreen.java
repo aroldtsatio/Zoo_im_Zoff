@@ -23,6 +23,8 @@ import shared.Hand;
 import shared.CardsOnTable;
 import shared.GameRules;
 import client.gui.CardsPanel;
+import client.gui.GameScreen;
+import client.gui.NavigationController;
 import client.gui.ButtonsPanel;
 import client.game.PlayerHand;
 
@@ -37,7 +39,7 @@ import java.awt.event.WindowEvent;
 import java.util.ArrayList;
 
 
-public class Gametable extends JFrame {
+public class PlayScreen extends GameScreen {
     private Client  client;
     private int     playerCount;
     private PlayerHand    playerHand;
@@ -58,20 +60,13 @@ public class Gametable extends JFrame {
     private final ButtonsPanel buttonsPanel = new ButtonsPanel(new FlowLayout(FlowLayout.RIGHT));
     private Object createOpponentPanels;
 
-    public Gametable(Client client, String name, int playerCount) {
+    public PlayScreen(NavigationController controller, Client client, String name, int playerCount) {
+        super(controller);
         this.client      = client;
         this.playerName  = name;
         this.playerCount = playerCount;
 
         openUI();
-
-        addWindowListener(new WindowAdapter() {
-            @Override
-            public void windowClosing(WindowEvent e) {
-                client.close();
-                System.exit(0);
-            }
-        });
 
         client.getPacketHandler().gametable = this;
     }
