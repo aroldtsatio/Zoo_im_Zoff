@@ -230,6 +230,7 @@ public class Client implements Runnable {
                 gametable.setVisible(false);
 
                 client.getPacketHandler().gametable = gametable;
+                client.getPacketHandler().loginFrame = frame; //das frame in den paramtern von openGame, das gerade vom Benutzer offen ist (Loginframe)
 
                 if (isRegistering) { //nur wenn registrierung ist (flag)
                     client.sendObject(new packets.client.connection.RegisterRequestPacket(username, password)); //neues register packet
@@ -254,7 +255,7 @@ public class Client implements Runnable {
                 //Gametable gametable = new Gametable(client, username, 4); //kommentar von zeile drüber
 
                 //gametable.setVisible(true); //kommentar von zeile drüber
-                client.getPacketHandler().gametable = gametable;
+                //client.getPacketHandler().gametable = gametable;
             } else {
                 System.out.printf("Failed to connect to the server: %s:%d\n", hostname, port);//habe hier %d anstatt %i erstmal gemacht, da error
             }
