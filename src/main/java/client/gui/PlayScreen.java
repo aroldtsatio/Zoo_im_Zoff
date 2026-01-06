@@ -1,4 +1,4 @@
-package client;
+package client.gui;
 
 
 import java.awt.BorderLayout;
@@ -22,10 +22,7 @@ import shared.Deck;
 import shared.Hand;
 import shared.CardsOnTable;
 import shared.GameRules;
-import client.gui.CardsPanel;
-import client.gui.GameScreen;
-import client.gui.NavigationController;
-import client.gui.ButtonsPanel;
+import client.Client;
 import client.game.PlayerHand;
 
 import javax.management.loading.ClassLoaderRepository;
