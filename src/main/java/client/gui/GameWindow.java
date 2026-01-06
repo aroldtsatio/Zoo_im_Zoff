@@ -8,7 +8,6 @@ import javax.swing.JPanel;
 import client.Client;
 
 public class GameWindow implements NavigationController{
-    private ScreenID currentScreen;
     private JFrame frame;
     private JPanel rootPanel;
     private CardLayout cardLayout;
@@ -31,7 +30,6 @@ public class GameWindow implements NavigationController{
     @Override
     public void showScreen(ScreenID id) {
         cardLayout.show(rootPanel, id.name());
-        this.currentScreen = id;
     }
 
     @Override
@@ -39,7 +37,4 @@ public class GameWindow implements NavigationController{
         frame.setTitle(title);
     }
 
-    public ScreenID getCurrentScreen() {
-        return currentScreen;
-    }
 }

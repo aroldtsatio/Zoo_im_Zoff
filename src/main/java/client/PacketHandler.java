@@ -2,6 +2,7 @@ package client;
 
 import client.controller.GameListener;
 import client.gui.GameTableScreen;
+import client.gui.LoginScreen;
 import packets.client.connection.DisconnectPlayerPacket;
 import packets.server.connection.ConfirmConnectionPacket;
 import packets.server.connection.ConnectPlayerPacket;
@@ -24,10 +25,19 @@ public class PacketHandler
     public Gametable gametable;
     public JFrame loginFrame;
 
+    private LoginScreen login;
+    private GameTableScreen gameTable;
+
+    public void setLoginScreen(LoginScreen login){
+        this.login = login;
+    }
+
+    public void setGameTableScreen(GameTableScreen gameTable){
+        this.gameTable = gameTable;
+    }
+
     public void receivePacket(Object packet)
     {
-        if (listener == null) return;
-
         if(packet instanceof ConnectPlayerPacket conn)
         {
             System.out.println("A new player has joined your lobby:");
@@ -53,15 +63,15 @@ public class PacketHandler
             System.out.println(err.error);
         }
         else if(packet instanceof InitialHandPacket initialHandPacket){
-            playScreen.initCards(initialHandPacket.cards);
+            gameTable.initCards(initialHandPacket.cards);
         }
         else if(packet instanceof CurrentPlayerPacket current){
             System.out.println("It's now " + current.name + "'s turn.");
-            playScreen.setActivePlayer(current.name);
+            gameTable.setActivePlayer(current.name);
         }
         else if(packet instanceof InvalidCardPacket){
-            playScreen.printInvalidMove();
-            playScreen.setIsActive(true);
+            gameTable.printInvalidMove();
+            gameTable.setIsActive(true);
         }
         else if(packet instanceof CardPlayedPacket playPacket) {
             CardsOnTable cardsOnTable = new CardsOnTable();
@@ -70,17 +80,17 @@ public class PacketHandler
                     playPacket.numCards,
                     playPacket.numChameleons,
                     playPacket.numMosquitos);
-            playScreen.cardWasPlayed(cardsOnTable);
+            gameTable.cardWasPlayed(cardsOnTable);
         }
         else if(packet instanceof TurnPassedPacket) {
-            playScreen.turnWasPassed();
+            gameTable.turnWasPassed();
         }
         else if(packet instanceof TrickPacket trickPacket){
             // TODO
         }
         else if(packet instanceof StartedNewStackPacket){
             System.out.println("Started new stack");
-            playScreen.removePlayedCards();
+            gameTable.removePlayedCards();
         }
         else if(packet instanceof String msg)
         {

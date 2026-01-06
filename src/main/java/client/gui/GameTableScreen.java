@@ -63,7 +63,7 @@ public class GameTableScreen extends GameScreen {
 
         openUI();
 
-        client.getPacketHandler().playScreen = this;
+        client.getPacketHandler().setGameTableScreen(this);
     }
 
     public void openUI() {

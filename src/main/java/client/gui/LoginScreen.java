@@ -54,7 +54,7 @@ public class LoginScreen extends GameScreen{
         }
         if (client.tryConnect(username)){
 
-            this.controller.showScreen(ScreenID.LOGIN);
+            this.controller.showScreen(ScreenID.GAMETABLE);
 
         } else {
             // TODO
