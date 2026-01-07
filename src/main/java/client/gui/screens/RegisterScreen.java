@@ -116,21 +116,7 @@ public class RegisterScreen extends GameScreen{
         System.out.println("Registriere: " + user);
     }
 
-    private JButton primaryButton(String text) {
-        JButton b = new JButton(text);
-        b.setBackground(new Color(35, 125, 220));
-        b.setForeground(Color.WHITE);
-        b.setPreferredSize(new Dimension(160, 36));
-        return b;
-    }
-
-    private JButton secondaryButton(String text) {
-        JButton b = new JButton(text);
-        b.setPreferredSize(new Dimension(100, 36));
-        return b;
-    } 
-
     public void onConnect() {
-        controller.showScreen(ScreenID.GAMETABLE);
+        controller.showScreen(ScreenID.LOBBY);
     }
 }

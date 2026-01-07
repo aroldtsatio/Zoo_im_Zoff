@@ -66,9 +66,6 @@ public class GameTableScreen extends GameScreen {
     }
 
     public void openUI() {
-        setSize(1200,800);
-        setLayout(new BorderLayout(10,10));
-
         UIManager.put("Button.background", new Color(190, 200, 210));
         UIManager.put("Panel.background", new Color(230, 235, 240));
         UIManager.put("Label.background", new Font("Arial", Font.BOLD, 240));

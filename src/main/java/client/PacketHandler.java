@@ -1,6 +1,7 @@
 package client;
 
 import client.gui.screens.GameTableScreen;
+import client.gui.screens.LobbyScreen;
 import client.gui.screens.LoginScreen;
 import client.gui.screens.RegisterScreen;
 import packets.client.connection.DisconnectPlayerPacket;
@@ -21,6 +22,7 @@ public class PacketHandler
 {
     private LoginScreen login;
     private RegisterScreen register;
+    private LobbyScreen lobby;
     private GameTableScreen gameTable;
 
     public void setLoginScreen(LoginScreen login){
@@ -29,6 +31,10 @@ public class PacketHandler
 
     public void setRegisterScreen(RegisterScreen register){
         this.register = register;
+    }
+
+    public void setLobbyScreen(LobbyScreen lobby){
+        this.lobby = lobby;
     }
 
     public void setGameTableScreen(GameTableScreen gameTable){
