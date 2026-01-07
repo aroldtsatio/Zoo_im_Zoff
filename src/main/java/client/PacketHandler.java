@@ -15,9 +15,14 @@ import packets.server.ingame.TrickPacket;
 import packets.server.ingame.TurnPassedPacket;
 import shared.CardsOnTable;
 import shared.Deck;
+import javax.swing.*;
+import packets.server.connection.ConfirmConnectionPacket;
+import packets.server.connection.ConnectionErrorPacket;
+
 public class PacketHandler
 {
     public Gametable gametable;
+    public JFrame loginFrame;
 
     public void receivePacket(Object packet)
     {
@@ -29,7 +34,14 @@ public class PacketHandler
         else if(packet instanceof ConfirmConnectionPacket confirm)
         {
             System.out.println("connected successfully");
-            gametable.setPlayer(confirm.id);
+
+            if (gametable != null) {
+                gametable.setPlayer(confirm.id);
+                gametable.setVisible(true);
+                if (loginFrame != null) {
+                    loginFrame.dispose();
+                }
+            }
         }
         else if(packet instanceof DisconnectPlayerPacket disc)
         {

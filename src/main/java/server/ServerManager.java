@@ -70,6 +70,7 @@ public final class ServerManager {
 
     public static void main(String[] args)
     {
+        server.database.DatabaseManager.initialize(); //Datenbankk starten
         Server server = new Server(1234);
         server.startServer();
 
