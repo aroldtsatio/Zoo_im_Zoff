@@ -1,4 +1,4 @@
-package client.gui;
+package client.gui.panels;
 
 import java.awt.FlowLayout;
 import java.awt.event.ActionListener;

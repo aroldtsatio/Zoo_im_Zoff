@@ -24,8 +24,8 @@ import shared.CardsOnTable;
 import shared.GameRules;
 import client.Client;
 import client.game.PlayerHand;
-import client.gui.ButtonsPanel;
 import client.gui.NavigationController;
+import client.gui.panels.ButtonsPanel;
 
 import javax.management.loading.ClassLoaderRepository;
 import javax.swing.*;
