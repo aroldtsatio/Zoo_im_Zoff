@@ -1,8 +1,8 @@
 package client;
 
-import client.controller.GameListener;
 import client.gui.screens.GameTableScreen;
 import client.gui.screens.LoginScreen;
+import client.gui.screens.RegisterScreen;
 import packets.client.connection.DisconnectPlayerPacket;
 import packets.server.connection.ConfirmConnectionPacket;
 import packets.server.connection.ConnectPlayerPacket;
@@ -15,21 +15,19 @@ import packets.server.ingame.StartedNewStackPacket;
 import packets.server.ingame.TrickPacket;
 import packets.server.ingame.TurnPassedPacket;
 import shared.CardsOnTable;
-import shared.Deck;
-import javax.swing.*;
-import packets.server.connection.ConfirmConnectionPacket;
-import packets.server.connection.ConnectionErrorPacket;
 
 public class PacketHandler
 {
-    public Gametable gametable;
-    public JFrame loginFrame;
-
     private LoginScreen login;
+    private RegisterScreen register;
     private GameTableScreen gameTable;
 
     public void setLoginScreen(LoginScreen login){
         this.login = login;
+    }
+
+    public void setRegisterScreen(RegisterScreen register){
+        this.register = register;
     }
 
     public void setGameTableScreen(GameTableScreen gameTable){
@@ -46,15 +44,9 @@ public class PacketHandler
         else if(packet instanceof ConfirmConnectionPacket confirm)
         {
             gameTable.setPlayer(confirm.name);
+            login.onConnect();
+            register.onConnect();
             System.out.println("connected successfully");
-
-            if (gametable != null) {
-                gametable.setPlayer(confirm.id);
-                gametable.setVisible(true);
-                if (loginFrame != null) {
-                    loginFrame.dispose();
-                }
-            }
         }
         else if(packet instanceof DisconnectPlayerPacket disc)
         {
@@ -62,6 +54,9 @@ public class PacketHandler
         }
         else if(packet instanceof ConnectionErrorPacket err){
             System.out.println(err.error);
+            // TODO: (@Daniel) handle error
+            // login.onError();
+            // register.onError();
         }
         else if(packet instanceof InitialHandPacket initialHandPacket){
             gameTable.initCards(initialHandPacket.cards);

@@ -9,6 +9,7 @@ import client.Client;
 import client.PacketHandler;
 import client.gui.screens.GameTableScreen;
 import client.gui.screens.LoginScreen;
+import client.gui.screens.RegisterScreen;
 
 public class GameWindow implements NavigationController{
     private JFrame frame;
@@ -38,10 +39,12 @@ public class GameWindow implements NavigationController{
 
     private void createScreens() {
         LoginScreen login = new LoginScreen(this, this.client);
+        RegisterScreen register = new RegisterScreen(this, this.client);
         GameTableScreen gameTable = new GameTableScreen(this, client, 4); 
 
 
         rootPanel.add(login , ScreenID.LOGIN.name());
+        rootPanel.add(register , ScreenID.REGISTER.name());
         // rootPanel.add(new LobbyScreen(this, client), ScreenID.LOBBY);
         rootPanel.add(gameTable, ScreenID.GAMETABLE.name());
 
@@ -49,6 +52,7 @@ public class GameWindow implements NavigationController{
         PacketHandler handler = this.client.getPacketHandler();
 
         handler.setLoginScreen(login);
+        handler.setRegisterScreen(register);
         handler.setGameTableScreen(gameTable);
     }
 }

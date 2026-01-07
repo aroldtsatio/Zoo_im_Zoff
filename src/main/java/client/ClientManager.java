@@ -22,9 +22,8 @@ public class ClientManager{
         
         SwingUtilities.invokeLater(() -> {
             this.window = new GameWindow(client);
+            window.showScreen(ScreenID.LOGIN);
         });
-
-        window.showScreen(ScreenID.LOGIN);
     }
 
     public static void main(String[] args) {

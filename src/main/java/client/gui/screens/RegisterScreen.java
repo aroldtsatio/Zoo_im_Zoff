@@ -129,4 +129,8 @@ public class RegisterScreen extends GameScreen{
         b.setPreferredSize(new Dimension(100, 36));
         return b;
     } 
+
+    public void onConnect() {
+        controller.showScreen(ScreenID.GAMETABLE);
+    }
 }

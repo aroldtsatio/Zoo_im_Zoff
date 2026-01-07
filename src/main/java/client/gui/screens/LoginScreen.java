@@ -196,4 +196,8 @@ public class LoginScreen extends GameScreen {
             g2.dispose();
         }
     }
+
+    public void onConnect() {
+        controller.showScreen(ScreenID.GAMETABLE);
+    }
 }
