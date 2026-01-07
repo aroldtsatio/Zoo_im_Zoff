@@ -9,6 +9,7 @@
 - A game can be started and the Cards are dealt.
 - You can see the Hand that was dealt to you.
 - The Cards have properties like Name & enemies, by which they can be beaten.
+- The Client can register and login to his account.
 
 ## In Progress
 
