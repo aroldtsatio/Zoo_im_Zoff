@@ -41,3 +41,6 @@ bin/
 
 ### Maven ###
 target/
+
+### Users ###
+/users.db
