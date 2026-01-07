@@ -25,10 +25,12 @@ import shared.GameRules;
 import client.Client;
 import client.game.PlayerHand;
 import client.gui.NavigationController;
+import client.gui.UIConfig;
 import client.gui.panels.ButtonsPanel;
 
 import javax.management.loading.ClassLoaderRepository;
 import javax.swing.*;
+import javax.swing.border.EmptyBorder;
 
 import java.awt.*;
 import java.awt.event.ActionEvent;
@@ -66,15 +68,15 @@ public class GameTableScreen extends GameScreen {
     }
 
     public void openUI() {
-        UIManager.put("Button.background", new Color(190, 200, 210));
-        UIManager.put("Panel.background", new Color(230, 235, 240));
-        UIManager.put("Label.background", new Font("Arial", Font.BOLD, 240));
+        this.setLayout(new BorderLayout());
+
+        GradientPanel background = new GradientPanel(UIConfig.PRIMARY_BLUE, UIConfig.ACCENT_BLUE);
+        background.setLayout(new BorderLayout());
+        this.add(background, BorderLayout.CENTER);
 
         createMainArea();
         createPlayerHandPanel();
         createOpponentPanels();
-
-        setBackground(Color.GREEN);
     }
 
     private void createMainArea() {
@@ -86,10 +88,10 @@ public class GameTableScreen extends GameScreen {
     }
 
     private void createPlayerHandPanel() {
-        playerHandPanel = new JPanel();
-        playerHandPanel.setBackground(Color.WHITE);
+        playerHandPanel = new JPanel(new BorderLayout());
+        playerHandPanel.setBackground(new Color(0, 0, 0, 60));
         playerHandPanel.setPreferredSize(new Dimension(1200, 600));
-        playerHandPanel.setLayout(new BorderLayout());
+        playerHandPanel.setBorder(new EmptyBorder(10, 20, 10, 20));
 
         this.initButtons();
 
