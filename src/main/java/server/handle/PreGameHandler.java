@@ -34,10 +34,13 @@ public class PreGameHandler {
         else if (preGamePacket instanceof JoinLobbyPacket joinPacket){
             System.out.println("player " + player.getName() + " wants to join lobby " + joinPacket.lobbyId);
             if (!ServerManager.isValidSession(joinPacket.lobbyId)){
+                System.out.println("player " + player.getName() + " wants to join invalid lobby " + joinPacket.lobbyId);
                 // TODO 
                 // send invalid lobby
             } else {
+                System.out.println("player " + player.getName() + " wants to join lobby " + joinPacket.lobbyId);
                 this.gameSession = ServerManager.getSession(joinPacket.lobbyId);
+                this.gameSession.addPlayer(player);
                 player.joinGame(this.gameSession);
 
                 player.notifyJoinedLobby(joinPacket.lobbyId);

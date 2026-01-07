@@ -71,7 +71,7 @@ public final class ServerManager {
     }
 
     public static ServerGameSession createGameSession() {
-        // incrementAndGet() is atomic: no two threads will ever get the same number
+        // incrementAndGet() is atomic: no two threads will never get the same number
         int gameSessionId = idGenerator.incrementAndGet();
         ServerGameSession gameSession = new ServerGameSession(gameSessionId);
         gameSessions.put(gameSessionId, gameSession);
@@ -80,7 +80,7 @@ public final class ServerManager {
     }
 
     public static boolean isValidSession(int gameSessionId){
-        return gameSessions.containsKey(gameSessionId) && gameSessions.get(gameSessionId).isGameStarted();
+        return gameSessions.containsKey(gameSessionId) && !gameSessions.get(gameSessionId).isGameStarted();
     }
 
     public static ServerGameSession getSession(int gameSessionId) {
