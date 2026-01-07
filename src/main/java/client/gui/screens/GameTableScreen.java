@@ -69,7 +69,6 @@ public class GameTableScreen extends GameScreen {
         setSize(1200,800);
         setLayout(new BorderLayout(10,10));
 
-        // getContentPane().setBackground(new Color(210, 225,240));
         UIManager.put("Button.background", new Color(190, 200, 210));
         UIManager.put("Panel.background", new Color(230, 235, 240));
         UIManager.put("Label.background", new Font("Arial", Font.BOLD, 240));
@@ -78,7 +77,7 @@ public class GameTableScreen extends GameScreen {
         createPlayerHandPanel();
         createOpponentPanels();
 
-        // getContentPane().setBackground(Color.GREEN);
+        setBackground(Color.GREEN);
     }
 
     private void createMainArea() {
