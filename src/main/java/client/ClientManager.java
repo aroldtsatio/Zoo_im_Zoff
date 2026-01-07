@@ -22,7 +22,13 @@ public class ClientManager{
         
         SwingUtilities.invokeLater(() -> {
             this.window = new GameWindow(client);
-            window.showScreen(ScreenID.LOGIN);
+            if (this.client.tryConnect()) {
+                window.showScreen(ScreenID.LOGIN);
+            } else {
+                // TODO
+                // create loading screen maybe
+                window.showScreen(ScreenID.LOGIN);
+            }
         });
     }
 

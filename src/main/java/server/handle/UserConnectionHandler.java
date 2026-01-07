@@ -7,6 +7,7 @@ import packets.shared.ConnectionPacket;
 import packets.client.connection.RegisterRequestPacket;
 import server.database.DatabaseManager;
 import packets.server.connection.ConfirmConnectionPacket;
+import packets.server.connection.ConfirmLoggingPacket;
 import packets.server.connection.ConnectionErrorPacket;
 
 import packets.client.connection.RequestConnectionPacket;
@@ -21,7 +22,12 @@ public class UserConnectionHandler {
     }
 
     public void handlePacket(ConnectionPacket connectionPacket){
-        if (connectionPacket instanceof LoginRequestPacket loginPacket) {
+        if (connectionPacket instanceof RequestConnectionPacket) {
+            System.out.println("Client with id " + player.getClientId() + " connected.");
+
+            ServerManager.send(player.getClientId(), new ConfirmConnectionPacket()); //hinzugefügt damit bestätigung an Cleint geschickt wird
+        } 
+        else if (connectionPacket instanceof LoginRequestPacket loginPacket) {
             String username = loginPacket.username;
             String password = loginPacket.password;
 
@@ -38,25 +44,11 @@ public class UserConnectionHandler {
                 ServerManager.gameSession.addPlayer(player);
                 player.joinGame(ServerManager.gameSession);
 
-                ServerManager.send(player.getClientId(), new ConfirmConnectionPacket(player.getClientId()));
+                ServerManager.send(player.getClientId(), new ConfirmLoggingPacket(player.getName()));
             } else {
-                System.out.println("Login failed for user:"+username);
-                ServerManager.send(player.getClientId(), new ConnectionErrorPacket("Invalid username orpassword."));
+                System.out.println("Login failed for user: " + username);
+                ServerManager.send(player.getClientId(), new ConnectionErrorPacket("Invalid username or password."));
             }
-        }
-        else if(connectionPacket instanceof RequestConnectionPacket requestConnectionPacket){
-            String playerName = requestConnectionPacket.name;
-
-            System.out.println("Client " +  playerName + " with id " + player.getClientId() + " joined the game."); 
-
-            player.loginWithName(playerName);
-            ServerManager.addPlayer(playerName, player);
-
-            // temp
-            ServerManager.gameSession.addPlayer(player);
-            player.joinGame(ServerManager.gameSession);
-
-            ServerManager.send(player.getClientId(), new ConfirmConnectionPacket(player.getClientId())); //hinzugefügt damit bestätigung an Cleint geschickt wird
         }
         else if(connectionPacket instanceof RegisterRequestPacket registerPacket){
             String username = registerPacket.username;
@@ -73,7 +65,7 @@ public class UserConnectionHandler {
                 ServerManager.gameSession.addPlayer(player);
                 player.joinGame(ServerManager.gameSession);
 
-                ServerManager.send(player.getClientId(), new ConfirmConnectionPacket(player.getClientId()));
+                ServerManager.send(player.getClientId(), new ConfirmLoggingPacket(player.getName()));
             } else {
                 System.out.println("Registration failed for: " + username + " (Username might exist)");
                 //Fehler an Client senden

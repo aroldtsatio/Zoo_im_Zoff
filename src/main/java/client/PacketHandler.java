@@ -5,6 +5,7 @@ import client.gui.screens.LoginScreen;
 import client.gui.screens.RegisterScreen;
 import packets.client.connection.DisconnectPlayerPacket;
 import packets.server.connection.ConfirmConnectionPacket;
+import packets.server.connection.ConfirmLoggingPacket;
 import packets.server.connection.ConnectPlayerPacket;
 import packets.server.connection.ConnectionErrorPacket;
 import packets.server.ingame.CardPlayedPacket;
@@ -43,9 +44,6 @@ public class PacketHandler
         }
         else if(packet instanceof ConfirmConnectionPacket confirm)
         {
-            gameTable.setPlayer(confirm.name);
-            login.onConnect();
-            register.onConnect();
             System.out.println("connected successfully");
         }
         else if(packet instanceof DisconnectPlayerPacket disc)
@@ -57,6 +55,12 @@ public class PacketHandler
             // TODO: (@Daniel) handle error
             // login.onError();
             // register.onError();
+        }
+        else if (packet instanceof ConfirmLoggingPacket confirm) {
+            gameTable.setPlayer(confirm.name);
+            login.onConnect();
+            register.onConnect();
+            System.out.println("joined game successfully");
         }
         else if(packet instanceof InitialHandPacket initialHandPacket){
             gameTable.initCards(initialHandPacket.cards);

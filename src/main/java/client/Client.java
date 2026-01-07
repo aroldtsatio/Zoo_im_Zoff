@@ -141,11 +141,10 @@ public class Client implements Runnable {
         }
     }
 
-    public boolean tryConnect(String username) {
+    public boolean tryConnect() {
         try {
             if (this.connect()) {
-                this.sendObject(new RequestConnectionPacket(username));
-                this.username = username;
+                this.sendObject(new RequestConnectionPacket());
                 return true;
             } else {
                 return false;
