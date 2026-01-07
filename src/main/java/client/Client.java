@@ -160,4 +160,37 @@ public class Client implements Runnable {
         return username;
     }
 
+    public boolean login(String username, String password) {
+        if (socket == null || socket.isClosed() || outStream == null) {
+            return false;
+        }
+
+        try {
+            LoginRequestPacket loginPacket = new LoginRequestPacket(username, password);
+            outStream.writeObject(loginPacket);
+            outStream.flush();
+            System.out.println("Login packet sent successfully.");
+            return true;
+        } catch (IOException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    public boolean register(String username, String password) {
+        if (socket == null || socket.isClosed() || outStream == null) {
+            return false;
+        }
+
+        try {
+            RegisterRequestPacket registerPacket = new RegisterRequestPacket(username, password);
+            outStream.writeObject(registerPacket);
+            outStream.flush();
+            System.out.println("Registration packet sent successfully.");
+            return true;
+        } catch (IOException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
 }

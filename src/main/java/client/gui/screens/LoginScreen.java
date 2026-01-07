@@ -17,12 +17,10 @@ import java.awt.RenderingHints;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
-import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
-import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 
 import client.Client;
@@ -140,8 +138,8 @@ public class LoginScreen extends GameScreen {
         }
 
         // Connect logic
-        if (client.tryConnect(username)) {
-            controller.showScreen(ScreenID.GAMETABLE);
+        if (client.login(username, password)) {
+            statusLabel.setText("Logging in ...");
         } else {
             statusLabel.setText("Verbindung zum Server fehlgeschlagen.");
         }
