@@ -23,17 +23,18 @@ public class ServerGameSession {
     private ServerPlayer currentPlayer;
     private final CardsOnTable currentCardsOnTable = new CardsOnTable(); 
     private int lastPlayedPlayerId;
-    private final int gameSessionsId;
+    private final int gameSessionId;
     
-    public ServerGameSession(int gameSessionsId){
-        this.gameSessionsId = gameSessionsId;
+    public ServerGameSession(int gameSessionId){
+        this.gameSessionId = gameSessionId;
     }
 
     public int getId() {
-        return this.gameSessionsId;
+        return this.gameSessionId;
     }
 
     public void addPlayer(ServerPlayer player){
+        System.out.println("lobby (" + this.gameSessionId + "): player " + player.getName() + " joined");
         playersInSession.put(player.getClientId(), player);
     }
 
