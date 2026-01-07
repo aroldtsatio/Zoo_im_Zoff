@@ -10,6 +10,8 @@ import packets.server.ingame.InitialHandPacket;
 import packets.server.ingame.InvalidCardPacket;
 import packets.server.ingame.StartedNewStackPacket;
 import packets.server.ingame.TurnPassedPacket;
+import packets.server.pregame.JoinedLobbyPacket;
+import packets.server.pregame.LobbyCreatedPacket;
 import server.networking.Client;
 import shared.CardsOnTable;
 import shared.Hand;
@@ -44,6 +46,14 @@ public class ServerPlayer {
 
     public void loginFailed(){
         this.client.send(new ConnectionErrorPacket("You need to login first or there were a problem logging in"));
+    }
+
+    public void notifyLobbyCreated(int lobbyId) {
+        this.client.send(new LobbyCreatedPacket(lobbyId));
+    }
+
+    public void notifyJoinedLobby(int lobbyId) {
+        this.client.send(new JoinedLobbyPacket(lobbyId));
     }
 
     public void joinGame(ServerGameSession gameSession){

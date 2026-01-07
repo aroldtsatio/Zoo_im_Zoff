@@ -25,10 +25,12 @@ import shared.GameRules;
 import client.Client;
 import client.game.PlayerHand;
 import client.gui.NavigationController;
+import client.gui.UIConfig;
 import client.gui.panels.ButtonsPanel;
 
 import javax.management.loading.ClassLoaderRepository;
 import javax.swing.*;
+import javax.swing.border.EmptyBorder;
 
 import java.awt.*;
 import java.awt.event.ActionEvent;
@@ -55,7 +57,8 @@ public class GameTableScreen extends GameScreen {
     private JPanel opponentPanels;  //andere Spieler
     private JPanel cardsTextPanel;
     private final ButtonsPanel buttonsPanel = new ButtonsPanel(new FlowLayout(FlowLayout.RIGHT));
-    private Object createOpponentPanels;
+    private int lobbyId;
+    private JLabel lobbyIdLabel;
 
     public GameTableScreen(NavigationController controller, Client client, int playerCount) {
         super(controller);
@@ -66,18 +69,15 @@ public class GameTableScreen extends GameScreen {
     }
 
     public void openUI() {
-        setSize(1200,800);
-        setLayout(new BorderLayout(10,10));
+        this.setLayout(new BorderLayout());
 
-        UIManager.put("Button.background", new Color(190, 200, 210));
-        UIManager.put("Panel.background", new Color(230, 235, 240));
-        UIManager.put("Label.background", new Font("Arial", Font.BOLD, 240));
+        GradientPanel background = new GradientPanel(UIConfig.PRIMARY_BLUE, UIConfig.ACCENT_BLUE);
+        background.setLayout(new BorderLayout());
+        this.add(background, BorderLayout.CENTER);
 
         createMainArea();
         createPlayerHandPanel();
         createOpponentPanels();
-
-        setBackground(Color.GREEN);
     }
 
     private void createMainArea() {
@@ -89,10 +89,10 @@ public class GameTableScreen extends GameScreen {
     }
 
     private void createPlayerHandPanel() {
-        playerHandPanel = new JPanel();
-        playerHandPanel.setBackground(Color.WHITE);
+        playerHandPanel = new JPanel(new BorderLayout());
+        playerHandPanel.setBackground(new Color(0, 0, 0, 60));
         playerHandPanel.setPreferredSize(new Dimension(1200, 600));
-        playerHandPanel.setLayout(new BorderLayout());
+        playerHandPanel.setBorder(new EmptyBorder(10, 20, 10, 20));
 
         this.initButtons();
 
@@ -151,6 +151,10 @@ public class GameTableScreen extends GameScreen {
         opponentPanels.setPreferredSize(new Dimension (1200, 100));
         opponentPanels.setLayout(new GridLayout(1,7, 10, 0));
 
+        this.lobbyIdLabel = new JLabel("Lobby ID: " + this.lobbyId);
+        this.lobbyIdLabel.setFont(UIConfig.MAIN_FONT);
+
+        opponentPanels.add(this.lobbyIdLabel);
         opponentPanels.add(new JLabel("The game has not started."));
 
         add(opponentPanels, BorderLayout.NORTH);
@@ -391,5 +395,13 @@ public class GameTableScreen extends GameScreen {
 
     public void setPlayer(String name){
         this.playerName = name;
+    }
+
+    public void onLobbyPacket(int lobbyId) {
+        this.lobbyId = lobbyId;
+
+        this.lobbyIdLabel.setText("Lobby ID: " + lobbyId);
+        this.opponentPanels.revalidate();
+        this.opponentPanels.repaint();
     }
 }

@@ -8,6 +8,7 @@ import javax.swing.JPanel;
 import client.Client;
 import client.PacketHandler;
 import client.gui.screens.GameTableScreen;
+import client.gui.screens.LobbyScreen;
 import client.gui.screens.LoginScreen;
 import client.gui.screens.RegisterScreen;
 
@@ -28,6 +29,7 @@ public class GameWindow implements NavigationController{
 
         frame.add(rootPanel);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setExtendedState(JFrame.MAXIMIZED_BOTH);
         frame.pack();
         frame.setVisible(true);
     }
@@ -40,12 +42,13 @@ public class GameWindow implements NavigationController{
     private void createScreens() {
         LoginScreen login = new LoginScreen(this, this.client);
         RegisterScreen register = new RegisterScreen(this, this.client);
+        LobbyScreen lobby = new LobbyScreen(this, this.client);
         GameTableScreen gameTable = new GameTableScreen(this, client, 4); 
 
 
         rootPanel.add(login , ScreenID.LOGIN.name());
         rootPanel.add(register , ScreenID.REGISTER.name());
-        // rootPanel.add(new LobbyScreen(this, client), ScreenID.LOBBY);
+        rootPanel.add(lobby, ScreenID.LOBBY.name());
         rootPanel.add(gameTable, ScreenID.GAMETABLE.name());
 
 
@@ -53,6 +56,7 @@ public class GameWindow implements NavigationController{
 
         handler.setLoginScreen(login);
         handler.setRegisterScreen(register);
+        handler.setLobbyScreen(lobby);
         handler.setGameTableScreen(gameTable);
     }
 }

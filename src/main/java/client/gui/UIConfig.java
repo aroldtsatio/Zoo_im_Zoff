@@ -23,13 +23,10 @@ public class UIConfig {
             UIManager.put("Component.arc", 12);
             UIManager.put("TextComponent.arc", 12);
         } catch (Exception e) {
-            System.err.println("ohne Flatlaf ausführen");
+            System.err.println("FlatLaf not found, using default theme.");
         }
 
         try {
-            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-            
-            // Apply the font to every possible Swing component
             FontUIResource fontResource = new FontUIResource(MAIN_FONT);
             Enumeration<Object> keys = UIManager.getDefaults().keys();
             
@@ -41,7 +38,7 @@ public class UIConfig {
                 }
             }
         } catch (Exception e) {
-            System.err.println("Could not set Global UI: " + e.getMessage());
+            System.err.println("Could not set Global Font: " + e.getMessage());
         }
     }
 }

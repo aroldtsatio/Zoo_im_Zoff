@@ -3,6 +3,7 @@ package server;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import packets.Packet;
 import server.model.ServerGameSession;
@@ -19,8 +20,9 @@ public final class ServerManager {
 
     private static int clientCounter = 0;
 
-    // HACK: temp, should be edited with lobbies
-    public static ServerGameSession gameSession;
+    private static final AtomicInteger idGenerator = new AtomicInteger(0);
+    private static final Map<Integer, ServerGameSession> gameSessions = new ConcurrentHashMap<>();
+    // public static ServerGameSession gameSession;
 
     public static int addClient(Client client){
         int clientId = clientCounter++;
@@ -68,14 +70,27 @@ public final class ServerManager {
         clients.get(clientId).send(packet);
     }
 
+    public static ServerGameSession createGameSession() {
+        // incrementAndGet() is atomic: no two threads will never get the same number
+        int gameSessionId = idGenerator.incrementAndGet();
+        ServerGameSession gameSession = new ServerGameSession(gameSessionId);
+        gameSessions.put(gameSessionId, gameSession);
+        System.out.println("lobby " + gameSessionId + " is created");
+        return gameSession;
+    }
+
+    public static boolean isValidSession(int gameSessionId){
+        return gameSessions.containsKey(gameSessionId) && !gameSessions.get(gameSessionId).isGameStarted();
+    }
+
+    public static ServerGameSession getSession(int gameSessionId) {
+        return gameSessions.get(gameSessionId);
+    }
+
     public static void main(String[] args)
     {
         server.database.DatabaseManager.initialize(); //Datenbankk starten
         Server server = new Server(1234);
         server.startServer();
-
-        // TODO: should be edited with lobbies
-        // maybe create a map of gamesessions?
-        gameSession = new ServerGameSession();
     }
 }

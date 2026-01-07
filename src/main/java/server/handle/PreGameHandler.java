@@ -9,6 +9,9 @@ import shared.Hand;
 
 import java.util.Map;
 
+import packets.client.pregame.CreateLobbyPacket;
+import packets.client.pregame.JoinLobbyPacket;
+
 public class PreGameHandler {
 
     private ServerPlayer player;
@@ -20,19 +23,36 @@ public class PreGameHandler {
     }
 
     public void handlePacket(PreGamePacket preGamePacket){
-        // TODO lobbys (Fede?)
-        // if (preGamePacket instanceof CreateServerPacket){
-        //      this.gameSession = ServerManager.createGameSession();
-        // }
-        // else if (preGamePacket instanceof JoinServerPacket){
+        if (preGamePacket instanceof CreateLobbyPacket){
+            this.gameSession = ServerManager.createGameSession();
 
-        // }
+            this.gameSession.addPlayer(player);
+            player.joinGame(this.gameSession);
+
+            player.notifyLobbyCreated(this.gameSession.getId());
+        }
+        else if (preGamePacket instanceof JoinLobbyPacket joinPacket){
+            System.out.println("player " + player.getName() + " wants to join lobby " + joinPacket.lobbyId);
+            if (!ServerManager.isValidSession(joinPacket.lobbyId)){
+                System.out.println("player " + player.getName() + " wants to join invalid lobby " + joinPacket.lobbyId);
+                // TODO 
+                // send invalid lobby
+            } else {
+                System.out.println("player " + player.getName() + " wants to join lobby " + joinPacket.lobbyId);
+                this.gameSession = ServerManager.getSession(joinPacket.lobbyId);
+                this.gameSession.addPlayer(player);
+                player.joinGame(this.gameSession);
+
+                player.notifyJoinedLobby(joinPacket.lobbyId);
+            }
+        }
         if (preGamePacket instanceof StartGamePacket startGamePacket){
+            if (this.gameSession == null) {
+                // TODO
+                return;
+            }
+
             System.out.println("Game has started.");
-
-            //temp
-            this.gameSession = ServerManager.gameSession;
-
 
             System.out.println("Starting game with " + this.gameSession.getPlayersCount() + " players");
             this.gameSession.startGame();

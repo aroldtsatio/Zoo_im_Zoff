@@ -1,6 +1,7 @@
 package client;
 
 import client.gui.screens.GameTableScreen;
+import client.gui.screens.LobbyScreen;
 import client.gui.screens.LoginScreen;
 import client.gui.screens.RegisterScreen;
 import packets.client.connection.DisconnectPlayerPacket;
@@ -15,12 +16,15 @@ import packets.server.ingame.InvalidCardPacket;
 import packets.server.ingame.StartedNewStackPacket;
 import packets.server.ingame.TrickPacket;
 import packets.server.ingame.TurnPassedPacket;
+import packets.server.pregame.JoinedLobbyPacket;
+import packets.server.pregame.LobbyCreatedPacket;
 import shared.CardsOnTable;
 
 public class PacketHandler
 {
     private LoginScreen login;
     private RegisterScreen register;
+    private LobbyScreen lobby;
     private GameTableScreen gameTable;
 
     public void setLoginScreen(LoginScreen login){
@@ -29,6 +33,10 @@ public class PacketHandler
 
     public void setRegisterScreen(RegisterScreen register){
         this.register = register;
+    }
+
+    public void setLobbyScreen(LobbyScreen lobby){
+        this.lobby = lobby;
     }
 
     public void setGameTableScreen(GameTableScreen gameTable){
@@ -61,6 +69,14 @@ public class PacketHandler
             login.onConnect();
             register.onConnect();
             System.out.println("joined game successfully");
+        }
+        else if(packet instanceof LobbyCreatedPacket lobbyPacket) {
+            this.lobby.onLobbyPacket(lobbyPacket.lobbyId);
+            this.gameTable.onLobbyPacket(lobbyPacket.lobbyId);
+        }
+        else if (packet instanceof JoinedLobbyPacket lobbyPacket) {
+            this.lobby.onLobbyPacket(lobbyPacket.lobbyId);
+            this.gameTable.onLobbyPacket(lobbyPacket.lobbyId);
         }
         else if(packet instanceof InitialHandPacket initialHandPacket){
             gameTable.initCards(initialHandPacket.cards);

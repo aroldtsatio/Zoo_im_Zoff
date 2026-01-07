@@ -2,17 +2,11 @@ package client.gui.screens;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Cursor;
-import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
-import java.awt.GradientPaint;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
-import java.awt.RenderingHints;
 
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -39,10 +33,7 @@ public class LoginScreen extends GameScreen {
         // 1. Setup the main layout of this Screen (The Background)
         this.setLayout(new BorderLayout());
         
-        GradientPanel background = new GradientPanel(
-                new Color(18, 42, 120),
-                new Color(52, 98, 170)
-        );
+        GradientPanel background = new GradientPanel(UIConfig.PRIMARY_BLUE, UIConfig.ACCENT_BLUE);
         background.setLayout(new GridBagLayout());
         background.setBorder(new EmptyBorder(20, 20, 20, 20));
 
@@ -54,7 +45,7 @@ public class LoginScreen extends GameScreen {
         // Header Section
         JLabel title = new JLabel("Anmelden");
         title.setFont(UIConfig.TITLE_FONT);
-        title.setForeground(new Color(20, 28, 35));
+        title.setForeground(UIConfig.TEXT_DARK);
 
         JLabel subtitle = new JLabel("Willkommen bei Zoff im Zoo!");
         subtitle.setFont(new Font("Segoe UI", Font.PLAIN, 12));
@@ -92,13 +83,13 @@ public class LoginScreen extends GameScreen {
         statusLabel.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         statusLabel.setForeground(new Color(170, 0, 0));
 
-        JButton loginButton = primaryButton("Login", UIConfig.MAIN_FONT);
-        JButton registerButton = secondaryButton("Registrieren", UIConfig.MAIN_FONT);
-        JButton cancelButton = secondaryButton("Beenden", UIConfig.MAIN_FONT);
+        JButton loginButton = primaryButton("Login");
+        JButton registerButton = secondaryButton("Registrieren");
+        JButton exitButton = secondaryButton("Beenden");
 
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         buttons.setOpaque(false);
-        buttons.add(cancelButton);
+        buttons.add(exitButton);
         buttons.add(registerButton);
         buttons.add(loginButton);
 
@@ -117,7 +108,7 @@ public class LoginScreen extends GameScreen {
         this.add(background, BorderLayout.CENTER);
 
         // 5. Action Listeners
-        cancelButton.addActionListener(e -> System.exit(0));
+        exitButton.addActionListener(e -> System.exit(0));
         
         registerButton.addActionListener(e -> {
             this.controller.showScreen(ScreenID.REGISTER);
@@ -137,67 +128,22 @@ public class LoginScreen extends GameScreen {
             return;
         }
 
-        // Connect logic
         if (client.login(username, password)) {
-            statusLabel.setText("Logging in ...");
+            statusLabel.setText("Verbindung wird hergestellt...");
+            
+            // Wait 1 second for visual feedback, then switch (MVP Logic)
+            // Timer timer = new Timer(1000, e -> {
+            //     controller.showScreen(ScreenID.GAMETABLE);
+            // });
+            // timer.setRepeats(false);
+            // timer.start();
+            
         } else {
             statusLabel.setText("Verbindung zum Server fehlgeschlagen.");
         }
     }
 
-    private static JLabel createLabel(String text, Font font) {
-        JLabel l = new JLabel(text);
-        l.setFont(font);
-        l.setForeground(new Color(45, 55, 65));
-        return l;
-    }
-
-    // Helper methods for Buttons
-    private static JButton primaryButton(String text, Font font) {
-        JButton b = new JButton(text);
-        b.setFont(font);
-        b.putClientProperty("JButton.buttonType", "roundRect");
-        b.setBackground(new Color(35, 125, 220));
-        b.setForeground(Color.WHITE);
-        b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        b.setPreferredSize(new Dimension(140, 36));
-        return b;
-    }
-
-    private static JButton secondaryButton(String text, Font font) {
-        JButton b = new JButton(text);
-        b.setFont(font);
-        b.putClientProperty("JButton.buttonType", "roundRect");
-        b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        b.setPreferredSize(new Dimension(140, 36));
-        return b;
-    }
-
-    // --- Static Inner Classes ---
-    static class GradientPanel extends JPanel {
-        private final Color top, bottom;
-        GradientPanel(Color top, Color bottom) { this.top = top; this.bottom = bottom; }
-        @Override protected void paintComponent(Graphics g) {
-            Graphics2D g2 = (Graphics2D) g.create();
-            g2.setPaint(new GradientPaint(0, 0, top, 0, getHeight(), bottom));
-            g2.fillRect(0, 0, getWidth(), getHeight());
-            g2.dispose();
-        }
-    }
-
-    static class RoundedPanel extends JPanel {
-        private final int radius; private final Color fill;
-        RoundedPanel(int radius, Color fill) { this.radius = radius; this.fill = fill; setOpaque(false); }
-        @Override protected void paintComponent(Graphics g) {
-            Graphics2D g2 = (Graphics2D) g.create();
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setColor(fill);
-            g2.fillRoundRect(0, 0, getWidth(), getHeight(), radius, radius);
-            g2.dispose();
-        }
-    }
-
     public void onConnect() {
-        controller.showScreen(ScreenID.GAMETABLE);
+        controller.showScreen(ScreenID.LOBBY);
     }
 }

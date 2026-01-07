@@ -18,24 +18,34 @@ public class ServerGameSession {
     private Map<Integer, Hand> playerHands = new ConcurrentHashMap<>();
     private ArrayList<Integer> playerIds = new ArrayList<>(); // used for turn taking
 
+    private boolean gameStarted = false;
     private int currentPlayerId;
     private int currentPlayerIndex;
     private ServerPlayer currentPlayer;
     private final CardsOnTable currentCardsOnTable = new CardsOnTable(); 
     private int lastPlayedPlayerId;
+    private final int gameSessionId;
     
-    // TODO should be handled with lobbys
-    // public ServerGameSession(int playerHostId){
-    //     this.playerHostId = playerHostId;
-    // }
+    public ServerGameSession(int gameSessionId){
+        this.gameSessionId = gameSessionId;
+    }
+
+    public int getId() {
+        return this.gameSessionId;
+    }
 
     public void addPlayer(ServerPlayer player){
+        System.out.println("lobby (" + this.gameSessionId + "): player " + player.getName() + " joined");
         playersInSession.put(player.getClientId(), player);
     }
 
     // Stream is more efficient
     public Stream<ServerPlayer> getPlayersInSession(){
         return playersInSession.values().stream();
+    }
+
+    public boolean isGameStarted() {
+        return gameStarted;
     }
 
     public void startGame(){
@@ -54,6 +64,8 @@ public class ServerGameSession {
         this.currentPlayerIndex = 0;
         this.currentPlayerId = playerIds.get(this.currentPlayerIndex);
         this.currentPlayer = this.playersInSession.get(this.currentPlayerId);
+
+        this.gameStarted = true;
     }
 
     public InGameHandler getInGameHandler(){
