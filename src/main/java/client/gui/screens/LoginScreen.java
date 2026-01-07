@@ -1,4 +1,4 @@
-package client.gui;
+package client.gui.screens;
 
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
@@ -11,6 +11,8 @@ import javax.swing.JPanel;
 import javax.swing.JTextField;
 
 import client.Client;
+import client.gui.NavigationController;
+import client.gui.ScreenID;
 
 public class LoginScreen extends GameScreen{
     private final JTextField nameField;

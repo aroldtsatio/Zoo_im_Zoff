@@ -7,6 +7,8 @@ import javax.swing.JPanel;
 
 import client.Client;
 import client.PacketHandler;
+import client.gui.screens.GameTableScreen;
+import client.gui.screens.LoginScreen;
 
 public class GameWindow implements NavigationController{
     private JFrame frame;

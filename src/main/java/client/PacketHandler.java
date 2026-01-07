@@ -1,8 +1,8 @@
 package client;
 
 import client.controller.GameListener;
-import client.gui.GameTableScreen;
-import client.gui.LoginScreen;
+import client.gui.screens.GameTableScreen;
+import client.gui.screens.LoginScreen;
 import packets.client.connection.DisconnectPlayerPacket;
 import packets.server.connection.ConfirmConnectionPacket;
 import packets.server.connection.ConnectPlayerPacket;
