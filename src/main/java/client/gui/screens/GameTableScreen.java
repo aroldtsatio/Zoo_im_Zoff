@@ -393,7 +393,7 @@ public class GameTableScreen extends GameScreen {
         this.playerName = name;
     }
 
-    public void onLobbyCreated(int lobbyId) {
+    public void onLobbyPacket(int lobbyId) {
         this.lobbyId = lobbyId;
     }
 }

@@ -19,6 +19,7 @@ import client.gui.NavigationController;
 import client.gui.ScreenID;
 import client.gui.UIConfig;
 import packets.client.pregame.CreateLobbyPacket;
+import packets.client.pregame.JoinLobbyPacket;
 
 public class LobbyScreen extends GameScreen{
     
@@ -79,14 +80,29 @@ private final JTextField joinCodeField;
 
         joinButton.addActionListener(e -> {
             String code = joinCodeField.getText().trim();
-            if (!code.isEmpty()) {
-                System.out.println("Joining Lobby: " + code);
-                // client.sendObject(new JoinLobbyPacket(code));
+            if (this.isInteger(code)) {
+                int lobbyId = Integer.parseInt(code);
+                System.out.println("Joining Lobby: " + lobbyId);
+                client.sendObject(new JoinLobbyPacket(lobbyId));
+            } else {
+                // TODO
             }
         });
     }
+
+    private boolean isInteger(String str) {
+        if (str == null || str.isEmpty()) {
+            return false;
+        }
+        try {
+            Integer.parseInt(str);
+            return true;
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
     
-    public void onLobbyCreated(int lobbyId) {
+    public void onLobbyPacket(int lobbyId) {
         controller.showScreen(ScreenID.GAMETABLE);
     }
 }

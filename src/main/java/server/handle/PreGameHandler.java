@@ -10,6 +10,7 @@ import shared.Hand;
 import java.util.Map;
 
 import packets.client.pregame.CreateLobbyPacket;
+import packets.client.pregame.JoinLobbyPacket;
 
 public class PreGameHandler {
 
@@ -30,9 +31,18 @@ public class PreGameHandler {
 
             player.notifyLobbyCreated(this.gameSession.getId());
         }
-        // else if (preGamePacket instanceof JoinServerPacket){
+        else if (preGamePacket instanceof JoinLobbyPacket joinPacket){
+            System.out.println("player " + player.getName() + " wants to join lobby " + joinPacket.lobbyId);
+            if (!ServerManager.isValidSession(joinPacket.lobbyId)){
+                // TODO 
+                // send invalid lobby
+            } else {
+                this.gameSession = ServerManager.getSession(joinPacket.lobbyId);
+                player.joinGame(this.gameSession);
 
-        // }
+                player.notifyJoinedLobby(joinPacket.lobbyId);
+            }
+        }
         if (preGamePacket instanceof StartGamePacket startGamePacket){
             if (this.gameSession == null) {
                 // TODO

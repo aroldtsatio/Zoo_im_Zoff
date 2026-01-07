@@ -79,6 +79,14 @@ public final class ServerManager {
         return gameSession;
     }
 
+    public static boolean isValidSession(int gameSessionId){
+        return gameSessions.containsKey(gameSessionId) && gameSessions.get(gameSessionId).isGameStarted();
+    }
+
+    public static ServerGameSession getSession(int gameSessionId) {
+        return gameSessions.get(gameSessionId);
+    }
+
     public static void main(String[] args)
     {
         server.database.DatabaseManager.initialize(); //Datenbankk starten

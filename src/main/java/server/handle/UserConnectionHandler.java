@@ -40,11 +40,6 @@ public class UserConnectionHandler {
                 System.out.println("Login successful for user:"+username);
                 player.loginWithName(username);
                 ServerManager.addPlayer(username, player);
-
-                // ServerManager.gameSession.addPlayer(player);
-                // player.joinGame(ServerManager.gameSession);
-
-                ServerManager.send(player.getClientId(), new ConfirmLoggingPacket(player.getName()));
             } else {
                 System.out.println("Login failed for user: " + username);
                 ServerManager.send(player.getClientId(), new ConnectionErrorPacket("Invalid username or password."));
@@ -62,10 +57,6 @@ public class UserConnectionHandler {
                 System.out.println("Registration successful for: " + username);
                 player.loginWithName(username);
                 ServerManager.addPlayer(username, player);
-                // ServerManager.gameSession.addPlayer(player);
-                // player.joinGame(ServerManager.gameSession);
-
-                ServerManager.send(player.getClientId(), new ConfirmLoggingPacket(player.getName()));
             } else {
                 System.out.println("Registration failed for: " + username + " (Username might exist)");
                 //Fehler an Client senden

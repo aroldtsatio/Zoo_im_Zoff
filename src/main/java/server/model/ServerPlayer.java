@@ -10,6 +10,7 @@ import packets.server.ingame.InitialHandPacket;
 import packets.server.ingame.InvalidCardPacket;
 import packets.server.ingame.StartedNewStackPacket;
 import packets.server.ingame.TurnPassedPacket;
+import packets.server.pregame.JoinedLobbyPacket;
 import packets.server.pregame.LobbyCreatedPacket;
 import server.networking.Client;
 import shared.CardsOnTable;
@@ -49,6 +50,10 @@ public class ServerPlayer {
 
     public void notifyLobbyCreated(int lobbyId) {
         this.client.send(new LobbyCreatedPacket(lobbyId));
+    }
+
+    public void notifyJoinedLobby(int lobbyId) {
+        this.client.send(new JoinedLobbyPacket(lobbyId));
     }
 
     public void joinGame(ServerGameSession gameSession){
