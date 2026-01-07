@@ -9,7 +9,8 @@
 - A game can be started and the Cards are dealt.
 - You can see the Hand that was dealt to you.
 - The Cards have properties like Name & enemies, by which they can be beaten.
-- The Client can register and login to his account.
+- The Player can register and login to his account.
+- The Player can create a lobby and join an existing one
 
 ## In Progress
 
@@ -17,7 +18,6 @@
 
 ## Future Plans:
 
-- allow multiple lobbies at once
 - calculate & display player score
 
 ## Future Maybes:
