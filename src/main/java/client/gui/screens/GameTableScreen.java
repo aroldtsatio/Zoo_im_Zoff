@@ -1,4 +1,4 @@
-package client;
+package client.gui.screens;
 
 
 import java.awt.BorderLayout;
@@ -22,9 +22,10 @@ import shared.Deck;
 import shared.Hand;
 import shared.CardsOnTable;
 import shared.GameRules;
-import client.gui.CardsPanel;
-import client.gui.ButtonsPanel;
+import client.Client;
 import client.game.PlayerHand;
+import client.gui.NavigationController;
+import client.gui.panels.ButtonsPanel;
 
 import javax.management.loading.ClassLoaderRepository;
 import javax.swing.*;
@@ -37,7 +38,7 @@ import java.awt.event.WindowEvent;
 import java.util.ArrayList;
 
 
-public class Gametable extends JFrame {
+public class GameTableScreen extends GameScreen {
     private Client  client;
     private int     playerCount;
     private PlayerHand    playerHand;
@@ -45,10 +46,8 @@ public class Gametable extends JFrame {
     private final Map<JButton, Card> playerCardsButtons = new LinkedHashMap<>();
     private final CardsOnTable selectedCards = new CardsOnTable();
     private final ArrayList<JButton> selectedCardsButtons = new ArrayList<>();
-    private int     activePlayerId;
     private String  activePlayerName;
     private boolean isActive = false;
-    private int     playerId;
     private String  playerName;
 
     private JPanel mainPanel;       //Hauptpanel
@@ -58,31 +57,18 @@ public class Gametable extends JFrame {
     private final ButtonsPanel buttonsPanel = new ButtonsPanel(new FlowLayout(FlowLayout.RIGHT));
     private Object createOpponentPanels;
 
-    public Gametable(Client client, String name, int playerCount) {
+    public GameTableScreen(NavigationController controller, Client client, int playerCount) {
+        super(controller);
         this.client      = client;
-        this.playerName  = name;
         this.playerCount = playerCount;
 
         openUI();
-
-        addWindowListener(new WindowAdapter() {
-            @Override
-            public void windowClosing(WindowEvent e) {
-                client.close();
-                System.exit(0);
-            }
-        });
-
-        client.getPacketHandler().gametable = this;
     }
 
     public void openUI() {
-        setTitle("Gametable von " + playerName);
         setSize(1200,800);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new BorderLayout(10,10));
 
-        getContentPane().setBackground(new Color(210, 225,240));
         UIManager.put("Button.background", new Color(190, 200, 210));
         UIManager.put("Panel.background", new Color(230, 235, 240));
         UIManager.put("Label.background", new Font("Arial", Font.BOLD, 240));
@@ -91,7 +77,7 @@ public class Gametable extends JFrame {
         createPlayerHandPanel();
         createOpponentPanels();
 
-        getContentPane().setBackground(Color.GREEN);
+        setBackground(Color.GREEN);
     }
 
     private void createMainArea() {
@@ -403,7 +389,7 @@ public class Gametable extends JFrame {
         );
     }
 
-    public void setPlayer(int id){
-        this.playerId   = id;
+    public void setPlayer(String name){
+        this.playerName = name;
     }
 }

@@ -2,7 +2,7 @@
 package server.model;
 
 import packets.server.ErrorPacket;
-import packets.server.connection.ConfirmConnectionPacket;
+import packets.server.connection.ConfirmLoggingPacket;
 import packets.server.connection.ConnectionErrorPacket;
 import packets.server.ingame.CardPlayedPacket;
 import packets.server.ingame.CurrentPlayerPacket;
@@ -39,7 +39,7 @@ public class ServerPlayer {
     public void loginWithName(String playerName){
         this.isConnected = true;
         this.playerName = playerName;
-        this.client.send(new ConfirmConnectionPacket(this.clientId));
+        this.client.send(new ConfirmLoggingPacket(this.playerName));
     }
 
     public void loginFailed(){
