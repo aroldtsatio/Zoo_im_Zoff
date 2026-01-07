@@ -169,28 +169,7 @@ public class Client implements Runnable {
         }
     }
 
-    public static void main(String[] args) {
-        try {
-            com.formdev.flatlaf.FlatLightLaf.setup();
-
-            UIManager.put("Button.arc", 12);
-            UIManager.put("Component.arc", 12);
-            UIManager.put("TextComponent.arc", 12);
-        } catch (Exception e) {
-            System.err.println("ohne Flatlaf ausführen");
-        }
-
-        SwingUtilities.invokeLater(() -> {
-            JFrame f = createLoginFrame(args);
-            f.setVisible(true);
-        });
-    }
-
     private static JFrame createLoginFrame(String[] args) {
-        JFrame frame = new JFrame("Zoff im Zoo – Login");
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setMinimumSize(new Dimension(520, 340));
-        frame.setLocationRelativeTo(null);
 
         Font baseFont = new Font("Segoe UI", Font.PLAIN, 14);
         Font titleFont = new Font("Segoe UI", Font.BOLD, 22);

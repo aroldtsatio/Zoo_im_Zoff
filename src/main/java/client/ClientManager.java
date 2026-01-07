@@ -1,7 +1,10 @@
 package client;
 
+import javax.swing.SwingUtilities;
+
 import client.gui.GameWindow;
 import client.gui.ScreenID;
+import client.gui.UIConfig;
 
 public class ClientManager{
     String[] args;
@@ -14,8 +17,12 @@ public class ClientManager{
         ClientConfig config = new ClientConfig(args);
         
         this.client = new Client(config);
+
+        UIConfig.setupGlobalUI();
         
-        this.window = new GameWindow(client); 
+        SwingUtilities.invokeLater(() -> {
+            this.window = new GameWindow(client);
+        });
 
         window.showScreen(ScreenID.LOGIN);
     }
