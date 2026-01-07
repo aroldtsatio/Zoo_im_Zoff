@@ -9,6 +9,8 @@ import shared.Hand;
 
 import java.util.Map;
 
+import packets.client.pregame.CreateLobbyPacket;
+
 public class PreGameHandler {
 
     private ServerPlayer player;
@@ -20,19 +22,24 @@ public class PreGameHandler {
     }
 
     public void handlePacket(PreGamePacket preGamePacket){
-        // TODO lobbys (Fede?)
-        // if (preGamePacket instanceof CreateServerPacket){
-        //      this.gameSession = ServerManager.createGameSession();
-        // }
+        if (preGamePacket instanceof CreateLobbyPacket){
+            this.gameSession = ServerManager.createGameSession();
+
+            this.gameSession.addPlayer(player);
+            player.joinGame(this.gameSession);
+
+            player.notifyLobbyCreated(this.gameSession.getId());
+        }
         // else if (preGamePacket instanceof JoinServerPacket){
 
         // }
         if (preGamePacket instanceof StartGamePacket startGamePacket){
+            if (this.gameSession == null) {
+                // TODO
+                return;
+            }
+
             System.out.println("Game has started.");
-
-            //temp
-            this.gameSession = ServerManager.gameSession;
-
 
             System.out.println("Starting game with " + this.gameSession.getPlayersCount() + " players");
             this.gameSession.startGame();

@@ -55,7 +55,7 @@ public class GameTableScreen extends GameScreen {
     private JPanel opponentPanels;  //andere Spieler
     private JPanel cardsTextPanel;
     private final ButtonsPanel buttonsPanel = new ButtonsPanel(new FlowLayout(FlowLayout.RIGHT));
-    private Object createOpponentPanels;
+    private int lobbyId;
 
     public GameTableScreen(NavigationController controller, Client client, int playerCount) {
         super(controller);
@@ -148,6 +148,7 @@ public class GameTableScreen extends GameScreen {
         opponentPanels.setPreferredSize(new Dimension (1200, 100));
         opponentPanels.setLayout(new GridLayout(1,7, 10, 0));
 
+        opponentPanels.add(new JLabel("Lobby ID: " + this.lobbyId));
         opponentPanels.add(new JLabel("The game has not started."));
 
         add(opponentPanels, BorderLayout.NORTH);
@@ -388,5 +389,9 @@ public class GameTableScreen extends GameScreen {
 
     public void setPlayer(String name){
         this.playerName = name;
+    }
+
+    public void onLobbyCreated(int lobbyId) {
+        this.lobbyId = lobbyId;
     }
 }

@@ -23,11 +23,15 @@ public class ServerGameSession {
     private ServerPlayer currentPlayer;
     private final CardsOnTable currentCardsOnTable = new CardsOnTable(); 
     private int lastPlayedPlayerId;
+    private final int gameSessionsId;
     
-    // TODO should be handled with lobbys
-    // public ServerGameSession(int playerHostId){
-    //     this.playerHostId = playerHostId;
-    // }
+    public ServerGameSession(int gameSessionsId){
+        this.gameSessionsId = gameSessionsId;
+    }
+
+    public int getId() {
+        return this.gameSessionsId;
+    }
 
     public void addPlayer(ServerPlayer player){
         playersInSession.put(player.getClientId(), player);

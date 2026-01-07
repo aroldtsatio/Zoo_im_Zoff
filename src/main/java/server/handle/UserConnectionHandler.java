@@ -41,8 +41,8 @@ public class UserConnectionHandler {
                 player.loginWithName(username);
                 ServerManager.addPlayer(username, player);
 
-                ServerManager.gameSession.addPlayer(player);
-                player.joinGame(ServerManager.gameSession);
+                // ServerManager.gameSession.addPlayer(player);
+                // player.joinGame(ServerManager.gameSession);
 
                 ServerManager.send(player.getClientId(), new ConfirmLoggingPacket(player.getName()));
             } else {
@@ -62,8 +62,8 @@ public class UserConnectionHandler {
                 System.out.println("Registration successful for: " + username);
                 player.loginWithName(username);
                 ServerManager.addPlayer(username, player);
-                ServerManager.gameSession.addPlayer(player);
-                player.joinGame(ServerManager.gameSession);
+                // ServerManager.gameSession.addPlayer(player);
+                // player.joinGame(ServerManager.gameSession);
 
                 ServerManager.send(player.getClientId(), new ConfirmLoggingPacket(player.getName()));
             } else {
