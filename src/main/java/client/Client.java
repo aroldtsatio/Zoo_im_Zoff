@@ -4,9 +4,19 @@ import packets.client.connection.DisconnectPlayerPacket;
 import packets.client.connection.LoginRequestPacket;
 import packets.client.connection.RegisterRequestPacket;
 
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
-import java.awt.*;
+import java.awt.Dimension;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Cursor;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GradientPaint;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+import java.awt.RenderingHints;
 import java.io.EOFException;
 import java.io.IOException;
 import java.io.ObjectInputStream;
@@ -14,6 +24,20 @@ import java.io.ObjectOutputStream;
 import java.net.ConnectException;
 import java.net.Socket;
 import java.net.SocketException;
+
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JDialog;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JPasswordField;
+import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
+import javax.swing.border.EmptyBorder;
 
 public class Client implements Runnable {
 
@@ -30,80 +54,114 @@ public class Client implements Runnable {
     private volatile boolean running = false;
     private int playerId;
 
-    public Client(String host, int port) {
-        this.host = host;
-        this.port = port;
+    public Client(String _host, int _port)
+    {
+        this.host = _host;
+        this.port = _port;
     }
 
-    public boolean connect() {
-        try {
+    public boolean connect()
+    {
+        try
+        {
             socket = new Socket(host, port);
             outStream = new ObjectOutputStream(socket.getOutputStream());
-            inStream = new ObjectInputStream(socket.getInputStream());
-
+            inStream  = new ObjectInputStream(socket.getInputStream());
             packetHandler = new PacketHandler();
-            new Thread(this, "client-listener").start();
-
+            new Thread(this).start();
             return true;
-        } catch (ConnectException e) {
+        }
+        catch(ConnectException e)
+        {
             System.out.println("Failed to establish server connection.");
             e.printStackTrace();
             return false;
-        } catch (IOException e) {
+        }
+        catch(IOException e)
+        {
             e.printStackTrace();
             return false;
         }
-    }
 
+    }
     public PacketHandler getPacketHandler() {
         return packetHandler;
+    }
+
+    public void close()
+    {
+        running = false;
+        DisconnectPlayerPacket packet = new DisconnectPlayerPacket(playerId);
+        if(this.socket != null && !socket.isClosed()) {
+            sendObject(packet);
+        }
+
+        try{
+            if(inStream != null) inStream.close();
+        } catch(IOException ignored) {}
+
+        try{
+            if(outStream != null) outStream.close();
+        } catch(IOException ignored) {}
+
+        try{
+            if(socket != null && !socket.isClosed()) socket.close();
+        } catch(IOException ignored){};
     }
 
     public Object getLastReceivedMessage() {
         return lastReceivedMessage;
     }
 
-    public void close() {
-        running = false;
-
-        DisconnectPlayerPacket packet = new DisconnectPlayerPacket(playerId);
-        if (socket != null && !socket.isClosed()) {
-            sendObject(packet);
-        }
-
-        try { if (inStream != null) inStream.close(); } catch (IOException ignored) {}
-        try { if (outStream != null) outStream.close(); } catch (IOException ignored) {}
-        try { if (socket != null && !socket.isClosed()) socket.close(); } catch (IOException ignored) {}
-    }
-
-    public void sendObject(Object packet) {
-        try {
+    public void sendObject(Object packet)
+    {
+        try
+        {
             outStream.writeObject(packet);
             outStream.flush();
-        } catch (SocketException e) {
+        }
+        catch(SocketException e)
+        {
             System.out.println("could not send packet:");
             System.out.println(packet);
-        } catch (IOException e) {
+        }
+        catch(IOException e)
+        {
             e.printStackTrace();
         }
     }
 
     @Override
-    public void run() {
-        try {
+    public void run()
+    {
+        try
+        {
             running = true;
-            while (running) {
-                try {
+
+            while(running)
+            {
+                try
+                {
                     Object packet = inStream.readObject();
                     lastReceivedMessage = packet;
                     packetHandler.receivePacket(packet);
-                } catch (ClassNotFoundException e) {
+                }
+                catch(ClassNotFoundException e)
+                {
                     e.printStackTrace();
-                } catch (SocketException | EOFException e) {
+                }
+                catch(SocketException e)
+                {
+                    close();
+                }
+                catch(EOFException e)
+                {
                     close();
                 }
             }
-        } catch (IOException e) {
+        }
+        catch(IOException e)
+        {
             e.printStackTrace();
         }
     }
@@ -135,7 +193,8 @@ public class Client implements Runnable {
         Font titleFont = new Font("Segoe UI", Font.BOLD, 22);
 
         // Background gradient panel
-        GradientPanel background = new GradientPanel(
+        GradientPanel background;
+        background = new GradientPanel(
                 new Color(18, 42, 120),
                 new Color(52, 98, 170)
         );
@@ -390,10 +449,10 @@ public class Client implements Runnable {
                 return;
             }
 
-            Gametable gametable = new Gametable(client, username, 4);
+                Gametable gametable = new Gametable(client, username, 4);
             gametable.setVisible(false);
 
-            client.getPacketHandler().gametable = gametable;
+                client.getPacketHandler().gametable = gametable;
             client.getPacketHandler().loginFrame = loginFrame;
 
             if (isRegistering) {
@@ -451,7 +510,7 @@ public class Client implements Runnable {
             this.top = top;
             this.bottom = bottom;
             setOpaque(true);
-        }
+            }
 
 
         @Override
