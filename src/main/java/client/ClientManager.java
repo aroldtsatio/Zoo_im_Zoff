@@ -45,14 +45,27 @@ public class ClientManager{
         });
     }
 
-    public void debugGameTable() {
-        String player = "player1";
+    private void debugGameTable() {
+        String player = getNameFromSystemPropery();
         String password = "1234";
         this.client.register(player, password);
         this.client.login(player, password);
-        this.client.sendObject(new CreateLobbyPacket());
-        this.window.showScreen(ScreenID.GAMETABLE);
+        if (player.equals("player1")) {
+            this.client.sendObject(new CreateLobbyPacket());
+            this.window.showScreen(ScreenID.GAMETABLE);
+        } else {
+            this.window.showScreen(ScreenID.LOBBY);
+        }
     }
+
+    private String getNameFromSystemPropery() {
+        String name = System.getProperty("clientName");
+        if (name == null) {
+            return "player1";
+        } else {
+            return name;
+        }
+    } 
 
     public static void main(String[] args) {
         // FlatDarkLaf.setup();
