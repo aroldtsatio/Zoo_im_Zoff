@@ -142,11 +142,6 @@ public class GameTableScreen extends GameScreen {
         this.createCards();
     }
 
-    private void updateOpponentPanels(){
-        this.gameHeaderPanel.updateActivePlayer(activePlayerName);
-        opponentPanels.add(new JLabel(activePlayerName + "'s turn."));
-    }
-
     public void initCards(ArrayList<Integer> cardsId) {
         this.buttonsPanel.hideButtons();
         this.buttonsPanel.showPlayCardsButton();
@@ -368,7 +363,7 @@ public class GameTableScreen extends GameScreen {
 
     public void setActivePlayer(String activePlayerName) {
         this.activePlayerName = activePlayerName;
-        this.updateOpponentPanels();
+        this.gameHeaderPanel.updateActivePlayer(activePlayerName);
         setIsActive(this.playerName.equals(this.activePlayerName));
     }
 
@@ -395,9 +390,6 @@ public class GameTableScreen extends GameScreen {
 
     public void onLobbyPacket(int lobbyId) {
         this.lobbyId = lobbyId;
-
-        this.lobbyIdLabel.setText("Lobby ID: " + lobbyId);
-        this.opponentPanels.revalidate();
-        this.opponentPanels.repaint();
+        this.gameHeaderPanel.updateLobbyId(lobbyId);
     }
 }
