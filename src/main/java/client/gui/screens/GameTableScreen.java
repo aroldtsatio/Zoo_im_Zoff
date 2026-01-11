@@ -52,12 +52,9 @@ public class GameTableScreen extends GameScreen {
 
     private JPanel mainPanel;       //Hauptpanel
     private JPanel playerHandPanel; //Panel der eigenen Hand ("issue: Es können nur die eigenen Karten gesehen werden")
-    private JPanel opponentPanels;  //andere Spieler
     private GameHeaderPanel gameHeaderPanel;
     private JPanel cardsPanel;
     private final ButtonsPanel buttonsPanel = new ButtonsPanel(new FlowLayout(FlowLayout.RIGHT));
-    private int lobbyId;
-    private JLabel lobbyIdLabel;
 
     public GameTableScreen(NavigationController controller, Client client, int playerCount) {
         super(controller);
@@ -389,7 +386,6 @@ public class GameTableScreen extends GameScreen {
     }
 
     public void onLobbyPacket(int lobbyId) {
-        this.lobbyId = lobbyId;
         this.gameHeaderPanel.updateLobbyId(lobbyId);
     }
 }

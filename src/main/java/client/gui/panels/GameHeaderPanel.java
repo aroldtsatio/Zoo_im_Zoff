@@ -31,19 +31,34 @@ public class GameHeaderPanel {
         this.lobbyIdLabel = new JLabel("Lobby ID: " + this.lobbyId);
         this.lobbyIdLabel.setFont(UIConfig.MAIN_FONT);
 
+        this.activePlayerLabel = new JLabel();
+        this.lobbyIdLabel.setFont(UIConfig.MAIN_FONT);
+
         this.gameStartedLabel = new JLabel("Das Spiel hat noch nicht angefangen");
         this.gameStartedLabel.setFont(UIConfig.MAIN_FONT);
 
         this.gameHeaderPanel.add(this.lobbyIdLabel);
+        this.gameHeaderPanel.add(this.activePlayerLabel);
+        // TODO
+        // make this at the right end of the game header
         this.gameHeaderPanel.add(this.gameStartedLabel);
 
         root.add(this.gameHeaderPanel, BorderLayout.NORTH);
     }
 
-    public void updateLobbyId(int lobbyId) {
-        this.lobbyIdLabel.setText("Lobby ID: " + lobbyId);
+    private void refresh() {
         this.gameHeaderPanel.revalidate();
         this.gameHeaderPanel.repaint();
+    }
+
+    public void updateLobbyId(int lobbyId) {
+        this.lobbyIdLabel.setText("Lobby ID: " + lobbyId);
+        this.refresh();
+    }
+
+    public void updateActivePlayer(String activePlayer) {
+        this.activePlayerLabel = new JLabel(activePlayer + "'s Zug");
+        this.refresh();
     }
 
     // Gemini
@@ -65,16 +80,12 @@ public class GameHeaderPanel {
         this.gameHeaderPanel.add(opponentCard);
 
         // 3. Refresh the UI to show the new player
-        this.gameHeaderPanel.revalidate();
-        this.gameHeaderPanel.repaint();
+        this.refresh();
     }
 
     public void onGameStart() {
         this.gameStartedLabel = new JLabel("TIMER");
-    }
-
-    public void updateActivePlayer(String activePlayer) {
-        // TODO
+        this.refresh();
     }
 
 }
