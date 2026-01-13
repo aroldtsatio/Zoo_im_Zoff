@@ -3,6 +3,7 @@ package server.model;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import server.handle.InGameHandler;
@@ -42,6 +43,10 @@ public class ServerGameSession {
     // Stream is more efficient
     public Stream<ServerPlayer> getPlayersInSession(){
         return playersInSession.values().stream();
+    }
+
+    public String[] getPlayerNames() {
+        return playersInSession.values().stream().map(player -> player.getName()).toArray(String[]::new);
     }
 
     public boolean isGameStarted() {
