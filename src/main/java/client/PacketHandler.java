@@ -18,6 +18,8 @@ import packets.server.ingame.TrickPacket;
 import packets.server.ingame.TurnPassedPacket;
 import packets.server.pregame.JoinedLobbyPacket;
 import packets.server.pregame.LobbyCreatedPacket;
+import packets.server.pregame.PlayerJoinedLobbyPacket;
+import packets.server.pregame.PlayersInLobbyPacket;
 import shared.CardsOnTable;
 
 public class PacketHandler
@@ -71,12 +73,18 @@ public class PacketHandler
             System.out.println("joined game successfully");
         }
         else if(packet instanceof LobbyCreatedPacket lobbyPacket) {
-            this.lobby.onLobbyPacket(lobbyPacket.lobbyId);
+            this.lobby.onLobbyPacket();
             this.gameTable.onLobbyPacket(lobbyPacket.lobbyId);
         }
         else if (packet instanceof JoinedLobbyPacket lobbyPacket) {
-            this.lobby.onLobbyPacket(lobbyPacket.lobbyId);
+            this.lobby.onLobbyPacket();
             this.gameTable.onLobbyPacket(lobbyPacket.lobbyId);
+        }
+        else if (packet instanceof PlayersInLobbyPacket playersPacket) {
+            this.gameTable.setPlayersInLobby(playersPacket.playerNames);
+        }
+        else if(packet instanceof PlayerJoinedLobbyPacket playerJoinedLobbyPacket) {
+            this.gameTable.onPlayerJoinedLobby(playerJoinedLobbyPacket.playerName);
         }
         else if(packet instanceof InitialHandPacket initialHandPacket){
             gameTable.initCards(initialHandPacket.cards);

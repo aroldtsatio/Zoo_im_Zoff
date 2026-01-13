@@ -31,6 +31,12 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.File;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.util.ArrayList;
+
+import client.gui.panels.GameHeaderPanel;
+
 
 public class GameTableScreen extends GameScreen {
     private Client     client;
@@ -46,11 +52,9 @@ public class GameTableScreen extends GameScreen {
 
     private JPanel mainPanel;       //Hauptpanel
     private JPanel playerHandPanel; //Panel der eigenen Hand ("issue: Es können nur die eigenen Karten gesehen werden")
-    private JPanel opponentPanels;  //andere Spieler
+    private GameHeaderPanel gameHeaderPanel;
     private JPanel cardsPanel;
     private final ButtonsPanel buttonsPanel = new ButtonsPanel(new FlowLayout(FlowLayout.RIGHT));
-    private int lobbyId;
-    private JLabel lobbyIdLabel;
 
     public GameTableScreen(NavigationController controller, Client client, int playerCount) {
         super(controller);
@@ -69,7 +73,7 @@ public class GameTableScreen extends GameScreen {
 
         createMainArea();
         createPlayerHandPanel();
-        createOpponentPanels();
+        gameHeaderPanel = new GameHeaderPanel(this);
     }
 
     private void createMainArea() {
@@ -135,31 +139,19 @@ public class GameTableScreen extends GameScreen {
         this.createCards();
     }
 
-    // TODO: actually show enemies with amount of cards in hand
-    // colour each enemy differently
-    private void createOpponentPanels() {
-        opponentPanels = new JPanel();
-        opponentPanels.setBackground(Color.WHITE);
-        opponentPanels.setPreferredSize(new Dimension (1200, 100));
-        opponentPanels.setLayout(new GridLayout(1, 7, 10, 0));
-
-        this.lobbyIdLabel = new JLabel("Lobby ID: " + this.lobbyId);
-        this.lobbyIdLabel.setFont(UIConfig.MAIN_FONT);
-
-        opponentPanels.add(this.lobbyIdLabel);
-        opponentPanels.add(new JLabel("The game has not started."));
-
-        add(opponentPanels, BorderLayout.NORTH);
+    public void onPlayerJoinedLobby(String playerName) {
+        this.gameHeaderPanel.addPlayer(playerName);
     }
 
-    private void updateOpponentPanels(){
-        opponentPanels.removeAll();
-        opponentPanels.add(new JLabel(activePlayerName + "'s turn."));
-        opponentPanels.revalidate();
-        opponentPanels.repaint();
+    public void setPlayersInLobby(String[] playerNames) {
+        for (String enemyName : playerNames) {
+            this.gameHeaderPanel.addPlayer(enemyName);
+        }
     }
 
     public void initCards(ArrayList<Integer> cardsId) {
+        this.gameHeaderPanel.onGameStart();
+
         this.buttonsPanel.hideButtons();
         this.buttonsPanel.showPlayCardsButton();
         this.buttonsPanel.showPassButton();
@@ -172,7 +164,7 @@ public class GameTableScreen extends GameScreen {
 
     // WIP: (@Fede): integrate painted card assets.
 
-    public void createCards() {
+    private void createCards() {
         cardsPanel.removeAll();
         this.playerCardsButtons.clear();
 
@@ -380,7 +372,7 @@ public class GameTableScreen extends GameScreen {
 
     public void setActivePlayer(String activePlayerName) {
         this.activePlayerName = activePlayerName;
-        this.updateOpponentPanels();
+        this.gameHeaderPanel.updateActivePlayer(activePlayerName);
         setIsActive(this.playerName.equals(this.activePlayerName));
     }
 
@@ -406,10 +398,6 @@ public class GameTableScreen extends GameScreen {
     }
 
     public void onLobbyPacket(int lobbyId) {
-        this.lobbyId = lobbyId;
-
-        this.lobbyIdLabel.setText("Lobby ID: " + lobbyId);
-        this.opponentPanels.revalidate();
-        this.opponentPanels.repaint();
+        this.gameHeaderPanel.updateLobbyId(lobbyId);
     }
 }

@@ -54,6 +54,16 @@ To connect the client to a server running on localhost, not remotely:
 java -jar ./target/Client-runnable.jar -l
 ```
 
+To debug the game table in the client:
+```shell
+java -DdebugScreen=gametable -jar ./target/Client-runnable.jar -l
+```
+
+To skip the login:
+```shell
+java -DdebugScreen=gametable -DclientName=playerA -jar ./target/Client-runnable.jar -l
+```
+
 There is also a bash script, so if on linux, simply run:
 ```shell
 ./run Client
