@@ -37,7 +37,6 @@ import java.util.ArrayList;
 
 import client.gui.panels.GameHeaderPanel;
 
-
 public class GameTableScreen extends GameScreen {
     private Client     client;
     private int        playerCount;
@@ -381,10 +380,30 @@ public class GameTableScreen extends GameScreen {
 
     private void updateMainPanel(){
         mainPanel.removeAll();
-        JLabel lbl = new JLabel(cardImages.get(cardsOnTable.getCard().getId()));
-        lbl.setLayout(new FlowLayout(FlowLayout.CENTER, 0, 0));
+        for(int i = 0; i < cardsOnTable.getNumCards(); ++i)
+        {
+            JLabel lbl = new JLabel(cardImages.get(cardsOnTable.getCard().getId()));
+            lbl.setLayout(new FlowLayout(FlowLayout.CENTER, 0, 0));
 
-        mainPanel.add(lbl);
+            mainPanel.add(lbl);
+        }
+
+        for(int i = 0; i < cardsOnTable.getNumMosquitos(); ++i)
+        {
+            JLabel lbl = new JLabel(cardImages.get(11));
+            lbl.setLayout(new FlowLayout(FlowLayout.CENTER, 0, 0));
+
+            mainPanel.add(lbl);
+        }
+
+        for(int i = 0; i < cardsOnTable.getNumChameleons(); ++i)
+        {
+            JLabel lbl = new JLabel(cardImages.get(12));
+            lbl.setLayout(new FlowLayout(FlowLayout.CENTER, 0, 0));
+
+            mainPanel.add(lbl);
+        }
+
         mainPanel.revalidate();
         mainPanel.repaint();
     }
