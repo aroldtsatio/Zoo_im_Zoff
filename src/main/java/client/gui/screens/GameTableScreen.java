@@ -1,16 +1,12 @@
 package client.gui.screens;
 
-
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -19,7 +15,6 @@ import packets.client.ingame.PlayCardsPacket;
 import packets.client.pregame.StartGamePacket;
 import shared.Card;
 import shared.Deck;
-import shared.Hand;
 import shared.CardsOnTable;
 import shared.GameRules;
 import client.Client;
@@ -28,34 +23,31 @@ import client.gui.NavigationController;
 import client.gui.UIConfig;
 import client.gui.panels.ButtonsPanel;
 
-import javax.management.loading.ClassLoaderRepository;
+import javax.imageio.ImageIO;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
-import java.util.ArrayList;
-
+import java.io.File;
 
 public class GameTableScreen extends GameScreen {
-    private Client  client;
-    private int     playerCount;
-    private PlayerHand    playerHand;
+    private Client     client;
+    private int        playerCount;
+    private PlayerHand playerHand;
+    private String     playerName;
+    private String     activePlayerName;
+    private boolean    isActive = false;
     private final CardsOnTable cardsOnTable = new CardsOnTable();
     private final Map<JButton, Card> playerCardsButtons = new LinkedHashMap<>();
     private final CardsOnTable selectedCards = new CardsOnTable();
     private final ArrayList<JButton> selectedCardsButtons = new ArrayList<>();
-    private String  activePlayerName;
-    private boolean isActive = false;
-    private String  playerName;
 
     private JPanel mainPanel;       //Hauptpanel
     private JPanel playerHandPanel; //Panel der eigenen Hand ("issue: Es können nur die eigenen Karten gesehen werden")
     private JPanel opponentPanels;  //andere Spieler
-    private JPanel cardsTextPanel;
+    private JPanel cardsPanel;
     private final ButtonsPanel buttonsPanel = new ButtonsPanel(new FlowLayout(FlowLayout.RIGHT));
     private int lobbyId;
     private JLabel lobbyIdLabel;
@@ -91,17 +83,17 @@ public class GameTableScreen extends GameScreen {
     private void createPlayerHandPanel() {
         playerHandPanel = new JPanel(new BorderLayout());
         playerHandPanel.setBackground(new Color(0, 0, 0, 60));
-        playerHandPanel.setPreferredSize(new Dimension(1200, 600));
+        playerHandPanel.setPreferredSize(new Dimension(1200, 800));
         playerHandPanel.setBorder(new EmptyBorder(10, 20, 10, 20));
 
         this.initButtons();
 
-        cardsTextPanel = new JPanel();
-        cardsTextPanel.setBackground(Color.WHITE);
-        cardsTextPanel.setLayout(new FlowLayout(FlowLayout.LEFT, 10, 10));
+        cardsPanel = new JPanel();
+        cardsPanel.setBackground(Color.WHITE);
+        cardsPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 0, 0));
 
         playerHandPanel.add(this.buttonsPanel, BorderLayout.NORTH);
-        playerHandPanel.add(cardsTextPanel, BorderLayout.CENTER);
+        playerHandPanel.add(cardsPanel, BorderLayout.CENTER);
 
         add(playerHandPanel, BorderLayout.SOUTH);
     }
@@ -116,7 +108,7 @@ public class GameTableScreen extends GameScreen {
         System.out.println("Starting Game");
         client.sendObject(new StartGamePacket(playerCount));
     }
- 
+
     private void passTurn(){
         System.out.println("Passing turn");
         client.sendObject(new PassRoundPacket());
@@ -149,7 +141,7 @@ public class GameTableScreen extends GameScreen {
         opponentPanels = new JPanel();
         opponentPanels.setBackground(Color.WHITE);
         opponentPanels.setPreferredSize(new Dimension (1200, 100));
-        opponentPanels.setLayout(new GridLayout(1,7, 10, 0));
+        opponentPanels.setLayout(new GridLayout(1, 7, 10, 0));
 
         this.lobbyIdLabel = new JLabel("Lobby ID: " + this.lobbyId);
         this.lobbyIdLabel.setFont(UIConfig.MAIN_FONT);
@@ -159,7 +151,7 @@ public class GameTableScreen extends GameScreen {
 
         add(opponentPanels, BorderLayout.NORTH);
     }
-    
+
     private void updateOpponentPanels(){
         opponentPanels.removeAll();
         opponentPanels.add(new JLabel(activePlayerName + "'s turn."));
@@ -174,35 +166,55 @@ public class GameTableScreen extends GameScreen {
         playerHand = new PlayerHand(cardsId);
         System.out.println("Cards received: " + playerHand.getCardsName());
 
-        cardsTextPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 10, 10));
-
+        cardsPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 10, 10));
         createCards();
     }
 
-    // TODO: (@Fede): integrate painted card assets.
+    // WIP: (@Fede): integrate painted card assets.
 
     public void createCards() {
-        cardsTextPanel.removeAll();
+        cardsPanel.removeAll();
         this.playerCardsButtons.clear();
-        for (int cardId : playerHand.getCards()) {
-            Card card = Deck.getCard(cardId);
 
-            JButton cardButton = new JButton(card.getName());
+        for(int cardId : playerHand.getCards())
+        {
+            Card card = Deck.getCard(cardId);
+            JButton cardButton = new JButton();
+            String path = "";
+            try
+            {
+                path = new java.io.File(".").getCanonicalPath();
+            }
+            catch(Exception e)
+            {
+                e.printStackTrace();
+            }
+
+            path += "/assets/" + cardId + "_downscaled.png";
+
+            try
+            {
+                Image cardImage = ImageIO.read(new File(path));
+                cardButton.setIcon(new ImageIcon(cardImage));
+            }
+            catch(Exception e)
+            {
+                System.out.println("could not load file from path: " + path);
+                cardButton.setText(card.getName());
+            }
+
+            cardsPanel.add(cardButton);
             this.playerCardsButtons.put(cardButton, card);
 
-            cardButton.setPreferredSize(new Dimension(120, 180));
-            cardButton.setFont(new Font("Arial", Font.BOLD, 14));
+            cardButton.setPreferredSize(new Dimension(175, 275));
             cardButton.setFocusPainted(false);
 
             cardButton.setBackground(new Color(240, 200, 100));
             cardButton.addActionListener(e -> shake(cardButton));
-
-            cardsTextPanel.add(cardButton);
         }
 
-        cardsTextPanel.revalidate();
-        cardsTextPanel.repaint();
-
+        cardsPanel.revalidate();
+        cardsPanel.repaint();
     }
 
     public void updateCards() {
@@ -215,7 +227,6 @@ public class GameTableScreen extends GameScreen {
             playableCardsList = new int[13];
         }
 
-
         if (this.isActive && GameRules.canPassTurn(this.cardsOnTable))
             this.buttonsPanel.enablePassButton();
         else
@@ -223,7 +234,7 @@ public class GameTableScreen extends GameScreen {
 
         if(GameRules.canPlayCard(this.cardsOnTable, this.selectedCards))
             this.buttonsPanel.enablePlayCardsButton();
-        else 
+        else
             this.buttonsPanel.disablePlayCardsButton();
 
         for (Map.Entry<JButton, Card> cardButtonEntry : playerCardsButtons.entrySet()) {
@@ -249,8 +260,6 @@ public class GameTableScreen extends GameScreen {
             }
         }
     }
-
-
 
     private void selectCard(JButton cardButton, Card card){
         if (!this.selectedCards.isEmpty()){
@@ -337,7 +346,6 @@ public class GameTableScreen extends GameScreen {
 
         timer.start();
     }
-
 
     // TODO: (@Daniel || @Arold): we need to show the last played card(s) on the table. (1 elephant, 2 shrimp, etc)
     public void cardWasPlayed(CardsOnTable cards) {
