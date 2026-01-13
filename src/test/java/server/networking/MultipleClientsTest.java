@@ -1,13 +1,12 @@
-
 package server.networking;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import client.Client;
+import client.ClientConfig;
 import server.ServerManager;
 
 public class MultipleClientsTest {
@@ -41,9 +40,9 @@ public class MultipleClientsTest {
 
     @Test
     public void connectAndSendMessageToManyClientsTest(){
-        Client client1 = new Client(host, port);
-        Client client2 = new Client(host, port);
-        Client client3 = new Client(host, port);
+        Client client1 = new Client(new ClientConfig(new String[] {"-l"}));
+        Client client2 = new Client(new ClientConfig(new String[] {"-l"}));
+        Client client3 = new Client(new ClientConfig(new String[] {"-l"}));
 
         client1.connect();
         client2.connect();

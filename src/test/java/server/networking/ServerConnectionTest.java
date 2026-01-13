@@ -1,16 +1,12 @@
-
 package server.networking;
-
-import java.io.IOException;
-import java.net.Socket;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import client.Client;
+import client.ClientConfig;
 import server.ServerManager;
 
 public class ServerConnectionTest {
@@ -44,7 +40,7 @@ public class ServerConnectionTest {
 
     @Test
     public void connectOneClientToServerTest(){
-        Client client1 = new Client("localhost", port);
+        Client client1 = new Client(new ClientConfig(new String[] {"-l"}));
         boolean isConnected = client1.connect();
         assertTrue(isConnected);
         client1.close();
@@ -52,9 +48,9 @@ public class ServerConnectionTest {
 
     @Test
     public void connectManyClientsToServerTest(){
-        Client client1 = new Client("localhost", port);
-        Client client2 = new Client("localhost", port);
-        Client client3 = new Client("localhost", port);
+        Client client1 = new Client(new ClientConfig(new String[] {"-l"}));
+        Client client2 = new Client(new ClientConfig(new String[] {"-l"}));
+        Client client3 = new Client(new ClientConfig(new String[] {"-l"}));
 
         assertTrue(client1.connect());
         assertTrue(client2.connect());
