@@ -43,6 +43,7 @@ public class GameTableScreen extends GameScreen {
     private final Map<JButton, Card> playerCardsButtons = new LinkedHashMap<>();
     private final CardsOnTable selectedCards = new CardsOnTable();
     private final ArrayList<JButton> selectedCardsButtons = new ArrayList<>();
+    private final ArrayList<ImageIcon> cardImages = new ArrayList<>();
 
     private JPanel mainPanel;       //Hauptpanel
     private JPanel playerHandPanel; //Panel der eigenen Hand ("issue: Es können nur die eigenen Karten gesehen werden")
@@ -72,7 +73,32 @@ public class GameTableScreen extends GameScreen {
         createOpponentPanels();
     }
 
-    private void createMainArea() {
+    private void createMainArea()
+    {
+        String path = "";
+        try
+        {
+            path = new java.io.File(".").getCanonicalPath();
+        }
+        catch(Exception e)
+        {
+            e.printStackTrace();
+        }
+
+        for(int cardId = 0; cardId < 13; ++cardId)
+        {
+            String cardPath = path + "/assets/" + cardId + "_downscaled.png";
+            try
+            {
+                cardImages.add(new ImageIcon(ImageIO.read(new File(cardPath))));
+            }
+            catch(Exception e)
+            {
+                System.out.println("could not load file from path: " + cardPath);
+                e.printStackTrace();
+            }
+        }
+
         mainPanel = new JPanel();
         mainPanel.setBackground(Color.LIGHT_GRAY);
         mainPanel.setPreferredSize(new Dimension(1200,100));
@@ -170,8 +196,6 @@ public class GameTableScreen extends GameScreen {
         createCards();
     }
 
-    // WIP: (@Fede): integrate painted card assets.
-
     public void createCards() {
         cardsPanel.removeAll();
         this.playerCardsButtons.clear();
@@ -180,27 +204,15 @@ public class GameTableScreen extends GameScreen {
         {
             Card card = Deck.getCard(cardId);
             JButton cardButton = new JButton();
-            String path = "";
-            try
-            {
-                path = new java.io.File(".").getCanonicalPath();
-            }
-            catch(Exception e)
-            {
-                e.printStackTrace();
-            }
-
-            path += "/assets/" + cardId + "_downscaled.png";
 
             try
             {
-                Image cardImage = ImageIO.read(new File(path));
-                cardButton.setIcon(new ImageIcon(cardImage));
+                cardButton.setIcon(cardImages.get(cardId));
             }
             catch(Exception e)
             {
-                System.out.println("could not load file from path: " + path);
                 cardButton.setText(card.getName());
+                e.printStackTrace();
             }
 
             cardsPanel.add(cardButton);
@@ -366,9 +378,8 @@ public class GameTableScreen extends GameScreen {
 
     private void updateMainPanel(){
         mainPanel.removeAll();
-        JLabel lbl = new JLabel(this.cardsOnTable.toString());
+        JLabel lbl = new JLabel(cardImages.get(cardsOnTable.getCard().getId()));
 
-        lbl.setFont(new Font("Arial", Font.BOLD, 24));
         mainPanel.add(lbl);
         mainPanel.revalidate();
         mainPanel.repaint();
