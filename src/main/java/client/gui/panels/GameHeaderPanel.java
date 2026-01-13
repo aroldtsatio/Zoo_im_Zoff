@@ -59,7 +59,9 @@ public class GameHeaderPanel {
     }
 
     public void updateActivePlayer(String activePlayer) {
-        this.activePlayerLabel = new JLabel(activePlayer + "'s Zug");
+        this.activePlayerLabel.setText(activePlayer + "'s Zug");
+        // TODO
+        // change the color of the active player maybe to new Color(144, 238, 144)
         this.refresh();
     }
 
@@ -67,13 +69,17 @@ public class GameHeaderPanel {
     public void addPlayer(String playerName) {
         System.out.println("adding " + playerName + " to the game header");
         JPanel opponentCard = new JPanel(new BorderLayout());
-        opponentCard.setBackground(new Color(40, 60, 150));
+        if (this.opponentsHand.isEmpty()) {
+            opponentCard.setBackground(new Color(255, 215, 0));
+        } else {
+            opponentCard.setBackground(new Color(173, 216, 230));
+        }
         opponentCard.setBorder(BorderFactory.createLineBorder(Color.BLACK, 2));
 
         // 2. Create the label to show the player's name and card count
         // Using HTML in JLabel allows for easy line breaks
         JLabel infoLabel = new JLabel("<html><center>" + playerName + "<br>Cards: 0</center></html>");
-        infoLabel.setForeground(Color.WHITE);
+        infoLabel.setForeground(Color.BLACK);
         infoLabel.setHorizontalAlignment(SwingConstants.CENTER);
         infoLabel.setFont(new Font("Arial", Font.BOLD, 12));
 
@@ -87,7 +93,7 @@ public class GameHeaderPanel {
     }
 
     public void onGameStart() {
-        this.gameStartedLabel = new JLabel("TIMER");
+        this.gameStartedLabel.setText("TIMER");
         this.refresh();
     }
 

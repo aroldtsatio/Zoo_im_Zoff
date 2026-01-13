@@ -164,7 +164,7 @@ public class GameTableScreen extends GameScreen {
 
     // WIP: (@Fede): integrate painted card assets.
 
-    public void createCards() {
+    private void createCards() {
         cardsPanel.removeAll();
         this.playerCardsButtons.clear();
 
