@@ -16,13 +16,15 @@ import client.gui.UIConfig;
 
 public class GameHeaderPanel {
     private final JPanel gameHeaderPanel;
-    private JLabel lobbyIdLabel;
+    private final JLabel lobbyIdLabel;
     private JLabel activePlayerLabel;
-    private ArrayList<JPanel> opponentsHand;
+    private final ArrayList<JPanel> opponentsHand;
     private JLabel gameStartedLabel;
     private String lobbyId;
 
     public GameHeaderPanel(JPanel root) {
+        this.opponentsHand = new ArrayList<>();
+
         this.gameHeaderPanel = new JPanel();
         this.gameHeaderPanel.setBackground(Color.WHITE);
         this.gameHeaderPanel.setPreferredSize(new Dimension (1200, 100));
@@ -63,6 +65,7 @@ public class GameHeaderPanel {
 
     // Gemini
     public void addPlayer(String playerName) {
+        System.out.println("adding " + playerName + " to the game header");
         JPanel opponentCard = new JPanel(new BorderLayout());
         opponentCard.setBackground(new Color(40, 60, 150));
         opponentCard.setBorder(BorderFactory.createLineBorder(Color.BLACK, 2));

@@ -139,6 +139,10 @@ public class GameTableScreen extends GameScreen {
         this.createCards();
     }
 
+    public void onPlayerJoinedLobby(String playerName) {
+        this.gameHeaderPanel.addPlayer(playerName);
+    }
+
     public void initCards(ArrayList<Integer> cardsId) {
         this.buttonsPanel.hideButtons();
         this.buttonsPanel.showPlayCardsButton();

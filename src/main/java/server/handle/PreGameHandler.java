@@ -41,6 +41,7 @@ public class PreGameHandler {
                 System.out.println("player " + player.getName() + " wants to join lobby " + joinPacket.lobbyId);
                 this.gameSession = ServerManager.getSession(joinPacket.lobbyId);
                 this.gameSession.addPlayer(player);
+                this.broadcastPlayerJoin(player.getName());
                 player.joinGame(this.gameSession);
 
                 player.notifyJoinedLobby(joinPacket.lobbyId);
@@ -63,13 +64,19 @@ public class PreGameHandler {
 
     }
 
-    public void broadcastGameStart(String currentPlayerName){
+    private void broadcastGameStart(String currentPlayerName){
         Map<Integer, Hand> hands = this.gameSession.getPlayerHands();
         this.gameSession.getPlayersInSession().forEach(player -> {
             player.dealCards(hands.get(player.getClientId())); 
             player.notifyCurrentTurn(currentPlayerName);
-            System.out.println("it's " + currentPlayerName + " turn");
         } );
+        System.out.println("it's " + currentPlayerName + " turn");
     }
 
+    private void broadcastPlayerJoin(String playerName) {
+        this.gameSession.getPlayersInSession().forEach(player -> {
+            player.notifyPlayerJoinedLobby(playerName);
+        } );
+
+    }
 }

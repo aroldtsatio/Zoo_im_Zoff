@@ -18,6 +18,7 @@ import packets.server.ingame.TrickPacket;
 import packets.server.ingame.TurnPassedPacket;
 import packets.server.pregame.JoinedLobbyPacket;
 import packets.server.pregame.LobbyCreatedPacket;
+import packets.server.pregame.PlayerJoinedLobbyPacket;
 import shared.CardsOnTable;
 
 public class PacketHandler
@@ -77,6 +78,9 @@ public class PacketHandler
         else if (packet instanceof JoinedLobbyPacket lobbyPacket) {
             this.lobby.onLobbyPacket(lobbyPacket.lobbyId);
             this.gameTable.onLobbyPacket(lobbyPacket.lobbyId);
+        }
+        else if(packet instanceof PlayerJoinedLobbyPacket playerJoinedLobbyPacket) {
+            this.gameTable.onPlayerJoinedLobby(playerJoinedLobbyPacket.playerName);
         }
         else if(packet instanceof InitialHandPacket initialHandPacket){
             gameTable.initCards(initialHandPacket.cards);
