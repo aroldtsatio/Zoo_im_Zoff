@@ -107,7 +107,7 @@
                             <configuration>
                                 <archive>
                                     <manifest>
-                                        <mainClass>client.Client</mainClass>
+                                        <mainClass>client.ClientManager</mainClass>
                                     </manifest>
                                 </archive>
                                 <descriptorRefs>
