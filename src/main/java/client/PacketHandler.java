@@ -62,9 +62,12 @@ public class PacketHandler
         }
         else if(packet instanceof ConnectionErrorPacket err){
             System.out.println(err.error);
-            // TODO: (@Daniel) handle error
-            // login.onError();
-            // register.onError();
+            if (login != null) {
+                login.displayError(err.error);
+            }
+            if (register != null) {
+                register.displayError(err.error);
+            }
         }
         else if (packet instanceof ConfirmLoggingPacket confirm) {
             gameTable.setPlayer(confirm.name);
