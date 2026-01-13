@@ -390,6 +390,7 @@ public class GameTableScreen extends GameScreen {
     private void updateMainPanel(){
         mainPanel.removeAll();
         JLabel lbl = new JLabel(cardImages.get(cardsOnTable.getCard().getId()));
+        lbl.setLayout(new FlowLayout(FlowLayout.CENTER, 0, 0));
 
         mainPanel.add(lbl);
         mainPanel.revalidate();
