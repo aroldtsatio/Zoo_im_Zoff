@@ -99,6 +99,16 @@ public class RegisterScreen extends GameScreen{
         String p1 = new String(pw1.getPassword());
         String p2 = new String(pw2.getPassword());
 
+        if (user.length() < 3 || user.length() > 16) {
+            statusLabel.setText("Benutzername soll 3-15 Zeichen haben.");
+            return;
+        }
+
+        if (p1.length() < 4) {
+            statusLabel.setText("Passwort soll mindestens 4 Zeichen haben.");
+            return;
+        }
+
         if (user.isEmpty() || p1.isEmpty()) {
             statusLabel.setText("Felder dürfen nicht leer sein.");
             return;
@@ -118,5 +128,12 @@ public class RegisterScreen extends GameScreen{
 
     public void onConnect() {
         controller.showScreen(ScreenID.LOBBY);
+    }
+
+    public void displayError(String message) {
+        //SwingUtilities.invokeLater() für richtigen Thread
+        javax.swing.SwingUtilities.invokeLater(() -> {
+            statusLabel.setText(message);
+        });
     }
 }

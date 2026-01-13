@@ -146,4 +146,11 @@ public class LoginScreen extends GameScreen {
     public void onConnect() {
         controller.showScreen(ScreenID.LOBBY);
     }
+
+    public void displayError(String message) {
+        //SwingUtilities.invokeLater() für richtigen Thread
+        javax.swing.SwingUtilities.invokeLater(() -> {
+            statusLabel.setText(message);
+        });
+    }
 }

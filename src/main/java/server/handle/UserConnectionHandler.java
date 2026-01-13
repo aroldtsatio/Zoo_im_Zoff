@@ -42,12 +42,17 @@ public class UserConnectionHandler {
                 ServerManager.addPlayer(username, player);
             } else {
                 System.out.println("Login failed for user: " + username);
-                ServerManager.send(player.getClientId(), new ConnectionErrorPacket("Invalid username or password."));
+                ServerManager.send(player.getClientId(), new ConnectionErrorPacket("Falscher Benutzername oder Passwort."));
             }
         }
         else if(connectionPacket instanceof RegisterRequestPacket registerPacket){
             String username = registerPacket.username;
             String password = registerPacket.password;
+
+            if (username.length() < 3 || username.length() > 16 || password.length()  < 4) {
+                ServerManager.send(player.getClientId(), new ConnectionErrorPacket("Falscher Benutzername oder Passwort."));
+                return;
+            }
 
             System.out.println("Processing registration for: " + username); //mehr oder weniger nur debug
 
@@ -60,7 +65,7 @@ public class UserConnectionHandler {
             } else {
                 System.out.println("Registration failed for: " + username + " (Username might exist)");
                 //Fehler an Client senden
-                ServerManager.send(player.getClientId(), new ConnectionErrorPacket("Username already taken or database error."));
+                ServerManager.send(player.getClientId(), new ConnectionErrorPacket("Nutzername existiert bereits oder Datenbank Error liegt vor."));
             }
         }
 
