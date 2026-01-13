@@ -1,11 +1,5 @@
 package client.gui.screens;
 
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.Font;
-import java.awt.GridLayout;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -115,25 +109,38 @@ public class GameTableScreen extends GameScreen {
 
         mainPanel = new JPanel();
         mainPanel.setBackground(Color.LIGHT_GRAY);
-        mainPanel.setPreferredSize(new Dimension(1200, 256));
+        mainPanel.setPreferredSize(new Dimension(1200, 500));
         mainPanel.add(new JLabel(cardImages.get(13)));
+        mainPanel.setBorder(new EmptyBorder(25, 0, 0, 0));
+        //TESTING:
         add(mainPanel, BorderLayout.CENTER);
     }
 
     private void createPlayerHandPanel() {
         playerHandPanel = new JPanel(new BorderLayout());
+
         playerHandPanel.setBackground(new Color(0, 0, 0, 60));
-        playerHandPanel.setPreferredSize(new Dimension(1200, 800));
+        playerHandPanel.setPreferredSize(new Dimension(1200, 600));
         playerHandPanel.setBorder(new EmptyBorder(10, 20, 10, 20));
 
         this.initButtons();
 
         cardsPanel = new JPanel();
         cardsPanel.setBackground(Color.WHITE);
-        cardsPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 0, 0));
+        // TODO: (@Fede): implement custom Layout that does the good bits of FlowLayout, while being scrollable
+        // cardsPanel.setLayout(new CustomWrapLayout());
+
+        JScrollPane scrollPane = new JScrollPane(cardsPanel);
+        scrollPane.setViewportView(cardsPanel);
+        scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+        scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+        cardsPanel.setAutoscrolls(true);
+
+        //TESTING:
 
         playerHandPanel.add(this.buttonsPanel, BorderLayout.NORTH);
         playerHandPanel.add(cardsPanel, BorderLayout.CENTER);
+        // playerHandPanel.add(scrollPane, BorderLayout.CENTER);
 
         add(playerHandPanel, BorderLayout.SOUTH);
     }
