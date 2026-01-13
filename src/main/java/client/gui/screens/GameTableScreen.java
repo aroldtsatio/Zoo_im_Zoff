@@ -143,7 +143,15 @@ public class GameTableScreen extends GameScreen {
         this.gameHeaderPanel.addPlayer(playerName);
     }
 
+    public void setPlayersInLobby(String[] playerNames) {
+        for (String enemyName : playerNames) {
+            this.gameHeaderPanel.addPlayer(enemyName);
+        }
+    }
+
     public void initCards(ArrayList<Integer> cardsId) {
+        this.gameHeaderPanel.onGameStart();
+
         this.buttonsPanel.hideButtons();
         this.buttonsPanel.showPlayCardsButton();
         this.buttonsPanel.showPassButton();

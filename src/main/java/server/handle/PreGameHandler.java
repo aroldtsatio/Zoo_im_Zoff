@@ -29,6 +29,7 @@ public class PreGameHandler {
             this.gameSession.addPlayer(player);
             player.joinGame(this.gameSession);
 
+            player.sendPlayerNamesInLobby(new String[] {player.getName()});
             player.notifyLobbyCreated(this.gameSession.getId());
         }
         else if (preGamePacket instanceof JoinLobbyPacket joinPacket){
@@ -39,11 +40,17 @@ public class PreGameHandler {
                 // send invalid lobby
             } else {
                 System.out.println("player " + player.getName() + " wants to join lobby " + joinPacket.lobbyId);
+
                 this.gameSession = ServerManager.getSession(joinPacket.lobbyId);
+
+                // it is saved to avoid duplicated of the same player
+                String[] playerNames = this.gameSession.getPlayerNames();
+
                 this.gameSession.addPlayer(player);
                 this.broadcastPlayerJoin(player.getName());
                 player.joinGame(this.gameSession);
 
+                player.sendPlayerNamesInLobby(playerNames);
                 player.notifyJoinedLobby(joinPacket.lobbyId);
             }
         }
@@ -77,6 +84,5 @@ public class PreGameHandler {
         this.gameSession.getPlayersInSession().forEach(player -> {
             player.notifyPlayerJoinedLobby(playerName);
         } );
-
     }
 }

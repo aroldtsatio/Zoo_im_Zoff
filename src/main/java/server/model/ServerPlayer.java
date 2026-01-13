@@ -13,6 +13,7 @@ import packets.server.ingame.TurnPassedPacket;
 import packets.server.pregame.JoinedLobbyPacket;
 import packets.server.pregame.LobbyCreatedPacket;
 import packets.server.pregame.PlayerJoinedLobbyPacket;
+import packets.server.pregame.PlayersInLobbyPacket;
 import server.networking.Client;
 import shared.CardsOnTable;
 import shared.Hand;
@@ -55,6 +56,10 @@ public class ServerPlayer {
 
     public void notifyJoinedLobby(int lobbyId) {
         this.client.send(new JoinedLobbyPacket(lobbyId));
+    }
+
+    public void sendPlayerNamesInLobby(String[] playerNames) {
+        this.client.send(new PlayersInLobbyPacket(playerNames));
     }
 
     public void notifyPlayerJoinedLobby(String playerName) {

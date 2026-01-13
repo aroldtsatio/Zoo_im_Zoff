@@ -102,7 +102,7 @@ private final JTextField joinCodeField;
         }
     }
     
-    public void onLobbyPacket(int lobbyId) {
+    public void onLobbyPacket() {
         controller.showScreen(ScreenID.GAMETABLE);
     }
 }
