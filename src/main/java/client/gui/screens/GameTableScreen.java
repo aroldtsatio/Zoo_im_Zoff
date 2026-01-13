@@ -99,10 +99,21 @@ public class GameTableScreen extends GameScreen {
             }
         }
 
+        String cardPath = path + "/assets/missing_card_downscaled.png";
+        try
+        {
+            cardImages.add(new ImageIcon(ImageIO.read(new File(cardPath))));
+        }
+        catch(Exception e)
+        {
+            System.out.println("could not load file from path: " + cardPath);
+            e.printStackTrace();
+        }
+
         mainPanel = new JPanel();
         mainPanel.setBackground(Color.LIGHT_GRAY);
-        mainPanel.setPreferredSize(new Dimension(1200,100));
-        mainPanel.add(new JLabel("leer"));
+        mainPanel.setPreferredSize(new Dimension(1200, 256));
+        mainPanel.add(new JLabel(cardImages.get(13)));
         add(mainPanel, BorderLayout.CENTER);
     }
 
