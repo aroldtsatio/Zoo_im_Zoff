@@ -15,22 +15,30 @@ import javax.swing.SwingConstants;
 
 import client.gui.UIConfig;
 
-public class GameHeaderPanel {
-    private final JPanel gameHeaderPanel;
+public class GameHeaderPanel extends JPanel{
+    private  JPanel gameHeaderPanel;
     private final JLabel lobbyIdLabel;
     private JLabel activePlayerLabel;
     private final Map<String, JPanel> opponents;
     private JLabel gameStartedLabel;
     private String lobbyId;
     private String adminName;
+    private JLabel scoreLabel;
 
     public GameHeaderPanel(JPanel root) {
         this.opponents = new HashMap<>();
+
+
+
 
         this.gameHeaderPanel = new JPanel();
         this.gameHeaderPanel.setBackground(Color.WHITE);
         this.gameHeaderPanel.setPreferredSize(new Dimension (1200, 100));
         this.gameHeaderPanel.setLayout(new GridLayout(1,7, 10, 0));
+
+        this.scoreLabel = new JLabel("Points: 0");
+        this.scoreLabel.setFont(UIConfig.MAIN_FONT);
+        this.scoreLabel.setHorizontalAlignment(SwingConstants.CENTER);
 
         this.lobbyIdLabel = new JLabel("Lobby ID: " + this.lobbyId);
         this.lobbyIdLabel.setFont(UIConfig.MAIN_FONT);
@@ -46,9 +54,11 @@ public class GameHeaderPanel {
         // TODO
         // make this at the right end of the game header
         this.gameHeaderPanel.add(this.gameStartedLabel);
+        this.gameHeaderPanel.add(this.scoreLabel);
 
         root.add(this.gameHeaderPanel, BorderLayout.NORTH);
     }
+
 
     private void refresh() {
         this.gameHeaderPanel.revalidate();
@@ -78,6 +88,15 @@ public class GameHeaderPanel {
     public void onGameStart() {
         this.gameStartedLabel.setText("TIMER");
         this.refresh();
-    }
+    } 
 
+
+
+
+    public void updateScore(int score){
+        scoreLabel.setText("Points: " + score);
+        refresh();
+    }
+    
+    
 }
