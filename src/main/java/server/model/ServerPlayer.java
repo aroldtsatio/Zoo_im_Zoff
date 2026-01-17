@@ -1,6 +1,8 @@
 
 package server.model;
 
+import java.util.Objects;
+
 import packets.server.ErrorPacket;
 import packets.server.connection.ConfirmLoggingPacket;
 import packets.server.connection.ConnectionErrorPacket;
@@ -30,6 +32,22 @@ public class ServerPlayer {
     public ServerPlayer(Client client, int clientId){
         this.client = client;
         this.clientId = clientId;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (obj == this)
+            return true;
+        if (!(obj instanceof ServerPlayer other))
+            return false;
+
+        // Using Objects.equals is for safety
+        return Objects.equals(this.getClientId(), other.getClientId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getClientId());
     }
 
     public String getName(){

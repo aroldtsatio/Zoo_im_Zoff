@@ -24,7 +24,7 @@ public class PreGameHandler {
 
     public void handlePacket(PreGamePacket preGamePacket){
         if (preGamePacket instanceof CreateLobbyPacket){
-            this.gameSession = ServerManager.createGameSession();
+            this.gameSession = ServerManager.createGameSession(player);
 
             this.gameSession.addPlayer(player);
             player.joinGame(this.gameSession);
@@ -57,6 +57,11 @@ public class PreGameHandler {
         if (preGamePacket instanceof StartGamePacket startGamePacket){
             if (this.gameSession == null) {
                 // TODO
+                return;
+            }
+
+            if (!gameSession.isAdmin(this.player)) {
+                System.out.println("player " + this.player.getName() + " tried to start the game");
                 return;
             }
 

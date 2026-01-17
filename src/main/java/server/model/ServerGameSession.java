@@ -26,13 +26,19 @@ public class ServerGameSession {
     private final CardsOnTable currentCardsOnTable = new CardsOnTable(); 
     private int lastPlayedPlayerId;
     private final int gameSessionId;
+    private final ServerPlayer admin;
     
-    public ServerGameSession(int gameSessionId){
+    public ServerGameSession(int gameSessionId, ServerPlayer admin){
         this.gameSessionId = gameSessionId;
+        this.admin = admin;
     }
 
     public int getId() {
         return this.gameSessionId;
+    }
+
+    public boolean isAdmin(ServerPlayer player) {
+        return admin.equals(player);
     }
 
     public void addPlayer(ServerPlayer player){

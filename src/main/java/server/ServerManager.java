@@ -70,10 +70,10 @@ public final class ServerManager {
         clients.get(clientId).send(packet);
     }
 
-    public static ServerGameSession createGameSession() {
+    public static ServerGameSession createGameSession(ServerPlayer player) {
         // incrementAndGet() is atomic: no two threads will never get the same number
         int gameSessionId = idGenerator.incrementAndGet();
-        ServerGameSession gameSession = new ServerGameSession(gameSessionId);
+        ServerGameSession gameSession = new ServerGameSession(gameSessionId, player);
         gameSessions.put(gameSessionId, gameSession);
         System.out.println("lobby " + gameSessionId + " is created");
         return gameSession;
