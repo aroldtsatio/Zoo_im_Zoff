@@ -28,6 +28,7 @@ public class ServerGameSession {
     private int lastPlayedPlayerId;
     private final int gameSessionId;
     private final ServerPlayer admin;
+    private ServerGameStats gameStats;
     
     public ServerGameSession(int gameSessionId, ServerPlayer admin){
         this.gameSessionId = gameSessionId;
@@ -83,6 +84,7 @@ public class ServerGameSession {
         this.currentPlayer = this.playersInSession.get(this.currentPlayerId);
 
         this.gameStarted = true;
+        this.gameStats = new ServerGameStats();
     }
 
     public InGameHandler getInGameHandler(){
@@ -151,4 +153,10 @@ public class ServerGameSession {
     public boolean startedNewStack(){
         return this.currentCardsOnTable.isEmpty();
     }
+
+    public int finishTrickAndGetPoints() {
+        gameStats.addPoints(1);
+        return gameStats.getPoints();
+    }
+
 }

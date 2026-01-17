@@ -70,5 +70,6 @@ public class ClientManager{
     public static void main(String[] args) {
         // FlatDarkLaf.setup();
         new ClientManager(args);
+        
     }
 }
