@@ -37,6 +37,10 @@ public class ServerGameSession {
         return this.gameSessionId;
     }
 
+    public ServerPlayer getAdmin() {
+        return admin;
+    }
+
     public boolean isAdmin(ServerPlayer player) {
         return admin.equals(player);
     }

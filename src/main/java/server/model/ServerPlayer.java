@@ -76,8 +76,8 @@ public class ServerPlayer {
         this.client.send(new JoinedLobbyPacket(lobbyId));
     }
 
-    public void sendPlayerNamesInLobby(String[] playerNames) {
-        this.client.send(new PlayersInLobbyPacket(playerNames));
+    public void sendPlayerNamesInLobby(String[] playerNames, String adminName) {
+        this.client.send(new PlayersInLobbyPacket(playerNames, adminName));
     }
 
     public void notifyPlayerJoinedLobby(String playerName) {

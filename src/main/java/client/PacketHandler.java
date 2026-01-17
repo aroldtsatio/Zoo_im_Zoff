@@ -84,7 +84,7 @@ public class PacketHandler
             this.gameTable.onLobbyPacket(lobbyPacket.lobbyId);
         }
         else if (packet instanceof PlayersInLobbyPacket playersPacket) {
-            this.gameTable.setPlayersInLobby(playersPacket.playerNames);
+            this.gameTable.setPlayersInLobby(playersPacket.playerNames, playersPacket.adminName);
         }
         else if(packet instanceof PlayerJoinedLobbyPacket playerJoinedLobbyPacket) {
             this.gameTable.onPlayerJoinedLobby(playerJoinedLobbyPacket.playerName);

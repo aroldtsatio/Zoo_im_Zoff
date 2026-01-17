@@ -1,27 +1,54 @@
 package client.gui.panels;
 
+import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
-import java.awt.Graphics;
+import java.awt.Font;
 
+import javax.swing.BorderFactory;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.SwingConstants;
 
 public class OpponentCard extends JPanel {
-    public int count = 0; 
+    private final String playerName;
+    private final JLabel infoLabel;
+    private final JLabel roleLabel; 
+    private int cardCount = 0;
 
-    public OpponentCard() {
-        setPreferredSize(new Dimension(60, 80));
+    public OpponentCard(String playerName, boolean isAdmin) {
+        this.playerName = playerName;
+        
+        this.setLayout(new BorderLayout());
+        this.setBorder(BorderFactory.createLineBorder(Color.BLACK, 2));
+        this.setPreferredSize(new Dimension(120, 70));
+
+        this.roleLabel = new JLabel(" "); 
+        this.roleLabel.setFont(new Font("Arial", Font.BOLD, 10));
+        this.roleLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        
+        if (isAdmin) {
+            this.roleLabel.setText("★ ADMIN ★");
+            this.setBackground(new Color(255, 215, 0)); // Gold
+        } else {
+            this.setBackground(new Color(173, 216, 230)); // Light Blue
+        }
+        this.infoLabel = new JLabel();
+        this.infoLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        this.infoLabel.setFont(new Font("Arial", Font.BOLD, 12));
+        
+        this.add(roleLabel, BorderLayout.NORTH);
+        this.add(infoLabel, BorderLayout.CENTER);
+        
+        updateLabel();
     }
 
-    // Gemini
-    @Override
-    protected void paintComponent(Graphics g) {
-        // 1. Draw the card body
-        g.setColor(Color.BLUE);
-        g.fillRect(0, 0, 60, 80);
-        
-        // 2. Draw the number
-        g.setColor(Color.WHITE);
-        g.drawString("Cards: " + count, 10, 40);
+    private void updateLabel() {
+        this.infoLabel.setText("<html><center>" + playerName + "<br>Cards: " + cardCount + "</center></html>");
+    }
+
+    public void setCardCount(int count) {
+        this.cardCount = count;
+        updateLabel();
     }
 }

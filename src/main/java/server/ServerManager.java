@@ -75,7 +75,7 @@ public final class ServerManager {
         int gameSessionId = idGenerator.incrementAndGet();
         ServerGameSession gameSession = new ServerGameSession(gameSessionId, player);
         gameSessions.put(gameSessionId, gameSession);
-        System.out.println("lobby " + gameSessionId + " is created");
+        System.out.println("lobby " + gameSessionId + " with the admin " + player.getName() + "is created");
         return gameSession;
     }
 

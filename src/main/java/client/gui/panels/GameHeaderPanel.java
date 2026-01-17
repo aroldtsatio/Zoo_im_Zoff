@@ -5,7 +5,8 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
-import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 import javax.swing.BorderFactory;
 import javax.swing.JLabel;
@@ -18,12 +19,13 @@ public class GameHeaderPanel {
     private final JPanel gameHeaderPanel;
     private final JLabel lobbyIdLabel;
     private JLabel activePlayerLabel;
-    private final ArrayList<JPanel> opponentsHand;
+    private final Map<String, JPanel> opponents;
     private JLabel gameStartedLabel;
     private String lobbyId;
+    private String adminName;
 
     public GameHeaderPanel(JPanel root) {
-        this.opponentsHand = new ArrayList<>();
+        this.opponents = new HashMap<>();
 
         this.gameHeaderPanel = new JPanel();
         this.gameHeaderPanel.setBackground(Color.WHITE);
@@ -65,30 +67,11 @@ public class GameHeaderPanel {
         this.refresh();
     }
 
-    // Gemini
-    public void addPlayer(String playerName) {
-        System.out.println("adding " + playerName + " to the game header");
-        JPanel opponentCard = new JPanel(new BorderLayout());
-        if (this.opponentsHand.isEmpty()) {
-            opponentCard.setBackground(new Color(255, 215, 0));
-        } else {
-            opponentCard.setBackground(new Color(173, 216, 230));
-        }
-        opponentCard.setBorder(BorderFactory.createLineBorder(Color.BLACK, 2));
+    public void addPlayer(String playerName, boolean isAdmin) {
+        OpponentCard card = new OpponentCard(playerName, isAdmin);
 
-        // 2. Create the label to show the player's name and card count
-        // Using HTML in JLabel allows for easy line breaks
-        JLabel infoLabel = new JLabel("<html><center>" + playerName + "<br>Cards: 0</center></html>");
-        infoLabel.setForeground(Color.BLACK);
-        infoLabel.setHorizontalAlignment(SwingConstants.CENTER);
-        infoLabel.setFont(new Font("Arial", Font.BOLD, 12));
-
-        opponentCard.add(infoLabel, BorderLayout.CENTER);
-
-        this.opponentsHand.add(opponentCard);
-        this.gameHeaderPanel.add(opponentCard);
-
-        // 3. Refresh the UI to show the new player
+        this.opponents.put(playerName, card);
+        this.gameHeaderPanel.add(card);
         this.refresh();
     }
 

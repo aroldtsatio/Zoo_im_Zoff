@@ -29,7 +29,7 @@ public class PreGameHandler {
             this.gameSession.addPlayer(player);
             player.joinGame(this.gameSession);
 
-            player.sendPlayerNamesInLobby(new String[] {player.getName()});
+            player.sendPlayerNamesInLobby(new String[] {player.getName()}, player.getName());
             player.notifyLobbyCreated(this.gameSession.getId());
         }
         else if (preGamePacket instanceof JoinLobbyPacket joinPacket){
@@ -50,7 +50,7 @@ public class PreGameHandler {
                 this.broadcastPlayerJoin(player.getName());
                 player.joinGame(this.gameSession);
 
-                player.sendPlayerNamesInLobby(playerNames);
+                player.sendPlayerNamesInLobby(playerNames, this.gameSession.getAdmin().getName());
                 player.notifyJoinedLobby(joinPacket.lobbyId);
             }
         }
