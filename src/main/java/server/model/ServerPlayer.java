@@ -1,6 +1,8 @@
 
 package server.model;
 
+import java.util.Objects;
+
 import packets.server.ErrorPacket;
 import packets.server.connection.ConfirmLoggingPacket;
 import packets.server.connection.ConnectionErrorPacket;
@@ -32,6 +34,22 @@ public class ServerPlayer {
         this.clientId = clientId;
     }
 
+    @Override
+    public boolean equals(Object obj) {
+        if (obj == this)
+            return true;
+        if (!(obj instanceof ServerPlayer other))
+            return false;
+
+        // Using Objects.equals is for safety
+        return Objects.equals(this.getClientId(), other.getClientId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getClientId());
+    }
+
     public String getName(){
         return this.playerName;
     }
@@ -58,8 +76,8 @@ public class ServerPlayer {
         this.client.send(new JoinedLobbyPacket(lobbyId));
     }
 
-    public void sendPlayerNamesInLobby(String[] playerNames) {
-        this.client.send(new PlayersInLobbyPacket(playerNames));
+    public void sendPlayerNamesInLobby(String[] playerNames, String adminName) {
+        this.client.send(new PlayersInLobbyPacket(playerNames, adminName));
     }
 
     public void notifyPlayerJoinedLobby(String playerName) {

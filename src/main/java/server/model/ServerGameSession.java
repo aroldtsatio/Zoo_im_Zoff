@@ -2,6 +2,7 @@ package server.model;
 
 import java.util.ArrayList;
 import java.util.Map;
+import java.util.Random;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -26,13 +27,23 @@ public class ServerGameSession {
     private final CardsOnTable currentCardsOnTable = new CardsOnTable(); 
     private int lastPlayedPlayerId;
     private final int gameSessionId;
+    private final ServerPlayer admin;
     
-    public ServerGameSession(int gameSessionId){
+    public ServerGameSession(int gameSessionId, ServerPlayer admin){
         this.gameSessionId = gameSessionId;
+        this.admin = admin;
     }
 
     public int getId() {
         return this.gameSessionId;
+    }
+
+    public ServerPlayer getAdmin() {
+        return admin;
+    }
+
+    public boolean isAdmin(ServerPlayer player) {
+        return admin.equals(player);
     }
 
     public void addPlayer(ServerPlayer player){
@@ -66,7 +77,8 @@ public class ServerGameSession {
             i++;
         }
 
-        this.currentPlayerIndex = 0;
+        Random rand = new Random();
+        this.currentPlayerIndex = rand.nextInt(this.playersInSession.size());
         this.currentPlayerId = playerIds.get(this.currentPlayerIndex);
         this.currentPlayer = this.playersInSession.get(this.currentPlayerId);
 
