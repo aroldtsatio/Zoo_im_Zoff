@@ -187,6 +187,9 @@ public class GameTableScreen extends GameScreen {
     }
 
     public void setPlayersInLobby(String[] playerNames, String adminName) {
+        if (!adminName.equals(this.playerName)) {
+            this.buttonsPanel.hideButtons();
+        }
         for (String enemyName : playerNames) {
             this.gameHeaderPanel.addPlayer(enemyName, enemyName.equals(adminName));
         }
