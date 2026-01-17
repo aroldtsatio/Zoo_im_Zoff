@@ -2,6 +2,7 @@ package server.model;
 
 import java.util.ArrayList;
 import java.util.Map;
+import java.util.Random;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -76,7 +77,8 @@ public class ServerGameSession {
             i++;
         }
 
-        this.currentPlayerIndex = 0;
+        Random rand = new Random();
+        this.currentPlayerIndex = rand.nextInt(this.playersInSession.size());
         this.currentPlayerId = playerIds.get(this.currentPlayerIndex);
         this.currentPlayer = this.playersInSession.get(this.currentPlayerId);
 
