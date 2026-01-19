@@ -54,6 +54,29 @@ To connect the client to a server running on localhost, not remotely:
 java -jar ./target/Client-runnable.jar -l
 ```
 
+There is also a bash script, so if on linux, simply run:
+```shell
+./run
+```
+
+To run the server locally hosted on your machine, run:
+```
+java -jar ./target/Server-runnable.jar
+```
+
+There is also a bash script, so if on linux, simply run:
+```shell
+./restart
+```
+This will kill all current java instances and run the server from the `.jar`.
+
+To kill the currently running server, recompile and restart:
+```shell
+./restart -c
+```
+
+This will run the above command for you. You can also pass the `-l` flag.
+
 To debug the game table in the client:
 ```shell
 java -DdebugScreen=gametable -jar ./target/Client-runnable.jar -l
@@ -63,12 +86,6 @@ To skip the login:
 ```shell
 java -DdebugScreen=gametable -DclientName=playerA -jar ./target/Client-runnable.jar -l
 ```
-
-There is also a bash script, so if on linux, simply run:
-```shell
-./run Client
-```
-This will run the above commands for you. You can also pass the `-l` flag.
 
 You don't need to run the server, the tests will do so locally and the actual server is deployed.
 The client connects automatically to a fixed hostname/port.
