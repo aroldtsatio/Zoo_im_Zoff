@@ -114,7 +114,7 @@ public class PacketHandler
         }
         else if(packet instanceof TrickPacket trickPacket){
             int points = trickPacket.getPoints();
-            System.out.println("CLIENT: TrickPacket reçu, points = " + points);
+            System.out.println("CLIENT: TrickPacket received, points = " + points);
             if (gameTable != null) {
                 gameTable.updatePointsInHeader(points);
             }

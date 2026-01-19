@@ -15,7 +15,7 @@ import javax.swing.SwingConstants;
 
 import client.gui.UIConfig;
 
-public class GameHeaderPanel extends JPanel{
+public class GameHeaderPanel {
     private  JPanel gameHeaderPanel;
     private final JLabel lobbyIdLabel;
     private JLabel activePlayerLabel;
