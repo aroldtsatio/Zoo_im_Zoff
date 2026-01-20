@@ -124,4 +124,8 @@ public class ServerPlayer {
     public void notifyStartedNewStack(){
         this.client.send(new StartedNewStackPacket());
     }
- }
+    public void notifyTrickPoints(int points){
+        this.client.send(new packets.server.ingame.TrickPacket(points));
+    }
+
+}

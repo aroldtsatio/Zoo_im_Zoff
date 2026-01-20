@@ -7,6 +7,8 @@ import server.model.ServerGameSession;
 import server.model.ServerPlayer;
 import shared.CardsOnTable;
 import shared.Deck;
+import packets.server.ingame.TrickPacket;
+
 
 public class InGameHandler {
     private final ServerGameSession gameSession;
@@ -57,9 +59,17 @@ public class InGameHandler {
                 this.broadcastPassTurnPacket();
 
                 if(this.gameSession.startedNewStack()){
+
+                    int points = this.gameSession.finishTrickAndGetPoints();
+
+                    this.gameSession.getPlayersInSession().forEach(p -> {
+                        p.notifyTrickPoints(points);
+                    });
+
                     this.broadcastNewStackPacket(this.gameSession.getCurrentPlayerId());
                 }
-            
+
+
                 this.broadcastCurrentTurn();
             }         
         }

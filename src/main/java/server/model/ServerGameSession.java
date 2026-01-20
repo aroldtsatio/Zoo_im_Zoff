@@ -28,10 +28,12 @@ public class ServerGameSession {
     private int lastPlayedPlayerId;
     private final int gameSessionId;
     private final ServerPlayer admin;
+    private ServerGameStats gameStats;
     
     public ServerGameSession(int gameSessionId, ServerPlayer admin){
         this.gameSessionId = gameSessionId;
         this.admin = admin;
+        this.gameStats = new ServerGameStats();
     }
 
     public int getId() {
@@ -49,6 +51,8 @@ public class ServerGameSession {
     public void addPlayer(ServerPlayer player){
         System.out.println("lobby (" + this.gameSessionId + "): player " + player.getName() + " joined");
         playersInSession.put(player.getClientId(), player);
+
+        gameStats.addPlayer(player.getName());
     }
 
     // Stream is more efficient
@@ -83,6 +87,7 @@ public class ServerGameSession {
         this.currentPlayer = this.playersInSession.get(this.currentPlayerId);
 
         this.gameStarted = true;
+        this.gameStats = new ServerGameStats();
     }
 
     public InGameHandler getInGameHandler(){
@@ -124,6 +129,9 @@ public class ServerGameSession {
         this.currentPlayer = this.playersInSession.get(this.currentPlayerId);
 
         if(this.currentPlayerId == this.lastPlayedPlayerId){
+            System.out.println("=== TRICK FINISHED ===");
+            System.out.println("Last played player: " + this.lastPlayedPlayerId);
+            System.out.println("Next player: " + this.currentPlayerId);
             this.currentCardsOnTable.clear();
         }
     }
@@ -151,4 +159,14 @@ public class ServerGameSession {
     public boolean startedNewStack(){
         return this.currentCardsOnTable.isEmpty();
     }
+
+    public int finishTrickAndGetPoints() {
+        ServerPlayer winner = playersInSession.get(lastPlayedPlayerId);
+        String winnerName = winner.getName();
+
+        gameStats.addPoints(winnerName, 1);
+
+        return gameStats.getPoints(winnerName);
+    }
+
 }

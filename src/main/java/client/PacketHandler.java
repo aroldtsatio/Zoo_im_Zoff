@@ -113,7 +113,11 @@ public class PacketHandler
             gameTable.turnWasPassed();
         }
         else if(packet instanceof TrickPacket trickPacket){
-            // TODO
+            int points = trickPacket.getPoints();
+            System.out.println("CLIENT: TrickPacket received, points = " + points);
+            if (gameTable != null) {
+                gameTable.updatePointsInHeader(points);
+            }
         }
         else if(packet instanceof StartedNewStackPacket){
             System.out.println("Started new stack");
