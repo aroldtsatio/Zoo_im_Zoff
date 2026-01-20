@@ -42,7 +42,7 @@ public class RegisterScreen extends GameScreen{
         card.setLayout(new BorderLayout(0, 12));
         card.setBorder(new EmptyBorder(18, 22, 18, 22));
 
-        JLabel title = new JLabel("Neues Konto erstellen");
+        JLabel title = new JLabel("Create New Account");
         title.setFont(UIConfig.TITLE_FONT);
         title.setForeground(new Color(20, 28, 35));
 
@@ -60,16 +60,16 @@ public class RegisterScreen extends GameScreen{
         c.fill = GridBagConstraints.HORIZONTAL;
         c.weightx = 1;
 
-        c.gridy = 0; form.add(new JLabel("Benutzername"), c);
+        c.gridy = 0; form.add(new JLabel("Username"), c);
         c.gridy = 1; form.add(usernameField, c);
-        c.gridy = 2; form.add(new JLabel("Passwort"), c);
+        c.gridy = 2; form.add(new JLabel("Password"), c);
         c.gridy = 3; form.add(pw1, c);
-        c.gridy = 4; form.add(new JLabel("Passwort bestätigen"), c);
+        c.gridy = 4; form.add(new JLabel("Confirm Password"), c);
         c.gridy = 5; form.add(pw2, c);
 
         // Buttons
-        JButton createBtn = primaryButton("Account erstellen");
-        JButton backBtn = secondaryButton("Zurück");
+        JButton createBtn = primaryButton("Create Account");
+        JButton backBtn = secondaryButton("Back");
 
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         buttons.setOpaque(false);
@@ -100,30 +100,30 @@ public class RegisterScreen extends GameScreen{
         String p2 = new String(pw2.getPassword());
 
         if (user.length() < 3 || user.length() > 16) {
-            statusLabel.setText("Benutzername soll 3-15 Zeichen haben.");
+            statusLabel.setText("Username must have between 3 and 16 characters.");
             return;
         }
 
         if (p1.length() < 4) {
-            statusLabel.setText("Passwort soll mindestens 4 Zeichen haben.");
+            statusLabel.setText("Password must have at least 4 characters.");
             return;
         }
 
         if (user.isEmpty() || p1.isEmpty()) {
-            statusLabel.setText("Felder dürfen nicht leer sein.");
+            statusLabel.setText("Fields cannot be empty.");
             return;
         }
         if (!p1.equals(p2)) {
-            statusLabel.setText("Passwörter stimmen nicht überein.");
+            statusLabel.setText("Passwords do not match.");
             return;
         }
 
         if (client.register(user, p1)) {
-            statusLabel.setText("Registering ...");
+            statusLabel.setText("Registering...");
         } else {
-            statusLabel.setText("Verbindung zum Server fehlgeschlagen.");
+            statusLabel.setText("Connection to the server failed.");
         }
-        System.out.println("Registriere: " + user);
+        System.out.println("Register: " + user);
     }
 
     public void onConnect() {

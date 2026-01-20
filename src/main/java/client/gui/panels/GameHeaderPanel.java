@@ -40,13 +40,13 @@ public class GameHeaderPanel {
         this.scoreLabel.setFont(UIConfig.MAIN_FONT);
         this.scoreLabel.setHorizontalAlignment(SwingConstants.CENTER);
 
-        this.lobbyIdLabel = new JLabel("Lobby ID: " + this.lobbyId);
+        this.lobbyIdLabel = new JLabel("Lobby-ID: " + this.lobbyId);
         this.lobbyIdLabel.setFont(UIConfig.MAIN_FONT);
 
         this.activePlayerLabel = new JLabel();
         this.lobbyIdLabel.setFont(UIConfig.MAIN_FONT);
 
-        this.gameStartedLabel = new JLabel("Das Spiel hat noch nicht angefangen");
+        this.gameStartedLabel = new JLabel("The game hasn't started yet.");
         this.gameStartedLabel.setFont(UIConfig.MAIN_FONT);
 
         this.gameHeaderPanel.add(this.lobbyIdLabel);
@@ -66,12 +66,12 @@ public class GameHeaderPanel {
     }
 
     public void updateLobbyId(int lobbyId) {
-        this.lobbyIdLabel.setText("Lobby ID: " + lobbyId);
+        this.lobbyIdLabel.setText("Lobby-ID: " + lobbyId);
         this.refresh();
     }
 
     public void updateActivePlayer(String activePlayer) {
-        this.activePlayerLabel.setText(activePlayer + "'s Zug");
+        this.activePlayerLabel.setText(activePlayer + "'s turn");
         // TODO
         // change the color of the active player maybe to new Color(144, 238, 144)
         this.refresh();

@@ -43,11 +43,11 @@ public class LoginScreen extends GameScreen {
         card.setBorder(new EmptyBorder(18, 22, 18, 22));
 
         // Header Section
-        JLabel title = new JLabel("Anmelden");
+        JLabel title = new JLabel("Login");
         title.setFont(UIConfig.TITLE_FONT);
         title.setForeground(UIConfig.TEXT_DARK);
 
-        JLabel subtitle = new JLabel("Willkommen bei Zoff im Zoo!");
+        JLabel subtitle = new JLabel("Welcome to Zoff im Zoo!");
         subtitle.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         subtitle.setForeground(new Color(90, 100, 112));
 
@@ -70,11 +70,11 @@ public class LoginScreen extends GameScreen {
         c.weightx = 1;
 
         c.gridx = 0; c.gridy = 0;
-        form.add(createLabel("Benutzername", UIConfig.MAIN_FONT), c);
+        form.add(createLabel("Username", UIConfig.MAIN_FONT), c);
         c.gridy = 1;
         form.add(usernameField, c);
         c.gridy = 2;
-        form.add(createLabel("Passwort", UIConfig.MAIN_FONT), c);
+        form.add(createLabel("Password", UIConfig.MAIN_FONT), c);
         c.gridy = 3;
         form.add(passwordField, c);
 
@@ -84,8 +84,8 @@ public class LoginScreen extends GameScreen {
         statusLabel.setForeground(new Color(170, 0, 0));
 
         JButton loginButton = primaryButton("Login");
-        JButton registerButton = secondaryButton("Registrieren");
-        JButton exitButton = secondaryButton("Beenden");
+        JButton registerButton = secondaryButton("Register");
+        JButton exitButton = secondaryButton("Close");
 
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         buttons.setOpaque(false);
@@ -124,12 +124,12 @@ public class LoginScreen extends GameScreen {
         String password = new String(passwordField.getPassword());
 
         if (username.isEmpty() || password.isEmpty()) {
-            statusLabel.setText("Eingabe unvollständig!");
+            statusLabel.setText("Fields cannot be empty.");
             return;
         }
 
         if (client.login(username, password)) {
-            statusLabel.setText("Verbindung wird hergestellt...");
+            statusLabel.setText("Connecting to server...");
             
             // Wait 1 second for visual feedback, then switch (MVP Logic)
             // Timer timer = new Timer(1000, e -> {
@@ -139,7 +139,7 @@ public class LoginScreen extends GameScreen {
             // timer.start();
             
         } else {
-            statusLabel.setText("Verbindung zum Server fehlgeschlagen.");
+            statusLabel.setText("Connection to the server failed.");
         }
     }
 

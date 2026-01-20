@@ -41,14 +41,14 @@ private final JTextField joinCodeField;
         title.setFont(UIConfig.TITLE_FONT);
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        JButton createButton = primaryButton("Neue Lobby erstellen");
+        JButton createButton = primaryButton("Create New Lobby");
         createButton.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        JLabel orLabel = new JLabel("oder");
+        JLabel orLabel = new JLabel("or");
         orLabel.setBorder(new EmptyBorder(15, 0, 15, 0));
         orLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        JLabel joinLobbyLabel = new JLabel("Lobby-ID eingeben:");
+        JLabel joinLobbyLabel = new JLabel("Enter Lobby-ID:");
         joinLobbyLabel.setFont(new Font("Segoe UI", Font.ITALIC, 12)); // Subtle style
         joinLobbyLabel.setForeground(new Color(80, 80, 80));
         joinLobbyLabel.setBorder(new EmptyBorder(0, 0, 5, 0)); // Small space above input
@@ -58,7 +58,7 @@ private final JTextField joinCodeField;
         joinCodeField.setMaximumSize(new Dimension(200, 40));
         joinCodeField.setHorizontalAlignment(JTextField.CENTER);
         
-        JButton joinButton = secondaryButton("beitreten");
+        JButton joinButton = secondaryButton("Join");
         joinButton.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         card.add(title);
