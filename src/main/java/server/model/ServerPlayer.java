@@ -92,7 +92,12 @@ public class ServerPlayer {
         this.client.send(new ErrorPacket("You need to be in game or there were a problem joining a game"));
     }
 
+    public void leaveGame() {
+        this.gameSession = null;
+    }
+
     public void dealCards(Hand hand){
+        this.isInGame = true;
         this.client.send(new InitialHandPacket(hand.getCards()));
     }
 

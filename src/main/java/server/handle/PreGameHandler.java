@@ -1,6 +1,7 @@
 package server.handle;
 
 import packets.client.pregame.StartGamePacket;
+import packets.client.pregame.LeaveGamePacket;
 import packets.shared.PreGamePacket;
 import server.ServerManager;
 import server.model.ServerGameSession;
@@ -53,8 +54,15 @@ public class PreGameHandler {
                 player.sendPlayerNamesInLobby(playerNames, this.gameSession.getAdmin().getName());
                 player.notifyJoinedLobby(joinPacket.lobbyId);
             }
-        }
-        if (preGamePacket instanceof StartGamePacket startGamePacket){
+        } else if (preGamePacket instanceof LeaveGamePacket) {
+            if (player.equals(this.gameSession.getAdmin())) {
+                // TODO
+                // handle admin leaving
+            }
+
+            this.gameSession.removePlayer(player);
+            player.leaveGame();
+        } else if (preGamePacket instanceof StartGamePacket startGamePacket){
             if (this.gameSession == null) {
                 // TODO
                 return;

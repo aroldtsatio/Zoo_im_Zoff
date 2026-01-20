@@ -55,6 +55,14 @@ public class ServerGameSession {
         gameStats.addPlayer(player.getName());
     }
 
+    public void removePlayer(ServerPlayer player) {
+        System.out.println("lobby (" + this.gameSessionId + "): player " + player.getName() + " left");
+        playersInSession.remove(player.getClientId());
+        
+        // TODO
+        // handle gameStats when a player left
+    }
+
     // Stream is more efficient
     public Stream<ServerPlayer> getPlayersInSession(){
         return playersInSession.values().stream();

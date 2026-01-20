@@ -1,5 +1,6 @@
 package client.gui.panels;
 
+import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.event.ActionListener;
 
@@ -10,32 +11,43 @@ public final class ButtonsPanel extends JPanel{
     private final JButton startButton = new JButton("Start");
     private final JButton passButton = new JButton("Pass");
     private final JButton playCardsButton = new JButton("Play Card(s)");
+    private final JButton leaveButton = new JButton("Leave Game");
 
-    public ButtonsPanel(FlowLayout fl) {
-        super(fl);
+    private final JPanel eastContainer = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+
+    public ButtonsPanel() {
+        super(new BorderLayout());
+        this.add(this.eastContainer, BorderLayout.EAST);
     }
 
     public void createStartButton(ActionListener listener){
         startButton.addActionListener(listener);
-        this.add(startButton);
+        eastContainer.add(startButton);
     }
 
     public void createPassButton(ActionListener listener){
         passButton.addActionListener(listener);
-        this.add(passButton);
+        eastContainer.add(passButton);
 
         passButton.setVisible(false);
     }
 
     public void createPlayCardsButton(ActionListener listener){
         playCardsButton.addActionListener(listener);
-        this.add(playCardsButton);
+        eastContainer.add(playCardsButton);
 
         playCardsButton.setVisible(false);
+    }
+
+    public void createLeaveButton(ActionListener listener) {
+        leaveButton.addActionListener(listener);
+        this.add(leaveButton, BorderLayout.WEST);
     }
     
     // should be done after adding or removing the button
     private void updateButtonPanel() {
+        this.eastContainer.revalidate();
+        this.eastContainer.repaint();
         this.revalidate();
         this.repaint();
     }
@@ -44,6 +56,7 @@ public final class ButtonsPanel extends JPanel{
         this.startButton.setVisible(false);
         this.passButton.setVisible(false);
         this.playCardsButton.setVisible(false);
+        this.leaveButton.setVisible(false);
         this.updateButtonPanel();
     }
 
