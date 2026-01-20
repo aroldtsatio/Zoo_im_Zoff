@@ -37,8 +37,9 @@ public class PacketHandler {
                 player.gameFailed();
             }
         }
-        else if (packet instanceof InGamePacket)
+        else if (packet instanceof InGamePacket inGamePacket)
         {
+            System.out.println("recieving: " + inGamePacket);
             if(this.inGameHandler == null)
             {
                 this.inGameHandler = this.player.getGameSession().getInGameHandler();

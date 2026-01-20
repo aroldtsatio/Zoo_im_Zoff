@@ -6,8 +6,8 @@ import java.util.Map;
 
 import packets.client.ingame.PassRoundPacket;
 import packets.client.ingame.PlayCardsPacket;
+import packets.client.pregame.LeaveGamePacket;
 import packets.client.pregame.StartGamePacket;
-import packets.client.ingame.LeaveGamePacket;
 import shared.Card;
 import shared.Deck;
 import shared.CardsOnTable;

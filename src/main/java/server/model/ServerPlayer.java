@@ -97,6 +97,7 @@ public class ServerPlayer {
     }
 
     public void dealCards(Hand hand){
+        this.isInGame = true;
         this.client.send(new InitialHandPacket(hand.getCards()));
     }
 
