@@ -7,6 +7,7 @@ import java.util.Map;
 import packets.client.ingame.PassRoundPacket;
 import packets.client.ingame.PlayCardsPacket;
 import packets.client.pregame.StartGamePacket;
+import packets.client.ingame.LeaveGamePacket;
 import shared.Card;
 import shared.Deck;
 import shared.CardsOnTable;
@@ -14,6 +15,7 @@ import shared.GameRules;
 import client.Client;
 import client.game.PlayerHand;
 import client.gui.NavigationController;
+import client.gui.ScreenID;
 import client.gui.UIConfig;
 import client.gui.panels.ButtonsPanel;
 
@@ -49,7 +51,7 @@ public class GameTableScreen extends GameScreen {
     private JPanel playerHandPanel; //Panel der eigenen Hand ("issue: Es können nur die eigenen Karten gesehen werden")
     private GameHeaderPanel gameHeaderPanel;
     private JPanel cardsPanel;
-    private final ButtonsPanel buttonsPanel = new ButtonsPanel(new FlowLayout(FlowLayout.RIGHT));
+    private final ButtonsPanel buttonsPanel = new ButtonsPanel();
 
     public GameTableScreen(NavigationController controller, Client client, int playerCount) {
         super(controller);
@@ -150,6 +152,7 @@ public class GameTableScreen extends GameScreen {
         buttonsPanel.createStartButton(e -> this.startGame());
         buttonsPanel.createPassButton(e -> this.passTurn());
         buttonsPanel.createPlayCardsButton(e -> this.playCards());
+        buttonsPanel.createLeaveButton(e -> this.leaveGame());
     }
 
     private void startGame(){
@@ -181,6 +184,18 @@ public class GameTableScreen extends GameScreen {
         this.buttonsPanel.disablePlayCardsButton();
         setIsActive(false);
         this.createCards();
+    }
+
+    private void leaveGame() {
+        System.out.println("leaving game ...");
+        client.sendObject(new LeaveGamePacket());
+        this.reset();
+        this.controller.showScreen(ScreenID.LOBBY);
+    }
+
+    private void reset() {
+        this.removeAll();
+        openUI();
     }
 
     public void onPlayerJoinedLobby(String playerName) {
