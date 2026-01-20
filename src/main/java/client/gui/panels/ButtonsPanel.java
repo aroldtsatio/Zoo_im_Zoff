@@ -56,6 +56,7 @@ public final class ButtonsPanel extends JPanel{
         this.startButton.setVisible(false);
         this.passButton.setVisible(false);
         this.playCardsButton.setVisible(false);
+        this.leaveButton.setVisible(false);
         this.updateButtonPanel();
     }
 

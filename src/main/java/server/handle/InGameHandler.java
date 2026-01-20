@@ -20,7 +20,7 @@ public class InGameHandler {
 
     public void handlePacketFromPlayer(Packet packet, ServerPlayer player){
         int playerId = player.getClientId();
-        } else if (packet instanceof PlayCardsPacket playCardsPacket){
+        if (packet instanceof PlayCardsPacket playCardsPacket){
 
             CardsOnTable cardsOnTable = new CardsOnTable();
             cardsOnTable.set(
