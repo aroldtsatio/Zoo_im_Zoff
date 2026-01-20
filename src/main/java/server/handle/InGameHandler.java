@@ -1,6 +1,7 @@
 package server.handle;
 
 import packets.Packet;
+import packets.client.ingame.LeaveGamePacket;
 import packets.client.ingame.PassRoundPacket;
 import packets.client.ingame.PlayCardsPacket;
 import server.model.ServerGameSession;
@@ -19,7 +20,15 @@ public class InGameHandler {
 
     public void handlePacketFromPlayer(Packet packet, ServerPlayer player){
         int playerId = player.getClientId();
-        if (packet instanceof PlayCardsPacket playCardsPacket){
+        if (packet instanceof LeaveGamePacket) {
+            if (player.equals(this.gameSession.getAdmin())) {
+                // TODO
+                // handle admin leaving
+            }
+
+            this.gameSession.removePlayer(player);
+            player.leaveGame();
+        } else if (packet instanceof PlayCardsPacket playCardsPacket){
 
             CardsOnTable cardsOnTable = new CardsOnTable();
             cardsOnTable.set(
