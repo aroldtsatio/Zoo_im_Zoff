@@ -4,10 +4,12 @@ import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.JScrollPane;
+import javax.swing.JSeparator;
 import javax.swing.border.EmptyBorder;
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -45,7 +47,7 @@ public class LobbyScreen extends GameScreen{
         this.card = new RoundedPanel(22, new Color(255, 255, 255, 245));
         card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
         card.setBorder(new EmptyBorder(30, 40, 30, 40));
-        card.setPreferredSize(new Dimension(600, 500));
+        card.setPreferredSize(new Dimension(900, 700));
 
         JLabel title = new JLabel("Lobby");
         title.setFont(UIConfig.TITLE_FONT);
@@ -56,6 +58,8 @@ public class LobbyScreen extends GameScreen{
 
         this.createBrowser();
 
+        card.add(Box.createVerticalStrut(20));
+        card.add(this.newSeparator());
         card.add(Box.createVerticalStrut(20));
 
         this.createCreateLobby();
@@ -91,7 +95,9 @@ public class LobbyScreen extends GameScreen{
 
         JLabel sizeLabel = new JLabel("Number of Players:");
         sizeLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
-        JTextField lobbySizeField = createAndGetField();
+        Integer[] playerOptions = {2, 3, 4, 5, 6, 7};
+        JComboBox<Integer> lobbySizeDropdown = new JComboBox<>(playerOptions);
+        lobbySizeDropdown.setMaximumSize(new Dimension(200, 40));
 
         JButton createButton = primaryButton("Create New Lobby");
         createButton.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -102,7 +108,7 @@ public class LobbyScreen extends GameScreen{
         card.add(Box.createVerticalStrut(10));
 
         card.add(sizeLabel);
-        card.add(lobbySizeField);
+        card.add(lobbySizeDropdown);
 
         card.add(Box.createVerticalStrut(15));
 
@@ -111,11 +117,10 @@ public class LobbyScreen extends GameScreen{
         createButton.addActionListener(e -> {
             System.out.println("Creating Lobby...");
             String lobbyName = lobbyNameField.getText();
-            String lobbySizeText = lobbySizeField.getText();
-            if (isInteger(lobbySizeText)){
-                int lobbySize = Integer.parseInt(lobbySizeText);
+            int lobbySize = (int) lobbySizeDropdown.getSelectedItem();
 
-                this.client.sendObject(new CreateLobbyPacket(lobbyName, lobbySize));
+            if (!lobbyName.isEmpty()) {
+                // this.client.sendObject(new CreateLobbyPacket(lobbyName, lobbySize));
             } else {
                 NotificationPanel.showMessage(this, "please enter a valid number");
             }
@@ -127,6 +132,13 @@ public class LobbyScreen extends GameScreen{
         field.setMaximumSize(new Dimension(200, 40));
         field.setHorizontalAlignment(JTextField.CENTER);
         return field;
+    }
+
+    private JSeparator newSeparator() {
+        JSeparator separator = new JSeparator();
+        separator.setMaximumSize(new Dimension(500, 1));
+        separator.setForeground(new Color(200, 200, 200));
+        return separator;
     }
 
     private boolean isInteger(String str) {
@@ -151,7 +163,7 @@ public class LobbyScreen extends GameScreen{
 
             JLabel info = new JLabel(lobby.lobbyName + " (" + lobby.playerCount + "/" + lobby.size + ")");
             JButton joinBtn = secondaryButton("Join");
-            joinBtn.addActionListener(e -> client.sendObject(new JoinLobbyPacket(lobby.name)));
+            // joinBtn.addActionListener(e -> client.sendObject(new JoinLobbyPacket(lobby.lobbyName)));
 
             entry.add(info, BorderLayout.WEST);
             entry.add(joinBtn, BorderLayout.EAST);
