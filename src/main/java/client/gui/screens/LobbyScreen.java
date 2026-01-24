@@ -1,10 +1,13 @@
 package client.gui.screens;
 
+import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JLabel;
+import javax.swing.JPanel;
 import javax.swing.JTextField;
+import javax.swing.JScrollPane;
 import javax.swing.border.EmptyBorder;
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -21,74 +24,109 @@ import client.gui.UIConfig;
 import client.gui.panels.NotificationPanel;
 import packets.client.pregame.CreateLobbyPacket;
 import packets.client.pregame.JoinLobbyPacket;
+import shared.LobbyData;
 
 public class LobbyScreen extends GameScreen{
     
-private final JTextField joinCodeField;
+    private RoundedPanel card;
+    private JPanel lobbyListContainer;
+    private Client client;
+    private LobbyData[] lobbies;
 
     public LobbyScreen(NavigationController controller, Client client) {
         super(controller);
+        this.client = client;
+
         this.setLayout(new BorderLayout());
 
         GradientPanel background = new GradientPanel(UIConfig.PRIMARY_BLUE, UIConfig.ACCENT_BLUE);
         background.setLayout(new GridBagLayout());
         
-        RoundedPanel card = new RoundedPanel(22, new Color(255, 255, 255, 245));
+        this.card = new RoundedPanel(22, new Color(255, 255, 255, 245));
         card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
         card.setBorder(new EmptyBorder(30, 40, 30, 40));
-        card.setPreferredSize(new Dimension(450, 300));
+        card.setPreferredSize(new Dimension(600, 500));
 
         JLabel title = new JLabel("Lobby");
         title.setFont(UIConfig.TITLE_FONT);
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
+        this.card.add(title);
 
-        JButton createButton = primaryButton("Create New Lobby");
-        createButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+        card.add(Box.createVerticalStrut(20));
 
-        JLabel orLabel = new JLabel("or");
-        orLabel.setBorder(new EmptyBorder(15, 0, 15, 0));
-        orLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        this.createBrowser();
 
-        JLabel joinLobbyLabel = new JLabel("Enter Lobby-ID:");
-        joinLobbyLabel.setFont(new Font("Segoe UI", Font.ITALIC, 12)); // Subtle style
-        joinLobbyLabel.setForeground(new Color(80, 80, 80));
-        joinLobbyLabel.setBorder(new EmptyBorder(0, 0, 5, 0)); // Small space above input
-        joinLobbyLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        card.add(Box.createVerticalStrut(20));
 
-        this.joinCodeField = new JTextField();
-        joinCodeField.setMaximumSize(new Dimension(200, 40));
-        joinCodeField.setHorizontalAlignment(JTextField.CENTER);
-        
-        JButton joinButton = secondaryButton("Join");
-        joinButton.setAlignmentX(Component.CENTER_ALIGNMENT);
-
-        card.add(title);
-        card.add(Box.createVerticalStrut(25));
-        card.add(createButton);
-        card.add(orLabel);
-        card.add(joinLobbyLabel);
-        card.add(joinCodeField);
-        card.add(Box.createVerticalStrut(10));
-        card.add(joinButton);
+        this.createCreateLobby();
 
         background.add(card, new GridBagConstraints());
         this.add(background, BorderLayout.CENTER);
 
+    }
+
+    private void createBrowser() {
+        JLabel browserLabel = new JLabel("Available Lobbies");
+        browserLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        
+        lobbyListContainer = new JPanel();
+        lobbyListContainer.setLayout(new BoxLayout(lobbyListContainer, BoxLayout.Y_AXIS));
+        lobbyListContainer.setBackground(Color.WHITE);
+
+        JScrollPane scrollPane = new JScrollPane(lobbyListContainer);
+        scrollPane.setPreferredSize(new Dimension(500, 200));
+        scrollPane.setBorder(BorderFactory.createLineBorder(new Color(200, 200, 200)));
+        scrollPane.getVerticalScrollBar().setUnitIncrement(16);
+
+        this.card.add(browserLabel);
+        this.card.add(Box.createVerticalStrut(10));
+        this.card.add(scrollPane);
+    }
+
+    private void createCreateLobby() {
+        JLabel nameLabel = new JLabel("Lobby Name:");
+        nameLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        JTextField lobbyNameField = createAndGetField();
+
+
+        JLabel sizeLabel = new JLabel("Number of Players:");
+        sizeLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        JTextField lobbySizeField = createAndGetField();
+
+        JButton createButton = primaryButton("Create New Lobby");
+        createButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        card.add(nameLabel);
+        card.add(lobbyNameField);
+
+        card.add(Box.createVerticalStrut(10));
+
+        card.add(sizeLabel);
+        card.add(lobbySizeField);
+
+        card.add(Box.createVerticalStrut(15));
+
+        card.add(createButton);
+
         createButton.addActionListener(e -> {
             System.out.println("Creating Lobby...");
-            client.sendObject(new CreateLobbyPacket());
-        });
+            String lobbyName = lobbyNameField.getText();
+            String lobbySizeText = lobbySizeField.getText();
+            if (isInteger(lobbySizeText)){
+                int lobbySize = Integer.parseInt(lobbySizeText);
 
-        joinButton.addActionListener(e -> {
-            String code = joinCodeField.getText().trim();
-            if (this.isInteger(code)) {
-                int lobbyId = Integer.parseInt(code);
-                System.out.println("Joining Lobby: " + lobbyId);
-                client.sendObject(new JoinLobbyPacket(lobbyId));
+                this.client.sendObject(new CreateLobbyPacket(lobbyName, lobbySize));
             } else {
-                // TODO
+                NotificationPanel.showMessage(this, "please enter a valid number");
             }
         });
+    }
+
+    private JTextField createAndGetField(){
+        JTextField field = new JTextField();
+        field.setMaximumSize(new Dimension(200, 40));
+        field.setHorizontalAlignment(JTextField.CENTER);
+        return field;
     }
 
     private boolean isInteger(String str) {
@@ -101,6 +139,27 @@ private final JTextField joinCodeField;
         } catch (NumberFormatException e) {
             return false;
         }
+    }
+
+    public void updateLobbies(LobbyData[] lobbies){
+        lobbyListContainer.removeAll();
+        for (LobbyData lobby : lobbies) {
+            JPanel entry = new JPanel(new BorderLayout());
+            entry.setMaximumSize(new Dimension(Integer.MAX_VALUE, 50));
+            entry.setBorder(new EmptyBorder(5, 10, 5, 10));
+            entry.setBackground(Color.WHITE);
+
+            JLabel info = new JLabel(lobby.lobbyName + " (" + lobby.playerCount + "/" + lobby.size + ")");
+            JButton joinBtn = secondaryButton("Join");
+            joinBtn.addActionListener(e -> client.sendObject(new JoinLobbyPacket(lobby.name)));
+
+            entry.add(info, BorderLayout.WEST);
+            entry.add(joinBtn, BorderLayout.EAST);
+            lobbyListContainer.add(entry);
+            lobbyListContainer.add(Box.createVerticalStrut(5));
+        }
+        lobbyListContainer.revalidate();
+        lobbyListContainer.repaint();
     }
     
     public void onLobbyPacket() {
