@@ -18,6 +18,7 @@ import client.gui.NavigationController;
 import client.gui.ScreenID;
 import client.gui.UIConfig;
 import client.gui.panels.ButtonsPanel;
+import client.gui.panels.NotificationPanel;
 
 import javax.imageio.ImageIO;
 import javax.swing.*;
@@ -457,12 +458,7 @@ public class GameTableScreen extends GameScreen {
     }
 
     public void printInvalidMove() {
-        JOptionPane.showMessageDialog(
-                mainPanel,
-                "Invalid move!",
-                "Warning",
-                JOptionPane.WARNING_MESSAGE
-        );
+        NotificationPanel.showMessage(this, "Invalid move!", "Warning");
     }
 
     public void setPlayer(String name){
@@ -475,7 +471,11 @@ public class GameTableScreen extends GameScreen {
 
     public void onLobbyClosedPacket() {
         this.controller.showScreen(ScreenID.LOBBY);
-        this.controller.showMessage("Lobby is closed because admin left", "Lobby Status");
+        NotificationPanel.showMessage(
+            this.controller.getLobbyScreen(),
+            "Lobby is closed because admin left",
+            "Lobby Status"
+        );
         this.reset();
     }
 

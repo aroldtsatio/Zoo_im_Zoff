@@ -8,6 +8,7 @@ import javax.swing.JPanel;
 
 import client.Client;
 import client.PacketHandler;
+import client.gui.screens.GameScreen;
 import client.gui.screens.GameTableScreen;
 import client.gui.screens.LobbyScreen;
 import client.gui.screens.LoginScreen;
@@ -67,12 +68,23 @@ public class GameWindow implements NavigationController{
     }
 
     @Override
-    public void showMessage(String message, String status) {
-        JOptionPane.showMessageDialog(
-                this.lobby,
-                message,
-                status,
-                JOptionPane.WARNING_MESSAGE
-        );
+    public LoginScreen getLoginScreen() {
+        return login;
     }
+
+    @Override
+    public RegisterScreen getRegisterScreen() {
+        return register;
+    }
+
+    @Override
+    public LobbyScreen getLobbyScreen() {
+        return lobby;
+    }
+
+    @Override
+    public GameTableScreen getGameTableScreen() {
+        return gameTable;
+    }
+
 }
