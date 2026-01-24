@@ -20,6 +20,7 @@ import packets.server.pregame.JoinedLobbyPacket;
 import packets.server.pregame.LobbyClosedPacket;
 import packets.server.pregame.LobbyCreatedPacket;
 import packets.server.pregame.PlayerJoinedLobbyPacket;
+import packets.server.pregame.PlayerLeftLobbyPacket;
 import packets.server.pregame.PlayersInLobbyPacket;
 import shared.CardsOnTable;
 
@@ -92,6 +93,9 @@ public class PacketHandler
         }
         else if(packet instanceof PlayerJoinedLobbyPacket playerJoinedLobbyPacket) {
             this.gameTable.onPlayerJoinedLobby(playerJoinedLobbyPacket.playerName);
+        }
+        else if(packet instanceof PlayerLeftLobbyPacket playerLeftLobbyPacket) {
+            this.gameTable.onPlayerLeftLobby(playerLeftLobbyPacket.playerName);
         }
         else if(packet instanceof InitialHandPacket initialHandPacket){
             gameTable.initCards(initialHandPacket.cards);

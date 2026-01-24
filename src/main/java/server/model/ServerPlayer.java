@@ -15,6 +15,7 @@ import packets.server.ingame.TurnPassedPacket;
 import packets.server.pregame.JoinedLobbyPacket;
 import packets.server.pregame.LobbyCreatedPacket;
 import packets.server.pregame.PlayerJoinedLobbyPacket;
+import packets.server.pregame.PlayerLeftLobbyPacket;
 import packets.server.pregame.PlayersInLobbyPacket;
 import packets.server.pregame.LobbyClosedPacket;
 import server.networking.Client;
@@ -87,6 +88,10 @@ public class ServerPlayer {
 
     public void notifyPlayerJoinedLobby(String playerName) {
         this.client.send(new PlayerJoinedLobbyPacket(playerName));
+    }
+
+    public void notifyPlayerLeftLobby(String playerName) {
+        this.client.send(new PlayerLeftLobbyPacket(playerName));
     }
 
     public void joinGame(ServerGameSession gameSession){

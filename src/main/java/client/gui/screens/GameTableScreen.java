@@ -202,6 +202,10 @@ public class GameTableScreen extends GameScreen {
         this.gameHeaderPanel.addPlayer(playerName, false);
     }
 
+    public void onPlayerLeftLobby(String playerName) {
+        this.gameHeaderPanel.replacePlayerWithBot(playerName);
+    }
+
     public void setPlayersInLobby(String[] playerNames, String adminName) {
         if (!adminName.equals(this.playerName)) {
             this.buttonsPanel.hideButtons();
