@@ -105,4 +105,8 @@ private final JTextField joinCodeField;
     public void onLobbyPacket() {
         controller.showScreen(ScreenID.GAMETABLE);
     }
+
+    public void onInvalidLobbyPacket() {
+        controller.showMessage("Lobby doesn't exist or is deleted", "Invalid Lobby");
+    }
 }

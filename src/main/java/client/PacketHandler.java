@@ -17,6 +17,7 @@ import packets.server.ingame.StartedNewStackPacket;
 import packets.server.ingame.TrickPacket;
 import packets.server.ingame.TurnPassedPacket;
 import packets.server.pregame.JoinedLobbyPacket;
+import packets.server.pregame.InvalidLobbyPacket;
 import packets.server.pregame.LobbyClosedPacket;
 import packets.server.pregame.LobbyCreatedPacket;
 import packets.server.pregame.PlayerJoinedLobbyPacket;
@@ -87,6 +88,9 @@ public class PacketHandler
         else if (packet instanceof JoinedLobbyPacket lobbyPacket) {
             this.lobby.onLobbyPacket();
             this.gameTable.onLobbyPacket(lobbyPacket.lobbyId);
+        }
+        else if (packet instanceof InvalidLobbyPacket) {
+            this.lobby.onInvalidLobbyPacket();
         }
         else if (packet instanceof PlayersInLobbyPacket playersPacket) {
             this.gameTable.setPlayersInLobby(playersPacket.playerNames, playersPacket.adminName);
