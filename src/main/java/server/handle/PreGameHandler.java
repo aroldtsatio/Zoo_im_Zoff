@@ -58,13 +58,14 @@ public class PreGameHandler {
             if (player.equals(this.gameSession.getAdmin())) {
                 // TODO
                 // handle admin leaving
+                this.broadcastCloseLobby();
             }
 
             this.gameSession.removePlayer(player);
             player.leaveGame();
         } else if (preGamePacket instanceof StartGamePacket startGamePacket){
             if (this.gameSession == null) {
-                // TODO
+                // TODO:
                 return;
             }
 
@@ -96,6 +97,14 @@ public class PreGameHandler {
     private void broadcastPlayerJoin(String playerName) {
         this.gameSession.getPlayersInSession().forEach(player -> {
             player.notifyPlayerJoinedLobby(playerName);
+        } );
+    }
+    
+    private void broadcastCloseLobby() {
+        this.gameSession.getPlayersInSession().forEach(player -> {
+            if(!this.gameSession.isAdmin(player)){
+                player.notifyLobbyClosed();
+            }
         } );
     }
 }

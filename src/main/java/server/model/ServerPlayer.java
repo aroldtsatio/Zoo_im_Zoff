@@ -16,6 +16,7 @@ import packets.server.pregame.JoinedLobbyPacket;
 import packets.server.pregame.LobbyCreatedPacket;
 import packets.server.pregame.PlayerJoinedLobbyPacket;
 import packets.server.pregame.PlayersInLobbyPacket;
+import packets.server.pregame.LobbyClosedPacket;
 import server.networking.Client;
 import shared.CardsOnTable;
 import shared.Hand;
@@ -70,6 +71,10 @@ public class ServerPlayer {
 
     public void notifyLobbyCreated(int lobbyId) {
         this.client.send(new LobbyCreatedPacket(lobbyId));
+    }
+
+    public void notifyLobbyClosed() {
+        this.client.send(new LobbyClosedPacket());
     }
 
     public void notifyJoinedLobby(int lobbyId) {

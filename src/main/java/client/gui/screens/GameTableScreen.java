@@ -469,6 +469,12 @@ public class GameTableScreen extends GameScreen {
         this.gameHeaderPanel.updateLobbyId(lobbyId);
     }
 
+    public void onLobbyClosedPacket() {
+        this.controller.showScreen(ScreenID.LOBBY);
+        this.controller.showMessage("Lobby is closed because admin left", "Lobby Status");
+        this.reset();
+    }
+
     public void updatePointsInHeader(int points) {
 
         totalPoints += points;

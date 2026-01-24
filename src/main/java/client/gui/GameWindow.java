@@ -3,6 +3,7 @@ package client.gui;
 import java.awt.CardLayout;
 
 import javax.swing.JFrame;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 
 import client.Client;
@@ -17,6 +18,11 @@ public class GameWindow implements NavigationController{
     private JPanel rootPanel;
     private CardLayout cardLayout;
     private Client client;
+
+    private LoginScreen login;
+    private RegisterScreen register;
+    private LobbyScreen lobby;
+    private GameTableScreen gameTable;
 
     public GameWindow(Client client) {
         this.client = client;
@@ -34,16 +40,11 @@ public class GameWindow implements NavigationController{
         frame.setVisible(true);
     }
 
-    @Override
-    public void showScreen(ScreenID id) {
-        cardLayout.show(rootPanel, id.name());
-    }
-
     private void createScreens() {
-        LoginScreen login = new LoginScreen(this, this.client);
-        RegisterScreen register = new RegisterScreen(this, this.client);
-        LobbyScreen lobby = new LobbyScreen(this, this.client);
-        GameTableScreen gameTable = new GameTableScreen(this, client, 4); 
+        this.login = new LoginScreen(this, this.client);
+        this.register = new RegisterScreen(this, this.client);
+        this.lobby = new LobbyScreen(this, this.client);
+        this.gameTable = new GameTableScreen(this, client, 4); 
 
 
         rootPanel.add(login , ScreenID.LOGIN.name());
@@ -58,5 +59,20 @@ public class GameWindow implements NavigationController{
         handler.setRegisterScreen(register);
         handler.setLobbyScreen(lobby);
         handler.setGameTableScreen(gameTable);
+    }
+
+    @Override
+    public void showScreen(ScreenID id) {
+        cardLayout.show(rootPanel, id.name());
+    }
+
+    @Override
+    public void showMessage(String message, String status) {
+        JOptionPane.showMessageDialog(
+                this.lobby,
+                message,
+                status,
+                JOptionPane.WARNING_MESSAGE
+        );
     }
 }
