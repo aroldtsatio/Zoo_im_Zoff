@@ -1,5 +1,5 @@
-package packets.server.pregame;
 
+package packets.server.pregame;
 import packets.shared.PreGamePacket;
 
 public class JoinedLobbyPacket implements PreGamePacket{

@@ -13,8 +13,11 @@ import packets.server.ingame.InvalidCardPacket;
 import packets.server.ingame.StartedNewStackPacket;
 import packets.server.ingame.TurnPassedPacket;
 import packets.server.pregame.JoinedLobbyPacket;
+import packets.server.pregame.InvalidLobbyPacket;
 import packets.server.pregame.LobbyCreatedPacket;
+import packets.server.pregame.LobbyClosedPacket;
 import packets.server.pregame.PlayerJoinedLobbyPacket;
+import packets.server.pregame.PlayerLeftLobbyPacket;
 import packets.server.pregame.PlayersInLobbyPacket;
 import server.networking.Client;
 import shared.CardsOnTable;
@@ -72,6 +75,10 @@ public class ServerPlayer {
         this.client.send(new LobbyCreatedPacket(lobbyId));
     }
 
+    public void notifyLobbyClosed() {
+        this.client.send(new LobbyClosedPacket());
+    }
+
     public void notifyJoinedLobby(int lobbyId) {
         this.client.send(new JoinedLobbyPacket(lobbyId));
     }
@@ -82,6 +89,14 @@ public class ServerPlayer {
 
     public void notifyPlayerJoinedLobby(String playerName) {
         this.client.send(new PlayerJoinedLobbyPacket(playerName));
+    }
+
+    public void notifyPlayerLeftLobby(String playerName) {
+        this.client.send(new PlayerLeftLobbyPacket(playerName));
+    }
+
+    public void notifyInvalidLobby() {
+        this.client.send(new InvalidLobbyPacket());
     }
 
     public void joinGame(ServerGameSession gameSession){

@@ -19,7 +19,7 @@ public class GameHeaderPanel {
     private  JPanel gameHeaderPanel;
     private final JLabel lobbyIdLabel;
     private JLabel activePlayerLabel;
-    private final Map<String, JPanel> opponents;
+    private final Map<String, OpponentCard> opponents;
     private JLabel gameStartedLabel;
     private String lobbyId;
     private String adminName;
@@ -85,18 +85,17 @@ public class GameHeaderPanel {
         this.refresh();
     }
 
+    public void replacePlayerWithBot(String playerName) {
+        this.opponents.get(playerName).replaceWithBot();
+    }
+
     public void onGameStart() {
         this.gameStartedLabel.setText("TIMER");
         this.refresh();
     } 
 
-
-
-
     public void updateScore(int score){
         scoreLabel.setText("Points: " + score);
         refresh();
     }
-    
-    
 }

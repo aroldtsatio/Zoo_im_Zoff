@@ -18,6 +18,7 @@ import client.Client;
 import client.gui.NavigationController;
 import client.gui.ScreenID;
 import client.gui.UIConfig;
+import client.gui.panels.NotificationPanel;
 import packets.client.pregame.CreateLobbyPacket;
 import packets.client.pregame.JoinLobbyPacket;
 
@@ -104,5 +105,9 @@ private final JTextField joinCodeField;
     
     public void onLobbyPacket() {
         controller.showScreen(ScreenID.GAMETABLE);
+    }
+
+    public void onInvalidLobbyPacket() {
+        NotificationPanel.showMessage(this, "Lobby doesn't exist or is deleted");
     }
 }

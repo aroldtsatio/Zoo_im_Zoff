@@ -37,8 +37,7 @@ public class PreGameHandler {
             System.out.println("player " + player.getName() + " wants to join lobby " + joinPacket.lobbyId);
             if (!ServerManager.isValidSession(joinPacket.lobbyId)){
                 System.out.println("player " + player.getName() + " wants to join invalid lobby " + joinPacket.lobbyId);
-                // TODO 
-                // send invalid lobby
+                player.notifyInvalidLobby();
             } else {
                 System.out.println("player " + player.getName() + " wants to join lobby " + joinPacket.lobbyId);
 
@@ -56,15 +55,20 @@ public class PreGameHandler {
             }
         } else if (preGamePacket instanceof LeaveGamePacket) {
             if (player.equals(this.gameSession.getAdmin())) {
-                // TODO
                 // handle admin leaving
-            }
+                this.broadcastCloseLobby();
+                ServerManager.deleteGameSession(this.gameSession);
+                return;
+            } 
 
             this.gameSession.removePlayer(player);
             player.leaveGame();
+
+            this.broadcastPlayerLeftLobby(player.getName());
+
         } else if (preGamePacket instanceof StartGamePacket startGamePacket){
             if (this.gameSession == null) {
-                // TODO
+                // TODO:
                 return;
             }
 
@@ -96,6 +100,20 @@ public class PreGameHandler {
     private void broadcastPlayerJoin(String playerName) {
         this.gameSession.getPlayersInSession().forEach(player -> {
             player.notifyPlayerJoinedLobby(playerName);
+        } );
+    }
+    
+    private void broadcastCloseLobby() {
+        this.gameSession.getPlayersInSession().forEach(player -> {
+            if(!this.gameSession.isAdmin(player)){
+                player.notifyLobbyClosed();
+            }
+        } );
+    }
+    
+    private void broadcastPlayerLeftLobby(String playerName) {
+        this.gameSession.getPlayersInSession().forEach(player -> {
+            player.notifyPlayerLeftLobby(playerName);
         } );
     }
 }

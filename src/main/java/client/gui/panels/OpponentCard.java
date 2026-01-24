@@ -11,7 +11,7 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
 public class OpponentCard extends JPanel {
-    private final String playerName;
+    private String playerName;
     private final JLabel infoLabel;
     private final JLabel roleLabel; 
     private int cardCount = 0;
@@ -45,6 +45,11 @@ public class OpponentCard extends JPanel {
 
     private void updateLabel() {
         this.infoLabel.setText("<html><center>" + playerName + "<br>Cards: " + cardCount + "</center></html>");
+    }
+
+    public void replaceWithBot() {
+        this.playerName = "Bot";
+        updateLabel();
     }
 
     public void setCardCount(int count) {

@@ -3,10 +3,12 @@ package client.gui;
 import java.awt.CardLayout;
 
 import javax.swing.JFrame;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 
 import client.Client;
 import client.PacketHandler;
+import client.gui.screens.GameScreen;
 import client.gui.screens.GameTableScreen;
 import client.gui.screens.LobbyScreen;
 import client.gui.screens.LoginScreen;
@@ -17,6 +19,11 @@ public class GameWindow implements NavigationController{
     private JPanel rootPanel;
     private CardLayout cardLayout;
     private Client client;
+
+    private LoginScreen login;
+    private RegisterScreen register;
+    private LobbyScreen lobby;
+    private GameTableScreen gameTable;
 
     public GameWindow(Client client) {
         this.client = client;
@@ -34,16 +41,11 @@ public class GameWindow implements NavigationController{
         frame.setVisible(true);
     }
 
-    @Override
-    public void showScreen(ScreenID id) {
-        cardLayout.show(rootPanel, id.name());
-    }
-
     private void createScreens() {
-        LoginScreen login = new LoginScreen(this, this.client);
-        RegisterScreen register = new RegisterScreen(this, this.client);
-        LobbyScreen lobby = new LobbyScreen(this, this.client);
-        GameTableScreen gameTable = new GameTableScreen(this, client, 4); 
+        this.login = new LoginScreen(this, this.client);
+        this.register = new RegisterScreen(this, this.client);
+        this.lobby = new LobbyScreen(this, this.client);
+        this.gameTable = new GameTableScreen(this, client, 4); 
 
 
         rootPanel.add(login , ScreenID.LOGIN.name());
@@ -59,4 +61,30 @@ public class GameWindow implements NavigationController{
         handler.setLobbyScreen(lobby);
         handler.setGameTableScreen(gameTable);
     }
+
+    @Override
+    public void showScreen(ScreenID id) {
+        cardLayout.show(rootPanel, id.name());
+    }
+
+    @Override
+    public LoginScreen getLoginScreen() {
+        return login;
+    }
+
+    @Override
+    public RegisterScreen getRegisterScreen() {
+        return register;
+    }
+
+    @Override
+    public LobbyScreen getLobbyScreen() {
+        return lobby;
+    }
+
+    @Override
+    public GameTableScreen getGameTableScreen() {
+        return gameTable;
+    }
+
 }
