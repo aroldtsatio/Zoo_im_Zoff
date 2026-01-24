@@ -108,6 +108,6 @@ private final JTextField joinCodeField;
     }
 
     public void onInvalidLobbyPacket() {
-        NotificationPanel.showMessage(this, "Lobby doesn't exist or is deleted", "Invalid Lobby");
+        NotificationPanel.showMessage(this, "Lobby doesn't exist or is deleted");
     }
 }

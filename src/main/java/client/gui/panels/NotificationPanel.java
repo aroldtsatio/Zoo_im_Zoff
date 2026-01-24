@@ -3,46 +3,81 @@ package client.gui.panels;
 import javax.swing.*;
 import java.awt.*;
 
+import client.gui.UIConfig;
+
 public class NotificationPanel {
 
     // Gemini
-    public static void showMessage(JPanel screen, String message, String status) {
-        // 1. Get the RootPane (the top-level container of the window)
+    public static void showMessage(JPanel screen, String message) {
+        // 1. Get RootPane to overlay on top of everything
         JRootPane root = SwingUtilities.getRootPane(screen);
-        if (root == null) return; // Safety check
+        if (root == null) return;
 
-        // 2. Create the notification panel
+        // 2. Define colors (Green contrasts well with Dark Blue)
+        Color notifColor = new Color(54, 156, 255); // Emerald Green
+        Color textColor = Color.WHITE;
+
+        // 3. Create the Notification Panel
         JPanel notification = new JPanel(new BorderLayout());
-        notification.setBackground(new Color(0, 102, 204)); // Royal Blue
-        notification.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.DARK_GRAY));
+        notification.setBackground(notifColor);
+        // Subtle shadow border at the bottom
+        notification.setBorder(BorderFactory.createMatteBorder(0, 0, 2, 0, new Color(0, 100, 50)));
 
-        // 3. Style the text
+        // 4. Position: Top of window, full width, 50px height
+        notification.setBounds(0, 0, root.getWidth(), 50);
+
+        // 5. Message Label
         JLabel label = new JLabel(message, SwingConstants.CENTER);
-        label.setForeground(Color.WHITE);
-        label.setFont(new Font("SansSerif", Font.BOLD, 12));
+        label.setForeground(textColor);
+        label.setFont(UIConfig.MAIN_FONT.deriveFont(Font.BOLD, 14f)); // Slightly larger font
         notification.add(label, BorderLayout.CENTER);
 
-        // 4. Position and Size (Using the RootPane's width)
-        // We place it at (0,0) of the WINDOW, with the window's width and 35px height
-        notification.setBounds(0, 0, root.getWidth(), 35);
+        // 6. Close Button (X)
+        JButton closeBtn = new JButton("✕");
+        closeBtn.setForeground(textColor);
+        closeBtn.setFont(new Font("SansSerif", Font.BOLD, 14));
+        closeBtn.setBorder(BorderFactory.createEmptyBorder(0, 15, 0, 15)); // Padding
+        closeBtn.setContentAreaFilled(false); // Make transparent
+        closeBtn.setFocusPainted(false);
+        closeBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
-        // 5. Add to the POPUP_LAYER of the LayeredPane
-        // This allows it to float over EVERYTHING (buttons, layouts, etc.)
+        // Add simple hover effect
+        closeBtn.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseEntered(java.awt.event.MouseEvent evt) {
+                closeBtn.setForeground(new Color(220, 220, 220)); // Light gray on hover
+            }
+            public void mouseExited(java.awt.event.MouseEvent evt) {
+                closeBtn.setForeground(textColor);
+            }
+        });
+
+        notification.add(closeBtn, BorderLayout.EAST);
+
+        // 7. Add to LayeredPane (POPUP_LAYER)
         JLayeredPane layeredPane = root.getLayeredPane();
         layeredPane.add(notification, JLayeredPane.POPUP_LAYER);
 
-        // 6. Force visual update
-        layeredPane.revalidate();
-        layeredPane.repaint();
+        // 8. Animation / Timer Logic
+        Timer timer = new Timer(5000, null); // Increased duration to 5s since it's bigger
 
-        // 7. Timer to remove it
-        Timer timer = new Timer(3000, e -> {
+        // Logic to remove notification
+        Runnable closeAction = () -> {
+            timer.stop();
             layeredPane.remove(notification);
-            // Important: Repaint the specific area where the notification was
             layeredPane.repaint(notification.getBounds());
-        });
+        };
+
+        // Close on button click
+        closeBtn.addActionListener(e -> closeAction.run());
+
+        // Close on timer
+        timer.addActionListener(e -> closeAction.run());
+
         timer.setRepeats(false);
         timer.start();
-    }
-}
+
+        // 9. Visual Refresh
+        layeredPane.revalidate();
+        layeredPane.repaint();
+    }}
 

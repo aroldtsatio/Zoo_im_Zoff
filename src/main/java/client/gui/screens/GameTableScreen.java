@@ -458,7 +458,7 @@ public class GameTableScreen extends GameScreen {
     }
 
     public void printInvalidMove() {
-        NotificationPanel.showMessage(this, "Invalid move!", "Warning");
+        NotificationPanel.showMessage(this, "Invalid move!");
     }
 
     public void setPlayer(String name){
@@ -473,8 +473,7 @@ public class GameTableScreen extends GameScreen {
         this.controller.showScreen(ScreenID.LOBBY);
         NotificationPanel.showMessage(
             this.controller.getLobbyScreen(),
-            "Lobby is closed because admin left",
-            "Lobby Status"
+            "Lobby is closed because admin left"
         );
         this.reset();
     }
