@@ -81,6 +81,12 @@ public class LobbyScreen extends GameScreen{
         scrollPane.setPreferredSize(new Dimension(500, 200));
         scrollPane.setBorder(BorderFactory.createLineBorder(new Color(200, 200, 200)));
         scrollPane.getVerticalScrollBar().setUnitIncrement(16);
+        scrollPane.setBackground(new Color(245, 245, 245)); 
+
+        scrollPane.setBackground(Color.GRAY);
+        scrollPane.getViewport().setBackground(Color.GRAY);
+        lobbyListContainer.setBackground(Color.GRAY);
+        lobbyListContainer.setOpaque(true);
 
         this.card.add(browserLabel);
         this.card.add(Box.createVerticalStrut(10));
