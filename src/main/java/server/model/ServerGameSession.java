@@ -66,7 +66,7 @@ public class ServerGameSession {
         System.out.println("lobby (" + this.name + "): player " + player.getName() + " left");
         playersInSession.remove(player.getClientId());
         
-        // TODO
+        // TODO:
         // handle gameStats when a player left
     }
 

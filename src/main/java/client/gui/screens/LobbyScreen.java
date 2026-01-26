@@ -166,7 +166,7 @@ public class LobbyScreen extends GameScreen{
             if (!lobbyName.isEmpty()) {
                 this.client.sendObject(new CreateLobbyPacket(lobbyName, lobbySize));
             } else {
-                NotificationPanel.showMessage(this, "please enter a valid number");
+                NotificationPanel.showMessage(this, "please enter a lobby name");
             }
         });
     }

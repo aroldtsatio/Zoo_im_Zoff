@@ -6,6 +6,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import packets.Packet;
+import server.handle.PreGameHandler;
 import server.model.ServerGameSession;
 import server.model.ServerPlayer;
 import server.networking.Client;
@@ -38,12 +39,21 @@ public final class ServerManager {
     }
 
     public static void removeClient(int clientId){
-        Client client = clients.get(clientId);
-        if(client == null){
-            return;
-        }
+        Client client = clients.remove(clientId);
+        if (client == null) return;
+
         System.out.println("Client (" + client.getIP() + ") with id " + clientId + " disconnected");
-        clients.remove(clientId);
+
+        String playerName = clientPlayer.remove(clientId);
+        if (playerName == null) return;
+
+        ServerPlayer player = players.remove(playerName);
+
+        if (player != null && player.getGameSession() != null) {
+            player.getGameSession().removePlayer(player);
+        }
+
+        PreGameHandler.handlePlayerLeaving(player);
     }
 
     public static int getClientCount(){
@@ -59,6 +69,7 @@ public final class ServerManager {
 
     public static void addPlayer(String playerName, ServerPlayer player){
         players.put(playerName, player);
+        clientPlayer.put(player.getClientId(), playerName);
     }
 
     public static String getPlayerName(int clientId){

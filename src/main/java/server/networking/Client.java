@@ -46,19 +46,30 @@ public class Client implements Runnable{
             }
         } catch (EOFException | SocketException e) {
             System.out.println("Client " + clientId + " disconnected abruptly."); 
-            ServerManager.removeClient(clientId);
         }
         catch (IOException | ClassNotFoundException e) {
-            e.printStackTrace();
+            System.err.println("Error handling client " + clientId + ": " + e.getMessage());
         } finally {
-            try { this.clientSocket.close(); } catch (IOException ignored) {}
+            cleanup();
         }
+    }
+
+    private void cleanup() {
+        ServerManager.removeClient(clientId);
+        try {
+            if (clientSocket != null && !clientSocket.isClosed()) {
+                clientSocket.close();
+            }
+        } catch (IOException ignored) {}
     }
 
     public void send(Object obj){
         try{
             outStream.writeObject(obj);
             outStream.flush();
+        }catch(SocketException e){
+            System.out.println("Client " + clientId + " disconnected abruptly."); 
+            cleanup();
         }catch(IOException e){
             System.out.println("could not send message to Client " + clientId);
             e.printStackTrace();

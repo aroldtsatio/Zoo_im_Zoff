@@ -58,18 +58,7 @@ public class PreGameHandler {
                 player.notifyJoinedLobby(joinPacket.lobbyName);
             }
         } else if (preGamePacket instanceof LeaveGamePacket) {
-            if (player.equals(this.gameSession.getAdmin())) {
-                // handle admin leaving
-                this.broadcastCloseLobby();
-                ServerManager.deleteGameSession(this.gameSession);
-                return;
-            } 
-
-            this.gameSession.removePlayer(player);
-            player.leaveGame();
-
-            this.broadcastPlayerLeftLobby(player.getName());
-
+            handlePlayerLeaving(player);
         } else if (preGamePacket instanceof StartGamePacket startGamePacket){
             if (this.gameSession == null) {
                 // TODO:
@@ -107,17 +96,32 @@ public class PreGameHandler {
         } );
     }
     
-    private void broadcastCloseLobby() {
-        this.gameSession.getPlayersInSession().forEach(player -> {
-            if(!this.gameSession.isAdmin(player)){
+    private static void broadcastCloseLobby(ServerGameSession gameSession) {
+        gameSession.getPlayersInSession().forEach(player -> {
+            if(!gameSession.isAdmin(player)){
                 player.notifyLobbyClosed();
             }
         } );
     }
     
-    private void broadcastPlayerLeftLobby(String playerName) {
-        this.gameSession.getPlayersInSession().forEach(player -> {
+    private static void broadcastPlayerLeftLobby(ServerGameSession gameSession, String playerName) {
+        gameSession.getPlayersInSession().forEach(player -> {
             player.notifyPlayerLeftLobby(playerName);
         } );
+    }
+
+    public static void handlePlayerLeaving(ServerPlayer player) {
+        ServerGameSession gameSession = player.getGameSession();
+        if (player.equals(gameSession.getAdmin())) {
+            // handle admin leaving
+            broadcastCloseLobby(gameSession);
+            ServerManager.deleteGameSession(gameSession);
+            return;
+        } 
+
+        gameSession.removePlayer(player);
+        player.leaveGame();
+
+        broadcastPlayerLeftLobby(gameSession, player.getName());
     }
 }
