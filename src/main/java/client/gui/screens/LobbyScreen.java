@@ -150,8 +150,7 @@ public class LobbyScreen extends GameScreen{
             int lobbySize = (int) lobbySizeDropdown.getSelectedItem();
 
             if (!lobbyName.isEmpty()) {
-                // TODO:
-                // this.client.sendObject(new CreateLobbyPacket(lobbyName, lobbySize));
+                this.client.sendObject(new CreateLobbyPacket(lobbyName, lobbySize));
             } else {
                 NotificationPanel.showMessage(this, "please enter a valid number");
             }

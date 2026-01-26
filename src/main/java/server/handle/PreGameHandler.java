@@ -24,14 +24,14 @@ public class PreGameHandler {
     }
 
     public void handlePacket(PreGamePacket preGamePacket){
-        if (preGamePacket instanceof CreateLobbyPacket){
-            this.gameSession = ServerManager.createGameSession(player);
+        if (preGamePacket instanceof CreateLobbyPacket lobbyPacket){
+            this.gameSession = ServerManager.createGameSession(player, lobbyPacket.lobbyName, lobbyPacket.lobbySize);
 
             this.gameSession.addPlayer(player);
             player.joinGame(this.gameSession);
 
             player.sendPlayerNamesInLobby(new String[] {player.getName()}, player.getName());
-            player.notifyLobbyCreated(this.gameSession.getId());
+            player.notifyLobbyCreated(this.gameSession.getName());
         }
         else if (preGamePacket instanceof JoinLobbyPacket joinPacket){
             System.out.println("player " + player.getName() + " wants to join lobby " + joinPacket.lobbyId);

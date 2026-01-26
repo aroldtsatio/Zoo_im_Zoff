@@ -21,7 +21,7 @@ public final class ServerManager {
     private static int clientCounter = 0;
 
     private static final AtomicInteger idGenerator = new AtomicInteger(0);
-    private static final Map<Integer, ServerGameSession> gameSessions = new ConcurrentHashMap<>();
+    private static final Map<String, ServerGameSession> gameSessions = new ConcurrentHashMap<>();
     // public static ServerGameSession gameSession;
 
     public static int addClient(Client client){
@@ -70,18 +70,16 @@ public final class ServerManager {
         clients.get(clientId).send(packet);
     }
 
-    public static ServerGameSession createGameSession(ServerPlayer player) {
-        // incrementAndGet() is atomic: no two threads will never get the same number
-        int gameSessionId = idGenerator.incrementAndGet();
-        ServerGameSession gameSession = new ServerGameSession(gameSessionId, player);
-        gameSessions.put(gameSessionId, gameSession);
-        System.out.println("lobby " + gameSessionId + " with the admin " + player.getName() + "is created");
+    public static ServerGameSession createGameSession(ServerPlayer admin, String lobbyName, int lobbySize) {
+        ServerGameSession gameSession = new ServerGameSession(admin, lobbyName, lobbySize);
+        gameSessions.put(lobbyName, gameSession);
+        System.out.println("lobby " + lobbyName + " with the admin " + admin.getName() + "is created");
         return gameSession;
     }
 
     public static void deleteGameSession(ServerGameSession gameSession) {
         // don't need to manually delete gameSession because java has garbage collector
-        gameSessions.remove(gameSession.getId());
+        gameSessions.remove(gameSession.getName());
         System.out.println("lobby " + gameSession.getId() + " is deleted");
     }
 

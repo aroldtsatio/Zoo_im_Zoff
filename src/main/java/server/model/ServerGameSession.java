@@ -26,22 +26,29 @@ public class ServerGameSession {
     private ServerPlayer currentPlayer;
     private final CardsOnTable currentCardsOnTable = new CardsOnTable(); 
     private int lastPlayedPlayerId;
-    private final int gameSessionId;
+
     private final ServerPlayer admin;
+    private final String name;
+    private final int size;
     private ServerGameStats gameStats;
     
-    public ServerGameSession(int gameSessionId, ServerPlayer admin){
-        this.gameSessionId = gameSessionId;
+    public ServerGameSession(ServerPlayer admin, String lobbyName, int lobbySize){
         this.admin = admin;
+        this.name = lobbyName;
+        this.size = lobbySize;
         this.gameStats = new ServerGameStats();
-    }
-
-    public int getId() {
-        return this.gameSessionId;
     }
 
     public ServerPlayer getAdmin() {
         return admin;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public int getSize() {
+        return size;
     }
 
     public boolean isAdmin(ServerPlayer player) {
@@ -49,14 +56,14 @@ public class ServerGameSession {
     }
 
     public void addPlayer(ServerPlayer player){
-        System.out.println("lobby (" + this.gameSessionId + "): player " + player.getName() + " joined");
+        System.out.println("lobby (" + this.name + "): player " + player.getName() + " joined");
         playersInSession.put(player.getClientId(), player);
 
         gameStats.addPlayer(player.getName());
     }
 
     public void removePlayer(ServerPlayer player) {
-        System.out.println("lobby (" + this.gameSessionId + "): player " + player.getName() + " left");
+        System.out.println("lobby (" + this.name + "): player " + player.getName() + " left");
         playersInSession.remove(player.getClientId());
         
         // TODO
