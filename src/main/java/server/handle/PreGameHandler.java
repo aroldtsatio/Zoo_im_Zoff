@@ -26,7 +26,7 @@ public class PreGameHandler {
 
     public void handlePacket(PreGamePacket preGamePacket){
         if (preGamePacket instanceof GetLobbiesPacket){
-            player.sendLobbies(ServerManager.getActiveLobbies());
+            player.notifyActiveLobbies(ServerManager.getActiveLobbies());
         }
         else if (preGamePacket instanceof CreateLobbyPacket lobbyPacket){
             this.gameSession = ServerManager.createGameSession(player, lobbyPacket.lobbyName, lobbyPacket.lobbySize);
@@ -38,14 +38,14 @@ public class PreGameHandler {
             player.notifyLobbyCreated(this.gameSession.getName());
         }
         else if (preGamePacket instanceof JoinLobbyPacket joinPacket){
-            System.out.println("player " + player.getName() + " wants to join lobby " + joinPacket.lobbyId);
-            if (!ServerManager.isValidSession(joinPacket.lobbyId)){
-                System.out.println("player " + player.getName() + " wants to join invalid lobby " + joinPacket.lobbyId);
+            System.out.println("player " + player.getName() + " wants to join lobby " + joinPacket.lobbyName);
+            if (!ServerManager.isValidSession(joinPacket.lobbyName)){
+                System.out.println("player " + player.getName() + " wants to join invalid lobby " + joinPacket.lobbyName);
                 player.notifyInvalidLobby();
             } else {
-                System.out.println("player " + player.getName() + " wants to join lobby " + joinPacket.lobbyId);
+                System.out.println("player " + player.getName() + " wants to join lobby " + joinPacket.lobbyName);
 
-                this.gameSession = ServerManager.getSession(joinPacket.lobbyId);
+                this.gameSession = ServerManager.getSession(joinPacket.lobbyName);
 
                 // it is saved to avoid duplicated of the same player
                 String[] playerNames = this.gameSession.getPlayerNames();
@@ -55,7 +55,7 @@ public class PreGameHandler {
                 player.joinGame(this.gameSession);
 
                 player.sendPlayerNamesInLobby(playerNames, this.gameSession.getAdmin().getName());
-                player.notifyJoinedLobby(joinPacket.lobbyId);
+                player.notifyJoinedLobby(joinPacket.lobbyName);
             }
         } else if (preGamePacket instanceof LeaveGamePacket) {
             if (player.equals(this.gameSession.getAdmin())) {

@@ -33,6 +33,7 @@ import client.gui.ScreenID;
 import client.gui.UIConfig;
 import client.gui.panels.NotificationPanel;
 import packets.client.pregame.CreateLobbyPacket;
+import packets.client.pregame.GetLobbiesPacket;
 import packets.client.pregame.JoinLobbyPacket;
 import shared.LobbyData;
 
@@ -197,8 +198,7 @@ public class LobbyScreen extends GameScreen{
         refreshThread = new Thread(() -> {
             try {
                 while (isScreenActive) {
-                    client.send(new getLobbiesPacket());
-
+                    client.sendObject(new GetLobbiesPacket());
                     Thread.sleep(3000);
                 }
             } catch (InterruptedException e) {
@@ -237,8 +237,7 @@ public class LobbyScreen extends GameScreen{
             joinBtn.setBackground(UIConfig.ACCENT_BLUE);
             joinBtn.setForeground(Color.WHITE);
             joinBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
-            // TODO:
-            // joinBtn.addActionListener(e -> client.sendObject(new JoinLobbyPacket(lobby.lobbyName)));
+            joinBtn.addActionListener(e -> client.sendObject(new JoinLobbyPacket(lobby.lobbyName)));
 
             entry.add(info, BorderLayout.WEST);
             entry.add(joinBtn, BorderLayout.EAST);

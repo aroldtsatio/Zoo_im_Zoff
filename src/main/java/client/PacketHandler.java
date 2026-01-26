@@ -91,7 +91,7 @@ public class PacketHandler
         }
         else if (packet instanceof JoinedLobbyPacket lobbyPacket) {
             this.lobby.onLobbyPacket();
-            this.gameTable.onLobbyPacket(lobbyPacket.lobbyId);
+            this.gameTable.onLobbyPacket(lobbyPacket.lobbyName);
         }
         else if (packet instanceof InvalidLobbyPacket) {
             System.out.println("invalid lobby");

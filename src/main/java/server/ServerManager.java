@@ -89,15 +89,15 @@ public final class ServerManager {
     public static void deleteGameSession(ServerGameSession gameSession) {
         // don't need to manually delete gameSession because java has garbage collector
         gameSessions.remove(gameSession.getName());
-        System.out.println("lobby " + gameSession.getId() + " is deleted");
+        System.out.println("lobby " + gameSession.getName() + " is deleted");
     }
 
-    public static boolean isValidSession(int gameSessionId){
-        return gameSessions.containsKey(gameSessionId) && !gameSessions.get(gameSessionId).isGameStarted();
+    public static boolean isValidSession(String lobbyName){
+        return gameSessions.containsKey(lobbyName) && !gameSessions.get(lobbyName).isGameStarted();
     }
 
-    public static ServerGameSession getSession(int gameSessionId) {
-        return gameSessions.get(gameSessionId);
+    public static ServerGameSession getSession(String lobbyName) {
+        return gameSessions.get(lobbyName);
     }
 
     public static void main(String[] args)

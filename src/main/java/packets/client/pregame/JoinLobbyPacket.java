@@ -4,9 +4,9 @@ import packets.shared.PreGamePacket;
 
 public class JoinLobbyPacket implements PreGamePacket{
     private static final long serialVersionUID = 1L;
-    public int lobbyId;
+    public String lobbyName;
     
-    public JoinLobbyPacket(int lobbyId) {
-        this.lobbyId = lobbyId;
+    public JoinLobbyPacket(String lobbyName) {
+        this.lobbyName = lobbyName;
     }
 }
