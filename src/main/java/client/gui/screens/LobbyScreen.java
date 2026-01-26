@@ -19,10 +19,13 @@ import com.formdev.flatlaf.ui.FlatScrollPaneBorder;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Cursor;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
+import java.awt.Insets;
 
 import client.Client;
 import client.gui.NavigationController;
@@ -51,7 +54,7 @@ public class LobbyScreen extends GameScreen{
 
         this.createCard();
 
-        this.createTitle();
+        this.createTitle("Available Lobbies");
 
         this.createSpace(20);
 
@@ -63,13 +66,17 @@ public class LobbyScreen extends GameScreen{
 
         this.createSpace(20);
 
+        this.createTitle("Create New Lobby");
+
+        this.createSpace(20);
+
         this.createCreateLobby();
 
         background.add(card, new GridBagConstraints());
         this.add(background, BorderLayout.CENTER);
 
         // Debug (delete)
-        this.updateLobbies(new LobbyData[]{new LobbyData("NAME", 3, 8, "ADMIN_NAME")});
+        this.updateLobbies(new LobbyData[]{new LobbyData("NAME1", 3, 8, "ADMIN_NAME1"), new LobbyData("NAME2", 3, 8, "ADMIN_NAME2")});
     }
 
     private void createSpace(int n) {
@@ -82,17 +89,14 @@ public class LobbyScreen extends GameScreen{
         card.setPreferredSize(new Dimension(900, 700));
     }
 
-    private void createTitle() {
-        JLabel title = new JLabel("Lobby");
-        title.setFont(UIConfig.TITLE_FONT);
-        title.setAlignmentX(Component.CENTER_ALIGNMENT);
-        this.card.add(title);
+    private void createTitle(String title) {
+        JLabel titleLabel = new JLabel(title);
+        titleLabel.setFont(UIConfig.TITLE_FONT);
+        titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        this.card.add(titleLabel);
     }
 
     private void createBrowser() {
-        JLabel browserLabel = new JLabel("Available Lobbies");
-        browserLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
-        
         this.lobbyListContainer = new JPanel();
         this.lobbyListContainer.setLayout(new BoxLayout(lobbyListContainer, BoxLayout.Y_AXIS));
         this.lobbyListContainer.setBackground(Color.WHITE);
@@ -103,13 +107,12 @@ public class LobbyScreen extends GameScreen{
         scrollPane.getVerticalScrollBar().setUnitIncrement(16);
         scrollPane.setBackground(new Color(245, 245, 245)); 
 
-        Color scrollPaneBG = new Color(225, 242, 255);
+        Color scrollPaneBG = new Color(242, 242, 242);
         scrollPane.setBackground(scrollPaneBG);
         scrollPane.getViewport().setBackground(scrollPaneBG);
         this.lobbyListContainer.setBackground(scrollPaneBG);
         this.lobbyListContainer.setOpaque(true);
 
-        this.card.add(browserLabel);
         this.createSpace(10);
         this.card.add(scrollPane);
     }
@@ -126,7 +129,7 @@ public class LobbyScreen extends GameScreen{
         JComboBox<Integer> lobbySizeDropdown = new JComboBox<>(playerOptions);
         lobbySizeDropdown.setMaximumSize(new Dimension(200, 40));
 
-        JButton createButton = primaryButton("Create New Lobby");
+        JButton createButton = primaryButton("Create");
         createButton.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         card.add(nameLabel);
@@ -189,22 +192,31 @@ public class LobbyScreen extends GameScreen{
         lobbyListContainer.removeAll();
         for (LobbyData lobby : lobbies) {
             JPanel entry = new JPanel(new BorderLayout());
-            entry.setMaximumSize(new Dimension(Integer.MAX_VALUE, 50));
-            entry.putClientProperty("Component.arc", 200);
-            entry.setBorder(new FlatRoundBorder());
+            entry.setMaximumSize(new Dimension(Integer.MAX_VALUE, 60));
             entry.setBackground(Color.WHITE);
 
-            JLabel info = new JLabel(lobby.lobbyName + " (" + lobby.playerCount + "/" + lobby.size + ") By: " + lobby.adminName);
+            entry.setBorder(BorderFactory.createCompoundBorder(
+                new FlatLineBorder(new Insets(0, 0, 0, 0), new Color(220, 220, 220), 1, 15),
+                BorderFactory.createEmptyBorder(10, 15, 10, 15)
+            ));
+
+            JLabel info = new JLabel(
+                "<html><b>" + lobby.lobbyName + " (" + lobby.playerCount + "/" + lobby.size + ")</b>" +
+                "<font color='gray'>&nbsp;&nbsp;By: " + lobby.adminName + "</font></html>"
+            );
+
             JButton joinBtn = secondaryButton("Join");
             joinBtn.setBackground(UIConfig.ACCENT_BLUE);
             joinBtn.setForeground(Color.WHITE);
+            joinBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
             // TODO:
             // joinBtn.addActionListener(e -> client.sendObject(new JoinLobbyPacket(lobby.lobbyName)));
 
             entry.add(info, BorderLayout.WEST);
             entry.add(joinBtn, BorderLayout.EAST);
+
             lobbyListContainer.add(entry);
-            lobbyListContainer.add(Box.createVerticalStrut(5));
+            lobbyListContainer.add(Box.createVerticalStrut(10));
         }
         lobbyListContainer.revalidate();
         lobbyListContainer.repaint();
