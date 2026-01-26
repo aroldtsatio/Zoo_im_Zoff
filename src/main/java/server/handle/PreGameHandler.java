@@ -11,6 +11,7 @@ import shared.Hand;
 import java.util.Map;
 
 import packets.client.pregame.CreateLobbyPacket;
+import packets.client.pregame.GetLobbiesPacket;
 import packets.client.pregame.JoinLobbyPacket;
 
 public class PreGameHandler {
@@ -24,24 +25,27 @@ public class PreGameHandler {
     }
 
     public void handlePacket(PreGamePacket preGamePacket){
-        if (preGamePacket instanceof CreateLobbyPacket){
-            this.gameSession = ServerManager.createGameSession(player);
+        if (preGamePacket instanceof GetLobbiesPacket){
+            player.notifyActiveLobbies(ServerManager.getActiveLobbies());
+        }
+        else if (preGamePacket instanceof CreateLobbyPacket lobbyPacket){
+            this.gameSession = ServerManager.createGameSession(player, lobbyPacket.lobbyName, lobbyPacket.lobbySize);
 
             this.gameSession.addPlayer(player);
             player.joinGame(this.gameSession);
 
             player.sendPlayerNamesInLobby(new String[] {player.getName()}, player.getName());
-            player.notifyLobbyCreated(this.gameSession.getId());
+            player.notifyLobbyCreated(this.gameSession.getName());
         }
         else if (preGamePacket instanceof JoinLobbyPacket joinPacket){
-            System.out.println("player " + player.getName() + " wants to join lobby " + joinPacket.lobbyId);
-            if (!ServerManager.isValidSession(joinPacket.lobbyId)){
-                System.out.println("player " + player.getName() + " wants to join invalid lobby " + joinPacket.lobbyId);
+            System.out.println("player " + player.getName() + " wants to join lobby " + joinPacket.lobbyName);
+            if (!ServerManager.isValidSession(joinPacket.lobbyName)){
+                System.out.println("player " + player.getName() + " wants to join invalid lobby " + joinPacket.lobbyName);
                 player.notifyInvalidLobby();
             } else {
-                System.out.println("player " + player.getName() + " wants to join lobby " + joinPacket.lobbyId);
+                System.out.println("player " + player.getName() + " wants to join lobby " + joinPacket.lobbyName);
 
-                this.gameSession = ServerManager.getSession(joinPacket.lobbyId);
+                this.gameSession = ServerManager.getSession(joinPacket.lobbyName);
 
                 // it is saved to avoid duplicated of the same player
                 String[] playerNames = this.gameSession.getPlayerNames();
@@ -51,21 +55,10 @@ public class PreGameHandler {
                 player.joinGame(this.gameSession);
 
                 player.sendPlayerNamesInLobby(playerNames, this.gameSession.getAdmin().getName());
-                player.notifyJoinedLobby(joinPacket.lobbyId);
+                player.notifyJoinedLobby(joinPacket.lobbyName);
             }
         } else if (preGamePacket instanceof LeaveGamePacket) {
-            if (player.equals(this.gameSession.getAdmin())) {
-                // handle admin leaving
-                this.broadcastCloseLobby();
-                ServerManager.deleteGameSession(this.gameSession);
-                return;
-            } 
-
-            this.gameSession.removePlayer(player);
-            player.leaveGame();
-
-            this.broadcastPlayerLeftLobby(player.getName());
-
+            handlePlayerLeaving(player);
         } else if (preGamePacket instanceof StartGamePacket startGamePacket){
             if (this.gameSession == null) {
                 // TODO:
@@ -103,17 +96,32 @@ public class PreGameHandler {
         } );
     }
     
-    private void broadcastCloseLobby() {
-        this.gameSession.getPlayersInSession().forEach(player -> {
-            if(!this.gameSession.isAdmin(player)){
+    private static void broadcastCloseLobby(ServerGameSession gameSession) {
+        gameSession.getPlayersInSession().forEach(player -> {
+            if(!gameSession.isAdmin(player)){
                 player.notifyLobbyClosed();
             }
         } );
     }
     
-    private void broadcastPlayerLeftLobby(String playerName) {
-        this.gameSession.getPlayersInSession().forEach(player -> {
+    private static void broadcastPlayerLeftLobby(ServerGameSession gameSession, String playerName) {
+        gameSession.getPlayersInSession().forEach(player -> {
             player.notifyPlayerLeftLobby(playerName);
         } );
+    }
+
+    public static void handlePlayerLeaving(ServerPlayer player) {
+        ServerGameSession gameSession = player.getGameSession();
+        if (player.equals(gameSession.getAdmin())) {
+            // handle admin leaving
+            broadcastCloseLobby(gameSession);
+            ServerManager.deleteGameSession(gameSession);
+            return;
+        } 
+
+        gameSession.removePlayer(player);
+        player.leaveGame();
+
+        broadcastPlayerLeftLobby(gameSession, player.getName());
     }
 }

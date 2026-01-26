@@ -6,10 +6,12 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import packets.Packet;
+import server.handle.PreGameHandler;
 import server.model.ServerGameSession;
 import server.model.ServerPlayer;
 import server.networking.Client;
 import server.networking.Server;
+import shared.LobbyData;
 
 public final class ServerManager {
     // Concurrent is for managing concurrent modification.
@@ -20,9 +22,7 @@ public final class ServerManager {
 
     private static int clientCounter = 0;
 
-    private static final AtomicInteger idGenerator = new AtomicInteger(0);
-    private static final Map<Integer, ServerGameSession> gameSessions = new ConcurrentHashMap<>();
-    // public static ServerGameSession gameSession;
+    private static final Map<String, ServerGameSession> gameSessions = new ConcurrentHashMap<>();
 
     public static int addClient(Client client){
         int clientId = clientCounter++;
@@ -39,12 +39,21 @@ public final class ServerManager {
     }
 
     public static void removeClient(int clientId){
-        Client client = clients.get(clientId);
-        if(client == null){
-            return;
-        }
+        Client client = clients.remove(clientId);
+        if (client == null) return;
+
         System.out.println("Client (" + client.getIP() + ") with id " + clientId + " disconnected");
-        clients.remove(clientId);
+
+        String playerName = clientPlayer.remove(clientId);
+        if (playerName == null) return;
+
+        ServerPlayer player = players.remove(playerName);
+
+        if (player != null && player.getGameSession() != null) {
+            player.getGameSession().removePlayer(player);
+        }
+
+        PreGameHandler.handlePlayerLeaving(player);
     }
 
     public static int getClientCount(){
@@ -60,6 +69,7 @@ public final class ServerManager {
 
     public static void addPlayer(String playerName, ServerPlayer player){
         players.put(playerName, player);
+        clientPlayer.put(player.getClientId(), playerName);
     }
 
     public static String getPlayerName(int clientId){
@@ -70,27 +80,35 @@ public final class ServerManager {
         clients.get(clientId).send(packet);
     }
 
-    public static ServerGameSession createGameSession(ServerPlayer player) {
-        // incrementAndGet() is atomic: no two threads will never get the same number
-        int gameSessionId = idGenerator.incrementAndGet();
-        ServerGameSession gameSession = new ServerGameSession(gameSessionId, player);
-        gameSessions.put(gameSessionId, gameSession);
-        System.out.println("lobby " + gameSessionId + " with the admin " + player.getName() + "is created");
+    public static ServerGameSession createGameSession(ServerPlayer admin, String lobbyName, int lobbySize) {
+        ServerGameSession gameSession = new ServerGameSession(admin, lobbyName, lobbySize);
+        gameSessions.put(lobbyName, gameSession);
+        System.out.println("lobby " + lobbyName + " with the admin " + admin.getName() + "is created");
         return gameSession;
+    }
+
+    public static LobbyData[] getActiveLobbies() {
+        LobbyData[] activeLobbies = new LobbyData[gameSessions.size()];
+        int i = 0;
+        for (ServerGameSession lobby : gameSessions.values()) {
+            activeLobbies[i] = new LobbyData(lobby.getName(), lobby.getPlayersCount(), lobby.getSize(), lobby.getAdmin().getName());
+            i++;
+        }
+        return activeLobbies;
     }
 
     public static void deleteGameSession(ServerGameSession gameSession) {
         // don't need to manually delete gameSession because java has garbage collector
-        gameSessions.remove(gameSession.getId());
-        System.out.println("lobby " + gameSession.getId() + " is deleted");
+        gameSessions.remove(gameSession.getName());
+        System.out.println("lobby " + gameSession.getName() + " is deleted");
     }
 
-    public static boolean isValidSession(int gameSessionId){
-        return gameSessions.containsKey(gameSessionId) && !gameSessions.get(gameSessionId).isGameStarted();
+    public static boolean isValidSession(String lobbyName){
+        return gameSessions.containsKey(lobbyName) && !gameSessions.get(lobbyName).isGameStarted();
     }
 
-    public static ServerGameSession getSession(int gameSessionId) {
-        return gameSessions.get(gameSessionId);
+    public static ServerGameSession getSession(String lobbyName) {
+        return gameSessions.get(lobbyName);
     }
 
     public static void main(String[] args)

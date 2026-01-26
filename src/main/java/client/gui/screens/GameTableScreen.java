@@ -465,8 +465,8 @@ public class GameTableScreen extends GameScreen {
         this.playerName = name;
     }
 
-    public void onLobbyPacket(int lobbyId) {
-        this.gameHeaderPanel.updateLobbyId(lobbyId);
+    public void onLobbyPacket(String lobbyName) {
+        this.gameHeaderPanel.updateLobbyId(lobbyName);
     }
 
     public void onLobbyClosedPacket() {

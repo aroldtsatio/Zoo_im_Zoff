@@ -13,6 +13,7 @@ import packets.server.ingame.InvalidCardPacket;
 import packets.server.ingame.StartedNewStackPacket;
 import packets.server.ingame.TurnPassedPacket;
 import packets.server.pregame.JoinedLobbyPacket;
+import packets.server.pregame.ActiveLobbiesPacket;
 import packets.server.pregame.InvalidLobbyPacket;
 import packets.server.pregame.LobbyCreatedPacket;
 import packets.server.pregame.LobbyClosedPacket;
@@ -22,6 +23,7 @@ import packets.server.pregame.PlayersInLobbyPacket;
 import server.networking.Client;
 import shared.CardsOnTable;
 import shared.Hand;
+import shared.LobbyData;
 
 public class ServerPlayer {
     private final Client client;
@@ -71,16 +73,19 @@ public class ServerPlayer {
         this.client.send(new ConnectionErrorPacket("You need to login first or there were a problem logging in"));
     }
 
-    public void notifyLobbyCreated(int lobbyId) {
-        this.client.send(new LobbyCreatedPacket(lobbyId));
+    public void notifyActiveLobbies(LobbyData[] lobbies) {
+        this.client.send(new ActiveLobbiesPacket(lobbies));
+    }
+    public void notifyLobbyCreated(String lobbyName) {
+        this.client.send(new LobbyCreatedPacket(lobbyName));
     }
 
     public void notifyLobbyClosed() {
         this.client.send(new LobbyClosedPacket());
     }
 
-    public void notifyJoinedLobby(int lobbyId) {
-        this.client.send(new JoinedLobbyPacket(lobbyId));
+    public void notifyJoinedLobby(String lobbyName) {
+        this.client.send(new JoinedLobbyPacket(lobbyName));
     }
 
     public void sendPlayerNamesInLobby(String[] playerNames, String adminName) {

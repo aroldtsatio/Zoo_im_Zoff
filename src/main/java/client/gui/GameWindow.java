@@ -65,6 +65,9 @@ public class GameWindow implements NavigationController{
     @Override
     public void showScreen(ScreenID id) {
         cardLayout.show(rootPanel, id.name());
+        if (id == ScreenID.LOBBY) {
+            this.lobby.startRefreshing();
+        }
     }
 
     @Override

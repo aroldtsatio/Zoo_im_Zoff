@@ -51,7 +51,7 @@ public class ClientManager{
         this.client.register(player, password);
         this.client.login(player, password);
         if (player.equals("player1")) {
-            this.client.sendObject(new CreateLobbyPacket());
+            this.client.sendObject(new CreateLobbyPacket("Debug Lobby", 4));
             this.window.showScreen(ScreenID.GAMETABLE);
         } else {
             this.window.showScreen(ScreenID.LOBBY);
