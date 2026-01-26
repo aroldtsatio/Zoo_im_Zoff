@@ -37,6 +37,8 @@ import packets.client.pregame.JoinLobbyPacket;
 import shared.LobbyData;
 
 public class LobbyScreen extends GameScreen{
+    private boolean isScreenActive = false;
+    private Thread refreshThread;
     
     private RoundedPanel card;
     private JPanel lobbyListContainer;
@@ -184,9 +186,36 @@ public class LobbyScreen extends GameScreen{
             return true;
         } catch (NumberFormatException e) {
             return false;
-        }
+        }// Wake it up from sleep to stop immediately
     }
 
+    public void startRefreshing() {
+        if (isScreenActive) return;
+
+        this.isScreenActive = true;
+
+        refreshThread = new Thread(() -> {
+            try {
+                while (isScreenActive) {
+                    client.send(new getLobbiesPacket());
+
+                    Thread.sleep(3000);
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+
+        refreshThread.setDaemon(true); // Ensures thread closes if app exits
+        refreshThread.start();
+    }
+
+    public void stopRefreshing() {
+        this.isScreenActive = false;
+        if (refreshThread != null) {
+            refreshThread.interrupt(); 
+        }
+    }
     public void updateLobbies(LobbyData[] lobbies){
         lobbyListContainer.removeAll();
         for (LobbyData lobby : lobbies) {
