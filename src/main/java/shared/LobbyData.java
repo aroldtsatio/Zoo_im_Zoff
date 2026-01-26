@@ -1,6 +1,8 @@
 package shared;
 
-public class LobbyData{
+import java.io.Serializable;
+
+public class LobbyData implements Serializable{
 
     public String lobbyName;
     public int playerCount;
