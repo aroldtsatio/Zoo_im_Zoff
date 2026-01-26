@@ -24,7 +24,7 @@ public class ServerGameStats {
     }
 
     public Map<String, Integer> getAllPoints() {
-        return playerPoints;
+        return new HashMap<>(playerPoints);
     }
 
 

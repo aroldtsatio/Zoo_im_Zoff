@@ -179,7 +179,12 @@ public class ServerGameSession {
         ServerPlayer winner = playersInSession.get(lastPlayedPlayerId);
         String winnerName = winner.getName();
 
+        System.out.println("SERVER: points BEFORE = " + gameStats.getAllPoints());
+        System.out.println("SERVER: winner = " + winnerName);
+
         gameStats.addPoints(winnerName, 1);
+
+        System.out.println("SERVER: points AFTER  = " + gameStats.getAllPoints());
 
         return gameStats.getAllPoints();
     }
