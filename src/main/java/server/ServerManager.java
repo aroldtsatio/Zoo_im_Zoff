@@ -10,6 +10,7 @@ import server.model.ServerGameSession;
 import server.model.ServerPlayer;
 import server.networking.Client;
 import server.networking.Server;
+import shared.LobbyData;
 
 public final class ServerManager {
     // Concurrent is for managing concurrent modification.
@@ -20,7 +21,6 @@ public final class ServerManager {
 
     private static int clientCounter = 0;
 
-    private static final AtomicInteger idGenerator = new AtomicInteger(0);
     private static final Map<String, ServerGameSession> gameSessions = new ConcurrentHashMap<>();
 
     public static int addClient(Client client){
@@ -74,6 +74,16 @@ public final class ServerManager {
         gameSessions.put(lobbyName, gameSession);
         System.out.println("lobby " + lobbyName + " with the admin " + admin.getName() + "is created");
         return gameSession;
+    }
+
+    public static LobbyData[] getActiveLobbies() {
+        LobbyData[] activeLobbies = new LobbyData[gameSessions.size()];
+        int i = 0;
+        for (ServerGameSession lobby : gameSessions.values()) {
+            activeLobbies[i] = new LobbyData(lobby.getName(), lobby.getPlayersCount(), lobby.getSize(), lobby.getAdmin().getName());
+            i++;
+        }
+        return activeLobbies;
     }
 
     public static void deleteGameSession(ServerGameSession gameSession) {

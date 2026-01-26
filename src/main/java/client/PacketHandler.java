@@ -17,6 +17,7 @@ import packets.server.ingame.StartedNewStackPacket;
 import packets.server.ingame.TrickPacket;
 import packets.server.ingame.TurnPassedPacket;
 import packets.server.pregame.JoinedLobbyPacket;
+import packets.server.pregame.ActiveLobbiesPacket;
 import packets.server.pregame.InvalidLobbyPacket;
 import packets.server.pregame.LobbyClosedPacket;
 import packets.server.pregame.LobbyCreatedPacket;
@@ -77,6 +78,9 @@ public class PacketHandler
             login.onConnect();
             register.onConnect();
             System.out.println("joined game successfully");
+        }
+        else if(packet instanceof ActiveLobbiesPacket lobbiesPacket){
+            this.lobby.updateLobbies(lobbiesPacket.lobbies);
         }
         else if(packet instanceof LobbyCreatedPacket lobbyPacket) {
             this.lobby.onLobbyPacket();

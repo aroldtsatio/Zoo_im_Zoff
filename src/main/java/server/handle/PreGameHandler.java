@@ -11,6 +11,7 @@ import shared.Hand;
 import java.util.Map;
 
 import packets.client.pregame.CreateLobbyPacket;
+import packets.client.pregame.GetLobbiesPacket;
 import packets.client.pregame.JoinLobbyPacket;
 
 public class PreGameHandler {
@@ -24,7 +25,10 @@ public class PreGameHandler {
     }
 
     public void handlePacket(PreGamePacket preGamePacket){
-        if (preGamePacket instanceof CreateLobbyPacket lobbyPacket){
+        if (preGamePacket instanceof GetLobbiesPacket){
+            player.sendLobbies(ServerManager.getActiveLobbies());
+        }
+        else if (preGamePacket instanceof CreateLobbyPacket lobbyPacket){
             this.gameSession = ServerManager.createGameSession(player, lobbyPacket.lobbyName, lobbyPacket.lobbySize);
 
             this.gameSession.addPlayer(player);
