@@ -80,7 +80,7 @@ public class PacketHandler
         }
         else if(packet instanceof LobbyCreatedPacket lobbyPacket) {
             this.lobby.onLobbyPacket();
-            this.gameTable.onLobbyPacket(lobbyPacket.lobbyId);
+            this.gameTable.onLobbyPacket(lobbyPacket.lobbyName);
         }
         else if(packet instanceof LobbyClosedPacket) {
             this.gameTable.onLobbyClosedPacket();

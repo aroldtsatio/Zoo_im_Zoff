@@ -22,7 +22,6 @@ public final class ServerManager {
 
     private static final AtomicInteger idGenerator = new AtomicInteger(0);
     private static final Map<String, ServerGameSession> gameSessions = new ConcurrentHashMap<>();
-    // public static ServerGameSession gameSession;
 
     public static int addClient(Client client){
         int clientId = clientCounter++;

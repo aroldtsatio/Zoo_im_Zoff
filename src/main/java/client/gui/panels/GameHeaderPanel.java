@@ -65,8 +65,8 @@ public class GameHeaderPanel {
         this.gameHeaderPanel.repaint();
     }
 
-    public void updateLobbyId(int lobbyId) {
-        this.lobbyIdLabel.setText("Lobby-ID: " + lobbyId);
+    public void updateLobbyId(String lobbyName) {
+        this.lobbyIdLabel.setText("Lobby-ID: " + lobbyName);
         this.refresh();
     }
 

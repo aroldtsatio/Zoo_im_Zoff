@@ -71,8 +71,8 @@ public class ServerPlayer {
         this.client.send(new ConnectionErrorPacket("You need to login first or there were a problem logging in"));
     }
 
-    public void notifyLobbyCreated(int lobbyId) {
-        this.client.send(new LobbyCreatedPacket(lobbyId));
+    public void notifyLobbyCreated(String lobbyName) {
+        this.client.send(new LobbyCreatedPacket(lobbyName));
     }
 
     public void notifyLobbyClosed() {
