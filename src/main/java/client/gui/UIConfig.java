@@ -22,6 +22,7 @@ public class UIConfig {
             UIManager.put("Button.arc", 12);
             UIManager.put("Component.arc", 12);
             UIManager.put("TextComponent.arc", 12);
+            UIManager.put("ScrollPane.arc", 12);
         } catch (Exception e) {
             System.err.println("FlatLaf not found, using default theme.");
         }
