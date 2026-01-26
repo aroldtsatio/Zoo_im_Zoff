@@ -23,4 +23,9 @@ public class ServerGameStats {
         return playerPoints.getOrDefault(playerName, 0);
     }
 
+    public Map<String, Integer> getAllPoints() {
+        return playerPoints;
+    }
+
+
 }

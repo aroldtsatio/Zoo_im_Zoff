@@ -26,6 +26,8 @@ import packets.server.pregame.PlayerLeftLobbyPacket;
 import packets.server.pregame.PlayersInLobbyPacket;
 import shared.CardsOnTable;
 
+import java.util.Map;
+
 public class PacketHandler
 {
     private LoginScreen login;
@@ -129,11 +131,12 @@ public class PacketHandler
         else if(packet instanceof TurnPassedPacket) {
             gameTable.turnWasPassed();
         }
-        else if(packet instanceof TrickPacket trickPacket){
-            int points = trickPacket.getPoints();
-            System.out.println("CLIENT: TrickPacket received, points = " + points);
+        else if (packet instanceof TrickPacket trickPacket) {
+            System.out.println("CLIENT: TrickPacket received");
+            trickPacket.playerPoints.forEach((n, p) -> System.out.println(n + " => " + p));
+
             if (gameTable != null) {
-                gameTable.updatePointsInHeader(points);
+                gameTable.updateAllPoints(trickPacket.playerPoints);
             }
         }
         else if(packet instanceof StartedNewStackPacket){

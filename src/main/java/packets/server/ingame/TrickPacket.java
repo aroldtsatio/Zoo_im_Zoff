@@ -2,14 +2,16 @@ package packets.server.ingame;
 
 import packets.shared.InGamePacket;
 
+import java.util.Map;
+
 public class TrickPacket implements InGamePacket {
     private static final long serialVersionUID = 1L;
 
-    public int points;
-    public int getPoints() { return points; }
+    public Map<String, Integer> playerPoints;
 
-    public TrickPacket(int points) {
-        this.points = points;
+
+    public TrickPacket(Map<String, Integer> playerPoints) {
+        this.playerPoints = playerPoints;
     }
 
 }

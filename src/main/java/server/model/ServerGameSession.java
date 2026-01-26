@@ -102,7 +102,7 @@ public class ServerGameSession {
         this.currentPlayer = this.playersInSession.get(this.currentPlayerId);
 
         this.gameStarted = true;
-        this.gameStats = new ServerGameStats();
+
     }
 
     public InGameHandler getInGameHandler(){
@@ -175,13 +175,17 @@ public class ServerGameSession {
         return this.currentCardsOnTable.isEmpty();
     }
 
-    public int finishTrickAndGetPoints() {
+    public Map<String, Integer> finishTrickAndGetPoints() {
         ServerPlayer winner = playersInSession.get(lastPlayedPlayerId);
         String winnerName = winner.getName();
 
         gameStats.addPoints(winnerName, 1);
 
-        return gameStats.getPoints(winnerName);
+        return gameStats.getAllPoints();
     }
+    public boolean isGameOver() {
+        return playerHands.values().stream().anyMatch(Hand::isEmpty);
+    }
+
 
 }

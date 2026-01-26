@@ -1,17 +1,13 @@
 
 package server.model;
 
+import java.util.Map;
 import java.util.Objects;
 
 import packets.server.ErrorPacket;
 import packets.server.connection.ConfirmLoggingPacket;
 import packets.server.connection.ConnectionErrorPacket;
-import packets.server.ingame.CardPlayedPacket;
-import packets.server.ingame.CurrentPlayerPacket;
-import packets.server.ingame.InitialHandPacket;
-import packets.server.ingame.InvalidCardPacket;
-import packets.server.ingame.StartedNewStackPacket;
-import packets.server.ingame.TurnPassedPacket;
+import packets.server.ingame.*;
 import packets.server.pregame.JoinedLobbyPacket;
 import packets.server.pregame.ActiveLobbiesPacket;
 import packets.server.pregame.InvalidLobbyPacket;
@@ -149,8 +145,8 @@ public class ServerPlayer {
     public void notifyStartedNewStack(){
         this.client.send(new StartedNewStackPacket());
     }
-    public void notifyTrickPoints(int points){
-        this.client.send(new packets.server.ingame.TrickPacket(points));
+    public void notifyTrickPoints(Map<String, Integer> playerPoints){
+        this.client.send(new TrickPacket(playerPoints));
     }
 
 }

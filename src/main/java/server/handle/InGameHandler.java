@@ -10,6 +10,8 @@ import shared.CardsOnTable;
 import shared.Deck;
 import packets.server.ingame.TrickPacket;
 
+import java.util.Map;
+
 
 public class InGameHandler {
     private final ServerGameSession gameSession;
@@ -61,11 +63,22 @@ public class InGameHandler {
 
                 if(this.gameSession.startedNewStack()){
 
-                    int points = this.gameSession.finishTrickAndGetPoints();
+                    System.out.println("SERVER: Trick erkannt, berechne Punkte...");
+
+                    Map<String, Integer> pointsMap = this.gameSession.finishTrickAndGetPoints();
+
+                    System.out.println("SERVER: Punkte nach Trick = " + pointsMap);
+
 
                     this.gameSession.getPlayersInSession().forEach(p -> {
-                        p.notifyTrickPoints(points);
+                        System.out.println("SERVER: Sende TrickPacket an " + p.getName());
+                        p.notifyTrickPoints(pointsMap);
                     });
+
+                    if (this.gameSession.isGameOver()) {
+                        System.out.println("=== GAME OVER ===");
+                        return;
+                    }
 
                     this.broadcastNewStackPacket(this.gameSession.getCurrentPlayerId());
                 }
