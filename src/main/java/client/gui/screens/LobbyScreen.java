@@ -13,7 +13,6 @@ import javax.swing.JSeparator;
 import javax.swing.border.EmptyBorder;
 
 import com.formdev.flatlaf.ui.FlatLineBorder;
-import com.formdev.flatlaf.ui.FlatRoundBorder;
 import com.formdev.flatlaf.ui.FlatScrollPaneBorder;
 
 import java.awt.BorderLayout;
@@ -21,8 +20,6 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
@@ -44,7 +41,6 @@ public class LobbyScreen extends GameScreen{
     private RoundedPanel card;
     private JPanel lobbyListContainer;
     private Client client;
-    private LobbyData[] lobbies;
 
     public LobbyScreen(NavigationController controller, Client client) {
         super(controller);
@@ -62,6 +58,10 @@ public class LobbyScreen extends GameScreen{
         this.createSpace(20);
 
         this.createBrowser();
+
+        this.createSpace(10);
+
+        this.createRefreshButton();
 
         this.createSpace(20);
 
@@ -120,6 +120,17 @@ public class LobbyScreen extends GameScreen{
         this.card.add(scrollPane);
     }
 
+    private void createRefreshButton() {
+        JButton refreshButton = new JButton("Refresh");
+        refreshButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        refreshButton.addActionListener(e -> {
+            client.sendObject(new GetLobbiesPacket());
+        }); 
+
+        this.card.add(refreshButton);
+    }
+
     private void createCreateLobby() {
         JLabel nameLabel = new JLabel("Lobby Name:");
         nameLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -176,18 +187,6 @@ public class LobbyScreen extends GameScreen{
         separator.setMaximumSize(new Dimension(500, 1));
         separator.setForeground(new Color(200, 200, 200));
         return separator;
-    }
-
-    private boolean isInteger(String str) {
-        if (str == null || str.isEmpty()) {
-            return false;
-        }
-        try {
-            Integer.parseInt(str);
-            return true;
-        } catch (NumberFormatException e) {
-            return false;
-        }// Wake it up from sleep to stop immediately
     }
 
     public void startRefreshing() {
