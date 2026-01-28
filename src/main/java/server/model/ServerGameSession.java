@@ -175,31 +175,34 @@ public class ServerGameSession {
         return this.currentCardsOnTable.isEmpty();
     }
 
-    public Map<String, Integer> finishTrickAndGetPoints() {
-        ServerPlayer winner = playersInSession.get(lastPlayedPlayerId);
-        String winnerName = winner.getName();
-
-        System.out.println("SERVER: points BEFORE = " + gameStats.getAllPoints());
-        System.out.println("SERVER: winner = " + winnerName);
-
-        gameStats.addPoints(winnerName, 1);
-
-        System.out.println("SERVER: points AFTER  = " + gameStats.getAllPoints());
-
-        return gameStats.getAllPoints();
-    }
     public boolean isGameOver() {
-        return playerHands.values().stream().anyMatch(Hand::isEmpty);
+        long playersWithCards = playerHands.values().stream()
+                .filter(hand -> !hand.isEmpty())
+                .count();
+
+        return playersWithCards <= 1;
     }
+
 
     public Integer getPlayerWithEmptyHand() {
-        return playerHands.entrySet()
-                .stream()
+        return playerHands.entrySet().stream()
                 .filter(e -> e.getValue().isEmpty())
                 .map(Map.Entry::getKey)
                 .findFirst()
                 .orElse(null);
     }
+
+    public ServerPlayer getPlayerById(int playerId) {
+        return playersInSession.get(playerId);
+    }
+
+    public Map<String, Integer> awardPointToPlayer(String playerName, int points) {
+        gameStats.addPoints(playerName, points);
+        return gameStats.getAllPoints();
+    }
+
+
+
 
 
 
