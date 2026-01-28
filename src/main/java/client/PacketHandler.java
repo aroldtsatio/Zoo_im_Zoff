@@ -26,6 +26,7 @@ import packets.server.pregame.PlayerLeftLobbyPacket;
 import packets.server.pregame.PlayersInLobbyPacket;
 import shared.CardsOnTable;
 
+import javax.swing.*;
 import java.util.Map;
 
 public class PacketHandler
@@ -51,8 +52,10 @@ public class PacketHandler
         this.gameTable = gameTable;
     }
 
-    public void receivePacket(Object packet)
-    {
+    public void receivePacket(Object packet) {
+        SwingUtilities.invokeLater(() -> handlePacket(packet));
+    }
+    private void handlePacket(Object packet) {
         if(packet instanceof ConnectPlayerPacket conn)
         {
             System.out.println("A new player has joined your lobby:");

@@ -111,7 +111,8 @@ public class InGameHandler {
     }
 
     private void checkEmptyHandAndAwardPoints() {
-        Integer finishedPlayerId = gameSession.getPlayerWithEmptyHand();
+        Integer finishedPlayerId = gameSession.consumeNewFinishedPlayerId();
+
         if (finishedPlayerId == null) return;
 
         ServerPlayer finishedPlayer = gameSession.getPlayerById(finishedPlayerId);
