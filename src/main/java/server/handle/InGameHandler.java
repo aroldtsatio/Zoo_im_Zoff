@@ -63,18 +63,6 @@ public class InGameHandler {
 
                 if(this.gameSession.startedNewStack()){
 
-                    System.out.println("SERVER: Trick erkannt, berechne Punkte...");
-
-                    Map<String, Integer> pointsMap = this.gameSession.finishTrickAndGetPoints();
-
-                    System.out.println("SERVER: Punkte nach Trick = " + pointsMap);
-
-
-                    this.gameSession.getPlayersInSession().forEach(p -> {
-                        System.out.println("SERVER: Sende TrickPacket an " + p.getName());
-                        p.notifyTrickPoints(pointsMap);
-                    });
-
                     if (this.gameSession.isGameOver()) {
                         System.out.println("=== GAME OVER ===");
                         return;

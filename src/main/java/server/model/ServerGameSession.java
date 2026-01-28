@@ -192,5 +192,15 @@ public class ServerGameSession {
         return playerHands.values().stream().anyMatch(Hand::isEmpty);
     }
 
+    public Integer getPlayerWithEmptyHand() {
+        return playerHands.entrySet()
+                .stream()
+                .filter(e -> e.getValue().isEmpty())
+                .map(Map.Entry::getKey)
+                .findFirst()
+                .orElse(null);
+    }
+
+
 
 }
