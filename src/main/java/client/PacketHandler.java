@@ -26,12 +26,18 @@ import packets.server.pregame.PlayerLeftLobbyPacket;
 import packets.server.pregame.PlayersInLobbyPacket;
 import shared.CardsOnTable;
 
+import java.util.Map;
+
 public class PacketHandler
 {
     private LoginScreen login;
     private RegisterScreen register;
     private LobbyScreen lobby;
     private GameTableScreen gameTable;
+    public String myTeam;
+    public String partnerName;
+    public Map<String, String> playerTeams;
+
 
     public void setLoginScreen(LoginScreen login){
         this.login = login;
