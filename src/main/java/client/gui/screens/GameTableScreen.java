@@ -54,6 +54,11 @@ public class GameTableScreen extends GameScreen {
     private JPanel cardsPanel;
     private final ButtonsPanel buttonsPanel = new ButtonsPanel();
 
+    public String myTeam;
+    public String partnerName;
+    public Map<String, String> playerTeams;
+
+
     public GameTableScreen(NavigationController controller, Client client, int playerCount) {
         super(controller);
         this.client      = client;
