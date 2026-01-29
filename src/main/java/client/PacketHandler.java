@@ -34,9 +34,6 @@ public class PacketHandler
     private RegisterScreen register;
     private LobbyScreen lobby;
     private GameTableScreen gameTable;
-    public String myTeam;
-    public String partnerName;
-    public Map<String, String> playerTeams;
 
 
     public void setLoginScreen(LoginScreen login){
