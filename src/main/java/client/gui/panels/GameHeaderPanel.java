@@ -103,7 +103,11 @@ public class GameHeaderPanel {
     }
 
     public void replacePlayerWithBot(String playerName) {
-        this.opponents.get(playerName).replaceWithBot();
+        OpponentCard card = this.opponents.get(playerName);
+        if (card != null) {
+            card.replaceWithBot();
+            refresh();
+        }
     }
 
     public void onGameStart() {
