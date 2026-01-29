@@ -156,6 +156,9 @@ public class PacketHandler
             System.out.println("CLIENT: TrickPacket received, points = " + points);
             if (gameTable != null) {
                 gameTable.updatePointsInHeader(points);
+                gameTable.updateTeamScores(trickPacket.teamScores);
+
+
             }
         }
         else if(packet instanceof StartedNewStackPacket){
