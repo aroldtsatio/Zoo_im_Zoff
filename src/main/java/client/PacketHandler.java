@@ -108,6 +108,15 @@ public class PacketHandler
         }
         else if(packet instanceof InitialHandPacket initialHandPacket){
             gameTable.initCards(initialHandPacket.cards);
+
+            if (initialHandPacket.myTeam != null) {
+                gameTable.updateMyTeam(initialHandPacket.myTeam);
+            }
+
+            if (initialHandPacket.partnerName != null) {
+                gameTable.updatePartner(initialHandPacket.partnerName);
+            }
+
         }
         else if(packet instanceof CurrentPlayerPacket current){
             System.out.println("It's now " + current.name + "'s turn.");
