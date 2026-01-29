@@ -146,4 +146,14 @@ public class GameHeaderPanel {
         refresh();
     }
 
+    public void updateOpponentTeam(String playerName, Color teamColor, boolean isPartner) {
+        OpponentCard card = this.opponents.get(playerName);
+        if (card == null) return;
+
+        card.setTeamColor(teamColor);
+        card.setPartner(isPartner);
+        refresh();
+    }
+
+
 }

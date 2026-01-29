@@ -112,19 +112,19 @@ public class PacketHandler
         else if(packet instanceof InitialHandPacket initialHandPacket){
             gameTable.initCards(initialHandPacket.cards);
 
-            if (initialHandPacket.myTeam != null) {
-                gameTable.updateMyTeam(initialHandPacket.myTeam);
-            }
-
-            if (initialHandPacket.partnerName != null) {
-                gameTable.updatePartner(initialHandPacket.partnerName);
-            }
-
-            if (initialHandPacket.playerTeams != null) {
-                initialHandPacket.playerTeams.forEach((player, team) -> {
-                    gameTable.updateOpponentTeam(player, team);
-                });
-            }
+//            if (initialHandPacket.myTeam != null) {
+//                gameTable.updateMyTeam(initialHandPacket.myTeam);
+//            }
+//
+//            if (initialHandPacket.partnerName != null) {
+//                gameTable.updatePartner(initialHandPacket.partnerName);
+//            }
+//
+//            if (initialHandPacket.playerTeams != null) {
+//                initialHandPacket.playerTeams.forEach((player, team) -> {
+//                    gameTable.updateOpponentTeam(player, team);
+//                });
+//            }
 
 
         }
