@@ -123,6 +123,13 @@ public class PacketHandler
                 gameTable.updatePartner(initialHandPacket.partnerName);
             }
 
+            if (initialHandPacket.playerTeams != null) {
+                initialHandPacket.playerTeams.forEach((player, team) -> {
+                    gameTable.updateOpponentTeam(player, team);
+                });
+            }
+
+
         }
         else if(packet instanceof CurrentPlayerPacket current){
             System.out.println("It's now " + current.name + "'s turn.");
