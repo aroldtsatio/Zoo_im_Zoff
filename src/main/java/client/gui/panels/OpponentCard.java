@@ -58,15 +58,6 @@ public class OpponentCard extends JPanel {
                 + "</center></html>");
     }
 
-    public void replaceWithBot() {
-        this.playerName = "Bot";
-        updateLabel();
-    }
-
-    public void setCardCount(int count) {
-        this.cardCount = count;
-        updateLabel();
-    }
 
     private void applyStyle() {
 
