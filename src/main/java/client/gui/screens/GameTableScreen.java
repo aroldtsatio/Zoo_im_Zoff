@@ -488,4 +488,22 @@ public class GameTableScreen extends GameScreen {
         totalPoints += points;
         gameHeaderPanel.updateScore(totalPoints);
     }
+
+    public void updateMyTeam(String team) {
+        gameHeaderPanel.updateMyTeam(team);
+    }
+
+    public void updatePartner(String partnerName) {
+        gameHeaderPanel.updatePartner(partnerName);
+    }
+
+    public void updateTeamScores(Map<String, Integer> teamScores) {
+        gameHeaderPanel.updateTeamScores(teamScores);
+    }
+
+
+    public void updateOpponentTeam(String playerName, String team) {
+        // TODO: convert team string to Color and call headerPanel/opponentCard
+    }
+
 }
