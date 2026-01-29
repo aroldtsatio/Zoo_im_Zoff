@@ -9,18 +9,23 @@ import javax.swing.BorderFactory;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
+import javax.swing.border.Border;
 
 public class OpponentCard extends JPanel {
     private String playerName;
     private final JLabel infoLabel;
     private final JLabel roleLabel; 
     private int cardCount = 0;
+    private Color teamColor = null;
+    private boolean isPartner = false;
+    private final boolean isAdmin;
+
 
     public OpponentCard(String playerName, boolean isAdmin) {
         this.playerName = playerName;
+        this.isAdmin = isAdmin;
         
         this.setLayout(new BorderLayout());
-        this.setBorder(BorderFactory.createLineBorder(Color.BLACK, 2));
         this.setPreferredSize(new Dimension(120, 70));
 
         this.roleLabel = new JLabel(" "); 
@@ -39,12 +44,18 @@ public class OpponentCard extends JPanel {
         
         this.add(roleLabel, BorderLayout.NORTH);
         this.add(infoLabel, BorderLayout.CENTER);
-        
+
+        applyStyle();
         updateLabel();
     }
 
     private void updateLabel() {
-        this.infoLabel.setText("<html><center>" + playerName + "<br>Cards: " + cardCount + "</center></html>");
+        String partnerTag = isPartner ? "🤝 Partner<br>" : "";
+        this.infoLabel.setText("<html><center>"
+                + partnerTag
+                + playerName
+                + "<br>Cards: " + cardCount
+                + "</center></html>");
     }
 
     public void replaceWithBot() {
@@ -56,4 +67,70 @@ public class OpponentCard extends JPanel {
         this.cardCount = count;
         updateLabel();
     }
+
+    private void applyStyle() {
+
+        if (isAdmin) {
+            this.roleLabel.setText("★ ADMIN ★");
+            this.setBackground(new Color(255, 215, 0)); // Gold
+        } else {
+            this.roleLabel.setText(" ");
+            if (teamColor != null) {
+                // slightly lighter background using teamColor mix
+                this.setBackground(mixWithWhite(teamColor, 0.70f));
+            } else {
+                this.setBackground(new Color(173, 216, 230));
+            }
+        }
+
+        // Border priority:
+        // Partner gets thicker border (keeps admin border)
+        Border border;
+        if (isPartner) {
+            border = BorderFactory.createLineBorder(Color.BLACK, 4);
+        } else {
+            border = BorderFactory.createLineBorder(Color.BLACK, 2);
+        }
+        this.setBorder(border);
+
+        revalidate();
+        repaint();
+    }
+
+    private Color mixWithWhite(Color base, float baseWeight) {
+        // baseWeight in [0..1], higher -> closer to base
+        float w = Math.max(0f, Math.min(1f, baseWeight));
+        int r = (int) (base.getRed() * w + 255 * (1 - w));
+        int g = (int) (base.getGreen() * w + 255 * (1 - w));
+        int b = (int) (base.getBlue() * w + 255 * (1 - w));
+        return new Color(r, g, b);
+    }
+
+    public void replaceWithBot() {
+        this.playerName = "Bot";
+        updateLabel();
+    }
+
+    public void setCardCount(int count) {
+        this.cardCount = count;
+        updateLabel();
+    }
+
+
+    public void setTeamColor(Color teamColor) {
+        this.teamColor = teamColor;
+        applyStyle();
+    }
+
+    public void setPartner(boolean partner) {
+        this.isPartner = partner;
+        applyStyle();
+        updateLabel();
+    }
+
+    public void setPlayerName(String playerName) {
+        this.playerName = playerName;
+        updateLabel();
+    }
+
 }
