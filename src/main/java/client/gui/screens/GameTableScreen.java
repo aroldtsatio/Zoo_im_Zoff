@@ -503,7 +503,9 @@ public class GameTableScreen extends GameScreen {
 
 
     public void updateOpponentTeam(String playerName, String team) {
-        // TODO: convert team string to Color and call headerPanel/opponentCard
+        Color c = UIConfig.getTeamColor(team);
+        boolean partner = playerName.equals(this.partnerName);
+        gameHeaderPanel.updateOpponentTeam(playerName, c, partner);
     }
 
 }
