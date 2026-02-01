@@ -46,7 +46,6 @@ public class GameTableScreen extends GameScreen {
     private final CardsOnTable selectedCards = new CardsOnTable();
     private final ArrayList<JButton> selectedCardsButtons = new ArrayList<>();
     private final ArrayList<ImageIcon> cardImages = new ArrayList<>();
-    private int totalPoints = 0;
 
     private JPanel mainPanel;       //Hauptpanel
     private JPanel playerHandPanel; //Panel der eigenen Hand ("issue: Es können nur die eigenen Karten gesehen werden")
@@ -478,9 +477,9 @@ public class GameTableScreen extends GameScreen {
         this.reset();
     }
 
-    public void updatePointsInHeader(int points) {
 
-        totalPoints += points;
-        gameHeaderPanel.updateScore(totalPoints);
+    public void updateAllPoints(Map<String, Integer> playerPoints) {
+        gameHeaderPanel.updateAllPoints(playerPoints, this.playerName);
     }
+
 }

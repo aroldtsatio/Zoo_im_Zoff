@@ -15,6 +15,8 @@ public class OpponentCard extends JPanel {
     private final JLabel infoLabel;
     private final JLabel roleLabel; 
     private int cardCount = 0;
+    private int points = 0;
+
 
     public OpponentCard(String playerName, boolean isAdmin) {
         this.playerName = playerName;
@@ -44,7 +46,10 @@ public class OpponentCard extends JPanel {
     }
 
     private void updateLabel() {
-        this.infoLabel.setText("<html><center>" + playerName + "<br>Cards: " + cardCount + "</center></html>");
+        this.infoLabel.setText("<html><center>" + playerName +
+                "<br>Cards: " + cardCount +
+                "<br>Points: " + points +
+                "</center></html>");
     }
 
     public void replaceWithBot() {
@@ -56,4 +61,12 @@ public class OpponentCard extends JPanel {
         this.cardCount = count;
         updateLabel();
     }
+
+    public void setPoints(int points) {
+        this.points = points;
+        updateLabel();
+    }
+
+
+
 }

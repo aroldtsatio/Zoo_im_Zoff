@@ -7,6 +7,8 @@ public class ServerGameStats {
     private int points = 0;
 
     private Map<String, Integer> playerPoints = new HashMap<>();
+    private final java.util.Set<Integer> finishedPlayers = new java.util.HashSet<>();
+
 
     public void addPlayer(String playerName) {
         playerPoints.put(playerName, 0);
@@ -22,5 +24,10 @@ public class ServerGameStats {
     public int getPoints(String playerName) {
         return playerPoints.getOrDefault(playerName, 0);
     }
+
+    public Map<String, Integer> getAllPoints() {
+        return new HashMap<>(playerPoints);
+    }
+
 
 }

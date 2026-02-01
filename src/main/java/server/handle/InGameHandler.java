@@ -10,6 +10,8 @@ import shared.CardsOnTable;
 import shared.Deck;
 import packets.server.ingame.TrickPacket;
 
+import java.util.Map;
+
 
 public class InGameHandler {
     private final ServerGameSession gameSession;
@@ -24,10 +26,10 @@ public class InGameHandler {
 
             CardsOnTable cardsOnTable = new CardsOnTable();
             cardsOnTable.set(
-                playCardsPacket.cardId,
-                playCardsPacket.numCards,
-                playCardsPacket.numChameleons,
-                playCardsPacket.numMosquitos
+                    playCardsPacket.cardId,
+                    playCardsPacket.numCards,
+                    playCardsPacket.numChameleons,
+                    playCardsPacket.numMosquitos
             );
 
             System.out.println("Player " + player.getName() + " played: " + cardsOnTable);
@@ -43,10 +45,12 @@ public class InGameHandler {
                 System.out.println("Card was accepted");
                 this.gameSession.playerPlayedCards(playerId, cardsOnTable);
 
+                this.checkEmptyHandAndAwardPoints();
+
                 this.broadcastPlayCardsPacket(cardsOnTable);
                 this.broadcastCurrentTurn();
-            } 
-        }else if(packet instanceof PassRoundPacket){            
+            }
+        }else if(packet instanceof PassRoundPacket){
             if(gameSession.getCurrentPlayerId() != playerId){
                 System.out.println("Player " + player.getName() + " tried to play not on his turn");
             }else if (!gameSession.canPassTurn(playerId)) {
@@ -57,22 +61,23 @@ public class InGameHandler {
 
                 this.gameSession.playerPassedTurn();
 
+                this.checkEmptyHandAndAwardPoints();
+
                 this.broadcastPassTurnPacket();
 
                 if(this.gameSession.startedNewStack()){
 
-                    int points = this.gameSession.finishTrickAndGetPoints();
-
-                    this.gameSession.getPlayersInSession().forEach(p -> {
-                        p.notifyTrickPoints(points);
-                    });
+                    if (this.gameSession.isGameOver()) {
+                        System.out.println("=== GAME OVER ===");
+                        return;
+                    }
 
                     this.broadcastNewStackPacket(this.gameSession.getCurrentPlayerId());
                 }
 
 
                 this.broadcastCurrentTurn();
-            }         
+            }
         }
 
     }
@@ -104,4 +109,26 @@ public class InGameHandler {
         });
         System.out.println("it's " + this.gameSession.getCurrentPlayerName() + " turn");
     }
+
+    private void checkEmptyHandAndAwardPoints() {
+        Integer finishedPlayerId = gameSession.consumeNewFinishedPlayerId();
+
+        if (finishedPlayerId == null) return;
+
+        ServerPlayer finishedPlayer = gameSession.getPlayerById(finishedPlayerId);
+        if (finishedPlayer == null) return;
+
+        System.out.println("SERVER: " + finishedPlayer.getName() + " has no more cards -> award points");
+
+        // TODO: später echte Punktekarte ziehen (2-7). Für jetzt: +1
+        Map<String, Integer> pointsMap = gameSession.awardPointToPlayer(finishedPlayer.getName(), 1);
+
+        gameSession.getPlayersInSession().forEach(p -> {
+            System.out.println("SERVER: Send TrickPacket to " + p.getName());
+            p.notifyTrickPoints(pointsMap);
+        });
+    }
+
+
+
 }

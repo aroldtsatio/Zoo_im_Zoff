@@ -59,4 +59,9 @@ public class Hand {
     public ArrayList<Integer> getCards(){
         return hand;
     }
+
+    public boolean isEmpty() {
+        return hand.isEmpty();
+    }
+
 }

@@ -1,8 +1,6 @@
 package server.model;
 
-import java.util.ArrayList;
-import java.util.Map;
-import java.util.Random;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -19,6 +17,8 @@ public class ServerGameSession {
     private Map<Integer, ServerPlayer> playersInSession = new ConcurrentHashMap<>(); 
     private Map<Integer, Hand> playerHands = new ConcurrentHashMap<>();
     private ArrayList<Integer> playerIds = new ArrayList<>(); // used for turn taking
+    private final Set<Integer> finishedPlayers = new HashSet<>();
+
 
     private boolean gameStarted = false;
     private int currentPlayerId;
@@ -84,6 +84,7 @@ public class ServerGameSession {
     }
 
     public void startGame(){
+        finishedPlayers.clear();
         gameHandler = new InGameHandler(this);
 
         ArrayList<ArrayList<Integer>> cardsInHands = Deck.dealCards(getPlayersCount());
@@ -102,7 +103,7 @@ public class ServerGameSession {
         this.currentPlayer = this.playersInSession.get(this.currentPlayerId);
 
         this.gameStarted = true;
-        this.gameStats = new ServerGameStats();
+
     }
 
     public InGameHandler getInGameHandler(){
@@ -175,13 +176,49 @@ public class ServerGameSession {
         return this.currentCardsOnTable.isEmpty();
     }
 
-    public int finishTrickAndGetPoints() {
-        ServerPlayer winner = playersInSession.get(lastPlayedPlayerId);
-        String winnerName = winner.getName();
+    public boolean isGameOver() {
+        long playersWithCards = playerHands.values().stream()
+                .filter(hand -> !hand.isEmpty())
+                .count();
 
-        gameStats.addPoints(winnerName, 1);
-
-        return gameStats.getPoints(winnerName);
+        return playersWithCards <= 1;
     }
+
+
+    public Integer getPlayerWithEmptyHand() {
+        return playerHands.entrySet().stream()
+                .filter(e -> e.getValue().isEmpty())
+                .map(Map.Entry::getKey)
+                .findFirst()
+                .orElse(null);
+    }
+
+    public ServerPlayer getPlayerById(int playerId) {
+        return playersInSession.get(playerId);
+    }
+
+    public Map<String, Integer> awardPointToPlayer(String playerName, int points) {
+        gameStats.addPoints(playerName, points);
+        return gameStats.getAllPoints();
+    }
+
+    public Integer consumeNewFinishedPlayerId() {
+        for (Map.Entry<Integer, Hand> e : playerHands.entrySet()) {
+            int id = e.getKey();
+            Hand hand = e.getValue();
+
+            if (hand.isEmpty() && !finishedPlayers.contains(id)) {
+                finishedPlayers.add(id);
+                return id;
+            }
+        }
+        return null;
+    }
+
+
+
+
+
+
 
 }
