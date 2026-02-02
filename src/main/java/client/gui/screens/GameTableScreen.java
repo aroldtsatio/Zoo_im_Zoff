@@ -330,6 +330,7 @@ public class GameTableScreen extends GameScreen {
     }
 
     public void updateCards() {
+        System.out.println("selection: " + this.selectedCards);
 
         int[] playableCardsList;
 
@@ -396,11 +397,14 @@ public class GameTableScreen extends GameScreen {
     }
 
     private void unselectCard(JButton cardButton, Card card){
-        if (this.selectedCards.getNumCards() > 1){
-
+        boolean unselectingNotSpecialCard = card.getId() == this.selectedCards.getCardId();
+        if (this.selectedCards.getNumCards() == 1 && unselectingNotSpecialCard){
+            this.selectedCards.clear();
+            this.selectedCardsButtons.clear();
+        }else{
             this.selectedCardsButtons.remove(cardButton);
 
-            if (this.selectedCards.getCardId() == card.getId()){
+            if (unselectingNotSpecialCard){
                 this.selectedCards.decrement();
             }else if(card.getId() == Deck.CHAMAELEON){
                 this.selectedCards.removeChameleon();
@@ -410,12 +414,6 @@ public class GameTableScreen extends GameScreen {
                 System.err.println("now allowed to remove card: " + card);
                 this.selectedCardsButtons.add(cardButton);
             }
-        }else{
-            this.selectedCards.clear();
-            this.selectedCardsButtons.clear();
-        }
-        if(this.selectedCards.isEmpty()){
-           this.buttonsPanel.disablePassButton();
         }
         this.updateCards();
     }
