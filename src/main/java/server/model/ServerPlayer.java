@@ -1,6 +1,6 @@
-
 package server.model;
 
+import java.util.Map;
 import java.util.Objects;
 
 import packets.server.ErrorPacket;
@@ -46,7 +46,6 @@ public class ServerPlayer {
         if (!(obj instanceof ServerPlayer other))
             return false;
 
-        // Using Objects.equals is for safety
         return Objects.equals(this.getClientId(), other.getClientId());
     }
 
@@ -76,6 +75,7 @@ public class ServerPlayer {
     public void notifyActiveLobbies(LobbyData[] lobbies) {
         this.client.send(new ActiveLobbiesPacket(lobbies));
     }
+
     public void notifyLobbyCreated(String lobbyName) {
         this.client.send(new LobbyCreatedPacket(lobbyName));
     }
@@ -135,10 +135,10 @@ public class ServerPlayer {
 
     public void notifyCardsPlayed(CardsOnTable cards){
         this.client.send(new CardPlayedPacket(
-            cards.getCardId(),
-            cards.getNumCards(),
-            cards.getNumChameleons(),
-            cards.getNumMosquitos()
+                cards.getCardId(),
+                cards.getNumCards(),
+                cards.getNumChameleons(),
+                cards.getNumMosquitos()
         ));
     }
 
@@ -149,8 +149,8 @@ public class ServerPlayer {
     public void notifyStartedNewStack(){
         this.client.send(new StartedNewStackPacket());
     }
-    public void notifyTrickPoints(int points){
-        this.client.send(new packets.server.ingame.TrickPacket(points));
-    }
 
+    public void notifyTrickPoints(String winnerName, Map<String, Integer> scores){
+        this.client.send(new packets.server.ingame.TrickPacket(winnerName, scores));
+    }
 }
