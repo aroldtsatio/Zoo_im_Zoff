@@ -19,6 +19,7 @@ import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JLabel;
+import javax.swing.JLayeredPane;
 import javax.swing.JPanel;
 import javax.swing.Timer;
 import javax.swing.UIManager;
@@ -57,8 +58,8 @@ public class GameTableScreen extends GameScreen {
     private final ArrayList<ImageIcon> largeImages = new ArrayList<>();
     private final ArrayList<ImageIcon> smallImages = new ArrayList<>();
 
-    private JPanel          mainPanel;
     private JPanel          playerHandPanel;
+    private JLayeredPane    mainPanel;
     private GameHeaderPanel gameHeaderPanel;
     private CardsPanel      cardsPanel;
     private final ButtonsPanel buttonsPanel = new ButtonsPanel();
@@ -98,7 +99,7 @@ public class GameTableScreen extends GameScreen {
         for(int cardId = 0; cardId < 13; ++cardId)
         {
             String smallPath = path + "/assets/" + cardId + "_downscaled.png";
-            String largePath = path + "/assets/" + cardId + ".png";
+            String largePath = path + "/assets/" + cardId + "_doublesize.png";
             try
             {
                 smallImages.add(new ImageIcon(ImageIO.read(new File(smallPath))));
@@ -129,7 +130,7 @@ public class GameTableScreen extends GameScreen {
             System.out.println("could not load file from path: " + smallPath);
             e.printStackTrace();
         }
-        String largePath = path + "/assets/missing_card.png";
+        String largePath = path + "/assets/missing_card_doublesize.png";
         try
         {
             largeImages.add(new ImageIcon(ImageIO.read(new File(largePath))));
@@ -140,12 +141,31 @@ public class GameTableScreen extends GameScreen {
             e.printStackTrace();
         }
 
-        mainPanel   = new JPanel();
-        JLabel card = new JLabel(smallImages.get(13));
+        mainPanel = new JLayeredPane();
+        CardButton cardButton = new CardButton(smallImages.get(13), largeImages.get(13));
+
+        cardButton.addMouseListener(new MouseAdapter()
+        {
+            @Override
+            public void mouseEntered(MouseEvent e)
+            {
+                cardButton.grow();
+                mainPanel.repaint();
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e)
+            {
+                cardButton.shrink();
+                mainPanel.repaint();
+            }
+        });
 
         mainPanel.setBackground(Color.LIGHT_GRAY);
-        mainPanel.setPreferredSize(new Dimension(1200, 500));
-        mainPanel.add(card);
+        mainPanel.setPreferredSize(new Dimension(1200, 600));
+        mainPanel.setLayout(new FlowLayout(FlowLayout.CENTER));
+        mainPanel.add(cardButton);
+
         mainPanel.setBorder(new EmptyBorder(25, 0, 0, 0));
         add(mainPanel, BorderLayout.CENTER);
     }
@@ -154,12 +174,13 @@ public class GameTableScreen extends GameScreen {
         playerHandPanel = new JPanel(new BorderLayout());
 
         playerHandPanel.setBackground(new Color(0, 0, 0, 60));
-        playerHandPanel.setPreferredSize(new Dimension(1200, 600));
+        playerHandPanel.setPreferredSize(new Dimension(1200, 500));
         playerHandPanel.setBorder(new EmptyBorder(10, 20, 10, 20));
 
         this.initButtons();
 
-        cardsPanel = new JPanel();
+        cardsPanel = new CardsPanel();
+        cardsPanel.setOpaque(true);
         cardsPanel.setBackground(Color.WHITE);
 
         playerHandPanel.add(this.buttonsPanel, BorderLayout.NORTH);
@@ -244,7 +265,6 @@ public class GameTableScreen extends GameScreen {
         playerHand = new PlayerHand(cardsId);
         System.out.println("Cards received: " + playerHand.getCardsName());
 
-        cardsPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 10, 10));
         createCards();
     }
 
@@ -264,13 +284,13 @@ public class GameTableScreen extends GameScreen {
                 @Override
                 public void mouseEntered(MouseEvent e)
                 {
-                    og_loc = cardButton.getLocation();
+                    og_loc   = cardButton.getLocation();
                     cardButton.grow();
                     cardButton.setLocation(
                         og_loc.x - 20,
                         og_loc.y - 80
                     );
-                    cardsPanel.setLayer(cardButton, Integer.MAX_VALUE);
+                    cardsPanel.setComponentZOrder(cardButton, 0);
                     cardsPanel.repaint();
                 }
 
@@ -279,7 +299,8 @@ public class GameTableScreen extends GameScreen {
                 {
                     cardButton.shrink();
                     cardButton.setLocation(og_loc);
-                    cardsPanel.layoutHand();
+                    cardsPanel.setComponentZOrder(cardButton, cardButton.baseZ);
+                    cardsPanel.repaint();
                 }
             });
 
@@ -303,6 +324,7 @@ public class GameTableScreen extends GameScreen {
             cardButton.addActionListener(e -> shake(cardButton));
         }
 
+        cardsPanel.layoutHand();
         cardsPanel.revalidate();
         cardsPanel.repaint();
     }
@@ -453,10 +475,27 @@ public class GameTableScreen extends GameScreen {
         mainPanel.removeAll();
         for(int i = 0; i < cardsOnTable.getNumCards(); ++i)
         {
-            JLabel lbl = new JLabel(smallImages.get(cardsOnTable.getCard().getId()));
-            lbl.setLayout(new FlowLayout(FlowLayout.CENTER, 0, 0));
+            CardButton cardButton = new CardButton(smallImages.get(cardsOnTable.getCard().getId()), largeImages.get(cardsOnTable.getCard().getId()));
+            cardButton.setLayout(new FlowLayout(FlowLayout.CENTER, 0, 0));
 
-            mainPanel.add(lbl);
+            cardButton.addMouseListener(new MouseAdapter()
+            {
+                @Override
+                public void mouseEntered(MouseEvent e)
+                {
+                    cardButton.grow();
+                    mainPanel.repaint();
+                }
+
+                @Override
+                public void mouseExited(MouseEvent e)
+                {
+                    cardButton.shrink();
+                    mainPanel.repaint();
+                }
+            });
+
+            mainPanel.add(cardButton);
         }
 
         for(int i = 0; i < cardsOnTable.getNumMosquitos(); ++i)
