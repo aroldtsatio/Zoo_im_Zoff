@@ -74,8 +74,8 @@ public class PlayerHand extends Hand{
 
         // mosquito
         if (selectedCardId == Deck.ELEFANT) {
-            int playableMoquitos = selectedCards.getNumCards() - 2*selectedCards.getNumMosquitos();
-            playableCardsAfterSelection[Deck.MUECKE] = playableMoquitos;
+            int playableMosquitos = selectedCards.getTotalCards() - selectedCards.getNumMosquitos();
+            playableCardsAfterSelection[Deck.MUECKE] = playableMosquitos;
         }
 
         // todo

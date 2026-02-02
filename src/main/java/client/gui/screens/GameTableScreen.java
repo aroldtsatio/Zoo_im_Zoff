@@ -330,8 +330,6 @@ public class GameTableScreen extends GameScreen {
     }
 
     public void updateCards() {
-        System.out.println("selection: " + this.selectedCards);
-
         int[] playableCardsList;
 
         if (this.isActive){
@@ -381,7 +379,7 @@ public class GameTableScreen extends GameScreen {
                 this.selectedCards.increment();
             } else if (card.getId() == Deck.CHAMAELEON) {
                 this.selectedCards.addChameleon();
-            } else if (card.getId() == Deck.MUECKE && this.selectedCards.getCardId() == Deck.ELEFANT && this.selectedCards.getNumCards() - 2*this.selectedCards.getNumMosquitos() > 0) {
+            } else if (card.getId() == Deck.MUECKE && this.selectedCards.getCardId() == Deck.ELEFANT) {
                 // card chosen is Muecke and there is enough elefants
                 this.selectedCards.addMosquito();
             } else {
