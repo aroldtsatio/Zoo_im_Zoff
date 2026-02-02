@@ -32,9 +32,7 @@ public final class Deck {
         definitions.put(8, new Card(8, "Krill", new ArrayList<>(List.of(5, 6, 9, 10))));
         definitions.put(9, new Card(9, "Fisch", new ArrayList<>(List.of(5, 6, 7, 10))));
         definitions.put(10, new Card(10, "Wal", new ArrayList<>(List.of())));
-        // WARNING: Mücke is hard coded in CardsOnTable.java
         definitions.put(11, new Card(11, "Mücke", new ArrayList<>(List.of(0, 1, 8))));
-        // WARNING: Chamäleon is hard coded in CardsOnTable.java
         definitions.put(12, new Card(12, "Chamäleon", new ArrayList<>(List.of())));
 
 
