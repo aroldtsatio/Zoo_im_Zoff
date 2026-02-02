@@ -41,12 +41,12 @@ public class PlayerHand extends Hand{
                 }
                 numOfCardiWithChameleonAndMosquito += this.getCardNum(Deck.CHAMAELEON);
 
-                if (cardsOnTable.isAnEnemey(i) && numOfCardiWithChameleonAndMosquito >= cardsOnTable.getNumCards()) {
+                if (cardsOnTable.isAnEnemey(i) && numOfCardiWithChameleonAndMosquito >= cardsOnTable.getTotalCards()) {
                     // does the player have the enemy of the card.
-                    this.playableCardsList[i] = cardsOnTable.getNumCards();
-                } else if (cardsOnTable.getCard().getId() == i && numOfCardiWithChameleonAndMosquito > cardsOnTable.getNumCards()) {
+                    this.playableCardsList[i] = cardsOnTable.getTotalCards();
+                } else if (cardsOnTable.getCard().getId() == i && numOfCardiWithChameleonAndMosquito > cardsOnTable.getTotalCards()) {
                     // does the player have the same card.
-                    this.playableCardsList[i] = cardsOnTable.getNumCards() + 1;
+                    this.playableCardsList[i] = cardsOnTable.getTotalCards() + 1;
                 }
 
             }
