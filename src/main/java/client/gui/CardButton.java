@@ -7,23 +7,23 @@ public class CardButton extends JButton
     private final ImageIcon smallIcon;
     private final ImageIcon largeIcon;
 
-    public CardButton(ImageIcon normalIcon, ImageIcon largeIcon)
+    public CardButton(ImageIcon smallIcon, ImageIcon largeIcon)
     {
-        this.smallIcon = normalIcon;
+        this.smallIcon = smallIcon;
         this.largeIcon = largeIcon;
-        this.setIcon(normalIcon);
-        this.setSize(normalIcon.getIconWidth(), normalIcon.getIconHeight());
+        this.setIcon(smallIcon);
+        this.setSize(smallIcon.getIconWidth(), smallIcon.getIconHeight());
     }
 
     public void grow()
     {
-        this.setIcon(largeIcon);
-        this.setSize(largeIcon.getIconWidth(), largeIcon.getIconHeight());
+        this.setIcon(this.largeIcon);
+        this.setSize(this.largeIcon.getIconWidth(), this.largeIcon.getIconHeight());
     }
 
     public void shrink()
     {
-        this.setIcon(smallIcon);
-        this.setSize(smallIcon.getIconWidth(), smallIcon.getIconHeight());
+        this.setIcon(this.smallIcon);
+        this.setSize(this.smallIcon.getIconWidth(), this.smallIcon.getIconHeight());
     }
 }
