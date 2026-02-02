@@ -45,7 +45,8 @@ public class GameTableScreen extends GameScreen {
     private final Map<JButton, Card> playerCardsButtons = new LinkedHashMap<>();
     private final CardsOnTable selectedCards = new CardsOnTable();
     private final ArrayList<JButton> selectedCardsButtons = new ArrayList<>();
-    private final ArrayList<ImageIcon> cardImages = new ArrayList<>();
+    private final ArrayList<ImageIcon> largeImages = new ArrayList<>();
+    private final ArrayList<ImageIcon> smallImages = new ArrayList<>();
 
     private JPanel mainPanel;       //Hauptpanel
     private JPanel playerHandPanel; //Panel der eigenen Hand ("issue: Es können nur die eigenen Karten gesehen werden")
@@ -87,35 +88,56 @@ public class GameTableScreen extends GameScreen {
 
         for(int cardId = 0; cardId < 13; ++cardId)
         {
-            String cardPath = path + "/assets/" + cardId + "_downscaled.png";
+            String smallPath = path + "/assets/" + cardId + "_downscaled.png";
+            String largePath = path + "/assets/" + cardId + ".png";
             try
             {
-                cardImages.add(new ImageIcon(ImageIO.read(new File(cardPath))));
+                smallImages.add(new ImageIcon(ImageIO.read(new File(smallPath))));
             }
             catch(Exception e)
             {
-                System.out.println("could not load file from path: " + cardPath);
+                System.out.println("could not load file from path: " + smallPath);
+                e.printStackTrace();
+            }
+            try
+            {
+                largeImages.add(new ImageIcon(ImageIO.read(new File(largePath))));
+            }
+            catch(Exception e)
+            {
+                System.out.println("could not load file from path: " + largePath);
                 e.printStackTrace();
             }
         }
 
-        String cardPath = path + "/assets/missing_card_downscaled.png";
+        String smallPath = path + "/assets/missing_card_downscaled.png";
         try
         {
-            cardImages.add(new ImageIcon(ImageIO.read(new File(cardPath))));
+            smallImages.add(new ImageIcon(ImageIO.read(new File(smallPath))));
         }
         catch(Exception e)
         {
-            System.out.println("could not load file from path: " + cardPath);
+            System.out.println("could not load file from path: " + smallPath);
             e.printStackTrace();
         }
+        String largePath = path + "/assets/missing_card.png";
+        try
+        {
+            largeImages.add(new ImageIcon(ImageIO.read(new File(largePath))));
+        }
+        catch(Exception e)
+        {
+            System.out.println("could not load file from path: " + largePath);
+            e.printStackTrace();
+        }
+
+        // CURRENT: fan layout
 
         mainPanel = new JPanel();
         mainPanel.setBackground(Color.LIGHT_GRAY);
         mainPanel.setPreferredSize(new Dimension(1200, 500));
-        mainPanel.add(new JLabel(cardImages.get(13)));
+        mainPanel.add(new JLabel(smallImages.get(13)));
         mainPanel.setBorder(new EmptyBorder(25, 0, 0, 0));
-        //TESTING:
         add(mainPanel, BorderLayout.CENTER);
     }
 
@@ -130,20 +152,9 @@ public class GameTableScreen extends GameScreen {
 
         cardsPanel = new JPanel();
         cardsPanel.setBackground(Color.WHITE);
-        // TODO: (@Fede): implement custom Layout that does the good bits of FlowLayout, while being scrollable
-        // cardsPanel.setLayout(new CustomWrapLayout());
-
-        JScrollPane scrollPane = new JScrollPane(cardsPanel);
-        scrollPane.setViewportView(cardsPanel);
-        scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
-        scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
-        cardsPanel.setAutoscrolls(true);
-
-        //TESTING:
 
         playerHandPanel.add(this.buttonsPanel, BorderLayout.NORTH);
         playerHandPanel.add(cardsPanel, BorderLayout.CENTER);
-        // playerHandPanel.add(scrollPane, BorderLayout.CENTER);
 
         add(playerHandPanel, BorderLayout.SOUTH);
     }
@@ -239,7 +250,7 @@ public class GameTableScreen extends GameScreen {
 
             try
             {
-                cardButton.setIcon(cardImages.get(cardId));
+                cardButton.setIcon(smallImages.get(cardId));
             }
             catch(Exception e)
             {
@@ -391,15 +402,10 @@ public class GameTableScreen extends GameScreen {
         timer.start();
     }
 
-    // TODO: (@Daniel || @Arold): we need to show the last played card(s) on the table. (1 elephant, 2 shrimp, etc)
     public void cardWasPlayed(CardsOnTable cards) {
         this.cardsOnTable.set(cards);
 
         this.updateMainPanel();
-
-        // TODO:
-        // create enemyCards of EnemyHand
-        // packet PlayCardPacket should send the player that played the card to update `enemyCards`
     }
 
     public void removePlayedCards() {
@@ -412,7 +418,7 @@ public class GameTableScreen extends GameScreen {
         mainPanel.removeAll();
         for(int i = 0; i < cardsOnTable.getNumCards(); ++i)
         {
-            JLabel lbl = new JLabel(cardImages.get(cardsOnTable.getCard().getId()));
+            JLabel lbl = new JLabel(smallImages.get(cardsOnTable.getCard().getId()));
             lbl.setLayout(new FlowLayout(FlowLayout.CENTER, 0, 0));
 
             mainPanel.add(lbl);
@@ -420,7 +426,7 @@ public class GameTableScreen extends GameScreen {
 
         for(int i = 0; i < cardsOnTable.getNumMosquitos(); ++i)
         {
-            JLabel lbl = new JLabel(cardImages.get(11));
+            JLabel lbl = new JLabel(smallImages.get(11));
             lbl.setLayout(new FlowLayout(FlowLayout.CENTER, 0, 0));
 
             mainPanel.add(lbl);
@@ -428,7 +434,7 @@ public class GameTableScreen extends GameScreen {
 
         for(int i = 0; i < cardsOnTable.getNumChameleons(); ++i)
         {
-            JLabel lbl = new JLabel(cardImages.get(12));
+            JLabel lbl = new JLabel(smallImages.get(12));
             lbl.setLayout(new FlowLayout(FlowLayout.CENTER, 0, 0));
 
             mainPanel.add(lbl);
@@ -476,7 +482,6 @@ public class GameTableScreen extends GameScreen {
         );
         this.reset();
     }
-
 
     public void updateAllPoints(Map<String, Integer> playerPoints) {
         gameHeaderPanel.updateAllPoints(playerPoints, this.playerName);
