@@ -26,15 +26,12 @@ import packets.server.pregame.PlayerLeftLobbyPacket;
 import packets.server.pregame.PlayersInLobbyPacket;
 import shared.CardsOnTable;
 
-import java.util.Map;
-
 public class PacketHandler
 {
     private LoginScreen login;
     private RegisterScreen register;
     private LobbyScreen lobby;
     private GameTableScreen gameTable;
-
 
     public void setLoginScreen(LoginScreen login){
         this.login = login;
@@ -59,11 +56,11 @@ public class PacketHandler
             System.out.println("A new player has joined your lobby:");
             System.out.println("\t" + conn.name + " with id: " + conn.id + " is now connected.");
         }
-        else if(packet instanceof ConfirmConnectionPacket confirm)
+        else if(packet instanceof ConfirmConnectionPacket)
         {
             System.out.println("connected successfully");
         }
-        else if(packet instanceof DisconnectPlayerPacket disc)
+        else if(packet instanceof DisconnectPlayerPacket)
         {
             // TODO: (@Fede) handle player disconnect in lobby
         }
@@ -111,22 +108,6 @@ public class PacketHandler
         }
         else if(packet instanceof InitialHandPacket initialHandPacket){
             gameTable.initCards(initialHandPacket.cards);
-
-//            if (initialHandPacket.myTeam != null) {
-//                gameTable.updateMyTeam(initialHandPacket.myTeam);
-//            }
-//
-//            if (initialHandPacket.partnerName != null) {
-//                gameTable.updatePartner(initialHandPacket.partnerName);
-//            }
-//
-//            if (initialHandPacket.playerTeams != null) {
-//                initialHandPacket.playerTeams.forEach((player, team) -> {
-//                    gameTable.updateOpponentTeam(player, team);
-//                });
-//            }
-
-
         }
         else if(packet instanceof CurrentPlayerPacket current){
             System.out.println("It's now " + current.name + "'s turn.");
@@ -149,13 +130,9 @@ public class PacketHandler
             gameTable.turnWasPassed();
         }
         else if(packet instanceof TrickPacket trickPacket){
-            int points = trickPacket.getPoints();
-            System.out.println("CLIENT: TrickPacket received, points = " + points);
+            System.out.println("CLIENT: Trick finished. Winner = " + trickPacket.winnerName);
             if (gameTable != null) {
-                gameTable.updatePointsInHeader(points);
-//                gameTable.updateTeamScores(trickPacket.teamScores);
-
-
+                gameTable.setScores(trickPacket.scores);
             }
         }
         else if(packet instanceof StartedNewStackPacket){
