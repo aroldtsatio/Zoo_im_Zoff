@@ -56,12 +56,15 @@ public class ServerGameSession {
     public void addPlayer(ServerPlayer player){
         System.out.println("lobby (" + this.name + "): player " + player.getName() + " joined");
         playersInSession.put(player.getClientId(), player);
+
         gameStats.addPlayer(player.getName());
     }
 
     public void removePlayer(ServerPlayer player) {
         System.out.println("lobby (" + this.name + "): player " + player.getName() + " left");
         playersInSession.remove(player.getClientId());
+
+        // TODO: handle gameStats when a player left
     }
 
     public Stream<ServerPlayer> getPlayersInSession(){
@@ -70,7 +73,7 @@ public class ServerGameSession {
 
     public String[] getPlayerNames() {
         return playersInSession.values().stream()
-                .map(player -> player.getName())
+                .map(p -> p.getName())
                 .toArray(String[]::new);
     }
 
@@ -86,7 +89,6 @@ public class ServerGameSession {
         for(int playerId : playersInSession.keySet()){
             playerHands.put(playerId, new Hand(cardsInHands.get(i)));
             playerIds.add(playerId);
-
             ServerPlayer player = playersInSession.get(playerId);
             player.isInGame = true;
             i++;
@@ -99,6 +101,7 @@ public class ServerGameSession {
 
         this.gameStarted = true;
         this.gameStats = new ServerGameStats();
+        this.playersInSession.values().forEach(p -> this.gameStats.addPlayer(p.getName()));
     }
 
     public InGameHandler getInGameHandler(){
@@ -118,37 +121,24 @@ public class ServerGameSession {
     }
 
     public boolean canPlayCards(int playerId, CardsOnTable cards){
-        if (playerId != this.currentPlayerId) {
-            return false;
-        }
-        Hand hand = playerHands.get(playerId);
-        if (hand == null) {
-            return false;
-        }
-        return hand.containsCards(cards) && GameRules.canPlayCard(currentCardsOnTable, cards);
+        return playerHands.get(playerId).containsCards(cards)
+                && GameRules.canPlayCard(currentCardsOnTable, cards);
     }
 
     public boolean canPassTurn(int playerId){
-        if (playerId != this.currentPlayerId) {
-            return false;
-        }
         return GameRules.canPassTurn(this.currentCardsOnTable);
     }
 
     private void playCards(CardsOnTable cards){
         this.currentCardsOnTable.set(cards);
 
-        // remove base cards
-        for(int i = 0; i < currentCardsOnTable.getNumCards(); i++){
-            this.playerHands.get(currentPlayerId).removeCard(currentCardsOnTable.getCard().getId());
+        for(int i = 0; i < cards.getNumCards(); i++){
+            this.playerHands.get(currentPlayerId).removeCard(cards.getCard().getId());
         }
-
-        // remove specials
-        for(int i = 0; i < currentCardsOnTable.getNumChameleons(); i++){
+        for(int i = 0; i < cards.getNumChameleons(); i++){
             this.playerHands.get(currentPlayerId).removeCard(Deck.CHAMAELEON);
         }
-
-        for(int i = 0; i < currentCardsOnTable.getNumMosquitos(); i++){
+        for(int i = 0; i < cards.getNumMosquitos(); i++){
             this.playerHands.get(currentPlayerId).removeCard(Deck.MUECKE);
         }
     }
@@ -159,11 +149,9 @@ public class ServerGameSession {
         this.currentPlayer = this.playersInSession.get(this.currentPlayerId);
 
         if(this.currentPlayerId == this.lastPlayedPlayerId){
-
-            ServerPlayer winner = playersInSession.get(lastPlayedPlayerId);
-            if (winner != null) {
-                gameStats.addPoints(winner.getName(), 1);
-            }
+            System.out.println("=== TRICK FINISHED ===");
+            System.out.println("Last played player: " + this.lastPlayedPlayerId);
+            System.out.println("Next player: " + this.currentPlayerId);
             this.currentCardsOnTable.clear();
         }
     }
@@ -195,8 +183,19 @@ public class ServerGameSession {
         if (winner == null) {
             return 0;
         }
+
         String winnerName = winner.getName();
         gameStats.addPoints(winnerName, 1);
+
         return gameStats.getPoints(winnerName);
+    }
+
+    public Map<String, Integer> getAllPoints() {
+        return gameStats.getAllPoints();
+    }
+
+    public String getLastPlayedPlayerName() {
+        ServerPlayer winner = playersInSession.get(lastPlayedPlayerId);
+        return winner != null ? winner.getName() : null;
     }
 }
