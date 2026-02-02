@@ -23,7 +23,7 @@ public class ServerGameSession {
     private int currentPlayerIndex;
     private ServerPlayer currentPlayer;
     private final CardsOnTable currentCardsOnTable = new CardsOnTable();
-    private int lastPlayedPlayerId;
+    private int lastPlayedPlayerId = -1;
 
     private final ServerPlayer admin;
     private final String name;
@@ -100,8 +100,12 @@ public class ServerGameSession {
         this.currentPlayer = this.playersInSession.get(this.currentPlayerId);
 
         this.gameStarted = true;
+
         this.gameStats = new ServerGameStats();
         this.playersInSession.values().forEach(p -> this.gameStats.addPlayer(p.getName()));
+
+        this.lastPlayedPlayerId = -1;
+        this.currentCardsOnTable.clear();
     }
 
     public InGameHandler getInGameHandler(){
@@ -148,7 +152,7 @@ public class ServerGameSession {
         this.currentPlayerId = this.playerIds.get(this.currentPlayerIndex);
         this.currentPlayer = this.playersInSession.get(this.currentPlayerId);
 
-        if(this.currentPlayerId == this.lastPlayedPlayerId){
+        if(this.lastPlayedPlayerId != -1 && this.currentPlayerId == this.lastPlayedPlayerId){
             System.out.println("=== TRICK FINISHED ===");
             System.out.println("Last played player: " + this.lastPlayedPlayerId);
             System.out.println("Next player: " + this.currentPlayerId);
@@ -179,6 +183,10 @@ public class ServerGameSession {
     }
 
     public int finishTrickAndGetPoints() {
+        if (lastPlayedPlayerId == -1) {
+            return 0;
+        }
+
         ServerPlayer winner = playersInSession.get(lastPlayedPlayerId);
         if (winner == null) {
             return 0;
