@@ -17,7 +17,7 @@ import client.game.PlayerHand;
 import client.gui.NavigationController;
 import client.gui.ScreenID;
 import client.gui.UIConfig;
-import client.gui.CardLabel;
+import client.gui.CardButton;
 import client.gui.panels.ButtonsPanel;
 import client.gui.panels.NotificationPanel;
 
@@ -28,6 +28,8 @@ import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.io.File;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
@@ -132,12 +134,12 @@ public class GameTableScreen extends GameScreen {
             e.printStackTrace();
         }
 
-        // CURRENT: fan layout
+        mainPanel   = new JPanel();
+        JLabel card = new JLabel(smallImages.get(13));
 
-        mainPanel = new JPanel();
         mainPanel.setBackground(Color.LIGHT_GRAY);
         mainPanel.setPreferredSize(new Dimension(1200, 500));
-        mainPanel.add(new CardLabel(smallImages.get(13), largeImages.get(13)));
+        mainPanel.add(card);
         mainPanel.setBorder(new EmptyBorder(25, 0, 0, 0));
         add(mainPanel, BorderLayout.CENTER);
     }
@@ -247,7 +249,33 @@ public class GameTableScreen extends GameScreen {
         for(int cardId : playerHand.getCards())
         {
             Card card = Deck.getCard(cardId);
-            JButton cardButton = new JButton();
+            CardButton cardButton = new CardButton();
+
+            cardButton.addMouseListener(new MouseAdapter()
+            {
+                Point og_loc;
+
+                @Override
+                public void mouseEntered(MouseEvent e)
+                {
+                    og_loc = cardButton.getLocation();
+                    cardButton.grow();
+                    cardButton.setLocation(
+                        og_loc.x - 20,
+                        og_loc.y - 80
+                    );
+                    cardsPanel.setLayer(cardButton, Integer.MAX_VALUE);
+                    cardsPanel.repaint();
+                }
+
+                @Override
+                public void mouseExited(MouseEvent e)
+                {
+                    cardButton.shrink();
+                    cardButton.setLocation(og_loc);
+                    cardsPanel.layoutHand();
+                }
+            });
 
             try
             {
