@@ -162,7 +162,7 @@ public class GameTableScreen extends GameScreen {
         });
 
         mainPanel.setBackground(Color.LIGHT_GRAY);
-        mainPanel.setPreferredSize(new Dimension(1200, 600));
+        mainPanel.setPreferredSize(new Dimension(1200, 525));
         mainPanel.setLayout(new FlowLayout(FlowLayout.CENTER));
         mainPanel.add(cardButton);
 
@@ -174,7 +174,7 @@ public class GameTableScreen extends GameScreen {
         playerHandPanel = new JPanel(new BorderLayout());
 
         playerHandPanel.setBackground(new Color(0, 0, 0, 60));
-        playerHandPanel.setPreferredSize(new Dimension(1200, 500));
+        playerHandPanel.setPreferredSize(new Dimension(1200, 600));
         playerHandPanel.setBorder(new EmptyBorder(10, 20, 10, 20));
 
         this.initButtons();
@@ -475,7 +475,8 @@ public class GameTableScreen extends GameScreen {
         mainPanel.removeAll();
         for(int i = 0; i < cardsOnTable.getNumCards(); ++i)
         {
-            CardButton cardButton = new CardButton(smallImages.get(cardsOnTable.getCard().getId()), largeImages.get(cardsOnTable.getCard().getId()));
+            int id = cardsOnTable.getCard().getId();
+            CardButton cardButton = new CardButton(smallImages.get(id), largeImages.get(id));
             cardButton.setLayout(new FlowLayout(FlowLayout.CENTER, 0, 0));
 
             cardButton.addMouseListener(new MouseAdapter()
@@ -500,18 +501,52 @@ public class GameTableScreen extends GameScreen {
 
         for(int i = 0; i < cardsOnTable.getNumMosquitos(); ++i)
         {
-            JLabel lbl = new JLabel(smallImages.get(11));
-            lbl.setLayout(new FlowLayout(FlowLayout.CENTER, 0, 0));
+            CardButton cardButton = new CardButton(smallImages.get(11), largeImages.get(11));
+            cardButton.setLayout(new FlowLayout(FlowLayout.CENTER, 0, 0));
 
-            mainPanel.add(lbl);
+            cardButton.addMouseListener(new MouseAdapter()
+            {
+                @Override
+                public void mouseEntered(MouseEvent e)
+                {
+                    cardButton.grow();
+                    mainPanel.repaint();
+                }
+
+                @Override
+                public void mouseExited(MouseEvent e)
+                {
+                    cardButton.shrink();
+                    mainPanel.repaint();
+                }
+            });
+
+            mainPanel.add(cardButton);
         }
 
         for(int i = 0; i < cardsOnTable.getNumChameleons(); ++i)
         {
-            JLabel lbl = new JLabel(smallImages.get(12));
-            lbl.setLayout(new FlowLayout(FlowLayout.CENTER, 0, 0));
+            CardButton cardButton = new CardButton(smallImages.get(12), largeImages.get(12));
+            cardButton.setLayout(new FlowLayout(FlowLayout.CENTER, 0, 0));
 
-            mainPanel.add(lbl);
+            cardButton.addMouseListener(new MouseAdapter()
+            {
+                @Override
+                public void mouseEntered(MouseEvent e)
+                {
+                    cardButton.grow();
+                    mainPanel.repaint();
+                }
+
+                @Override
+                public void mouseExited(MouseEvent e)
+                {
+                    cardButton.shrink();
+                    mainPanel.repaint();
+                }
+            });
+
+            mainPanel.add(cardButton);
         }
 
         mainPanel.revalidate();
