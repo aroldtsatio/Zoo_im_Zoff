@@ -1,12 +1,5 @@
 #!/bin/bash
 
-if [[ $1 = "" ]]
-then
-    target="Client"
-else
-    target=$1
-fi
-
 if [[ -f ./pom.xml ]]
 then
     mvn package -Pexec -Dmaven.test.skip=true
@@ -19,4 +12,4 @@ then
     exit -1
 fi
 
-java -jar ./target/$target-runnable.jar $2
+java -jar ./target/Client-runnable.jar $1
