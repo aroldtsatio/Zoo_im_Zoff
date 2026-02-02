@@ -473,6 +473,7 @@ public class GameTableScreen extends GameScreen {
 
     private void updateMainPanel(){
         mainPanel.removeAll();
+
         for(int i = 0; i < cardsOnTable.getNumCards(); ++i)
         {
             int id = cardsOnTable.getCard().getId();
