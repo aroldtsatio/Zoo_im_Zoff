@@ -397,24 +397,27 @@ public class GameTableScreen extends GameScreen {
     }
 
     private void unselectCard(JButton cardButton, Card card){
-        boolean unselectingNotSpecialCard = card.getId() == this.selectedCards.getCardId();
-        if (this.selectedCards.getNumCards() == 1 && unselectingNotSpecialCard){
+        this.selectedCardsButtons.remove(cardButton);
+
+        if (card.getId() == this.selectedCards.getCardId()){
+            this.selectedCards.decrement();
+        }else if(card.getId() == Deck.CHAMAELEON){
+            this.selectedCards.removeChameleon();
+        }else if(card.getId() == Deck.MUECKE){
+            this.selectedCards.removeMosquito();
+        }else{
+            System.err.println("now allowed to remove card: " + card);
+            this.selectedCardsButtons.add(cardButton);
+        }
+
+
+        boolean unselectingToErrorState = this.selectedCards.getTotalCards() < this.selectedCards.getNumMosquitos() * 2;
+        if (this.selectedCards.getNumCards() == 0 || unselectingToErrorState){
             this.selectedCards.clear();
             this.selectedCardsButtons.clear();
-        }else{
-            this.selectedCardsButtons.remove(cardButton);
-
-            if (unselectingNotSpecialCard){
-                this.selectedCards.decrement();
-            }else if(card.getId() == Deck.CHAMAELEON){
-                this.selectedCards.removeChameleon();
-            }else if(card.getId() == Deck.MUECKE){
-                this.selectedCards.removeMosquito();
-            }else{
-                System.err.println("now allowed to remove card: " + card);
-                this.selectedCardsButtons.add(cardButton);
-            }
         }
+
+
         this.updateCards();
     }
 
