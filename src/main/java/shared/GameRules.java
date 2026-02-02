@@ -4,7 +4,8 @@ public class GameRules {
 
     public static boolean canPlayCard(CardsOnTable cardsOnTable, CardsOnTable cardsToPlay){
         if (cardsToPlay.isEmpty()) return false;
-        if (cardsOnTable.isEmpty()) 
+
+        if (cardsOnTable.isEmpty())
             return cardsToPlay.getCardId() != Deck.CHAMAELEON; // card is not chameleon
 
         boolean canBeatWithStrongerCards = cardsOnTable.isAnEnemey(cardsToPlay.getCard().getId())
