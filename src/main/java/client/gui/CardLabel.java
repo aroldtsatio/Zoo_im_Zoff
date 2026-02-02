@@ -2,7 +2,7 @@ package client.gui;
 import  javax.swing.ImageIcon;
 import  javax.swing.JLabel;
 
-class CardLabel extends JLabel
+public class CardLabel extends JLabel
 {
     private final ImageIcon smallIcon;
     private final ImageIcon largeIcon;
