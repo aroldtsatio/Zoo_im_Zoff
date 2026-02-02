@@ -1,7 +1,10 @@
 package client.gui.panels;
 import  java.awt.Component;
 import  java.awt.Dimension;
+
 import  javax.swing.JLayeredPane;
+
+import client.gui.CardButton;
 
 public class CardsPanel extends JLayeredPane
 {
@@ -11,30 +14,36 @@ public class CardsPanel extends JLayeredPane
 
     public CardsPanel()
     {
-        setPreferredSize(new Dimension(600, 200));
+        setPreferredSize(new Dimension(1200, 600));
         setLayout(null);
     }
 
-    public void layoutHand() {
-        int count   = getComponentCount();
+    public void layoutHand()
+    {
+        int count = getComponentCount();
+        if(count == 0)
+        {
+            return;
+        }
         int startX  = (getWidth() - (CARD_WIDTH + (count - 1) * OVERLAP)) / 2;
         int centerY = 60;
 
-        for (int i = 0; i < count; i++) {
-            Component c = getComponent(i);
+        for (int i = 0; i < count; i++)
+        {
+            CardButton cardButton = (CardButton)getComponent(i);
+            double    center      = (count - 1) / 2.0;
+            double    dx          = i - center;
+            int       yOffset     = (int)(Math.abs(dx) * 6);
 
-            int dx      = i - count / 2;
-            int yOffset = Math.abs(dx) * 6;
-
-            c.setBounds
+            cardButton.setBounds
             (
-                startX + i * OVERLAP,
+                startX  + i * OVERLAP,
                 centerY + yOffset,
                 CARD_WIDTH,
                 CARD_HEIGHT
             );
 
-            setLayer(c, i);
+            cardButton.baseZ = i;
         }
     }
 }
