@@ -1,41 +1,47 @@
 package client.gui.screens;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.Map;
-
-import packets.client.ingame.PassRoundPacket;
-import packets.client.ingame.PlayCardsPacket;
-import packets.client.pregame.LeaveGamePacket;
-import packets.client.pregame.StartGamePacket;
-import shared.Card;
-import shared.Deck;
-import shared.CardsOnTable;
-import shared.GameRules;
-import client.Client;
-import client.game.PlayerHand;
-import client.gui.NavigationController;
-import client.gui.ScreenID;
-import client.gui.UIConfig;
-import client.gui.CardButton;
-import client.gui.panels.ButtonsPanel;
-import client.gui.panels.NotificationPanel;
-
-import javax.imageio.ImageIO;
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
-
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Point;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.File;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
+import javax.imageio.ImageIO;
+import javax.swing.BorderFactory;
+import javax.swing.ImageIcon;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.Timer;
+import javax.swing.UIManager;
+import javax.swing.border.EmptyBorder;
+
+import client.Client;
+import client.game.PlayerHand;
+import client.gui.CardButton;
+import client.gui.NavigationController;
+import client.gui.ScreenID;
+import client.gui.UIConfig;
+import client.gui.panels.ButtonsPanel;
+import client.gui.panels.CardsPanel;
 import client.gui.panels.GameHeaderPanel;
+import client.gui.panels.NotificationPanel;
+import packets.client.ingame.PassRoundPacket;
+import packets.client.ingame.PlayCardsPacket;
+import packets.client.pregame.LeaveGamePacket;
+import packets.client.pregame.StartGamePacket;
+import shared.Card;
+import shared.CardsOnTable;
+import shared.Deck;
+import shared.GameRules;
 
 public class GameTableScreen extends GameScreen {
     private Client     client;
@@ -51,10 +57,10 @@ public class GameTableScreen extends GameScreen {
     private final ArrayList<ImageIcon> largeImages = new ArrayList<>();
     private final ArrayList<ImageIcon> smallImages = new ArrayList<>();
 
-    private JPanel mainPanel;       //Hauptpanel
-    private JPanel playerHandPanel; //Panel der eigenen Hand ("issue: Es können nur die eigenen Karten gesehen werden")
+    private JPanel          mainPanel;
+    private JPanel          playerHandPanel;
     private GameHeaderPanel gameHeaderPanel;
-    private JPanel cardsPanel;
+    private CardsPanel      cardsPanel;
     private final ButtonsPanel buttonsPanel = new ButtonsPanel();
 
     public GameTableScreen(NavigationController controller, Client client, int playerCount) {
@@ -249,7 +255,7 @@ public class GameTableScreen extends GameScreen {
         for(int cardId : playerHand.getCards())
         {
             Card card = Deck.getCard(cardId);
-            CardButton cardButton = new CardButton();
+            CardButton cardButton = new CardButton(smallImages.get(cardId), largeImages.get(cardId));
 
             cardButton.addMouseListener(new MouseAdapter()
             {
