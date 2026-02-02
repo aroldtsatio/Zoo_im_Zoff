@@ -17,6 +17,7 @@ import client.game.PlayerHand;
 import client.gui.NavigationController;
 import client.gui.ScreenID;
 import client.gui.UIConfig;
+import client.gui.CardLabel;
 import client.gui.panels.ButtonsPanel;
 import client.gui.panels.NotificationPanel;
 
@@ -136,7 +137,7 @@ public class GameTableScreen extends GameScreen {
         mainPanel = new JPanel();
         mainPanel.setBackground(Color.LIGHT_GRAY);
         mainPanel.setPreferredSize(new Dimension(1200, 500));
-        mainPanel.add(new JLabel(smallImages.get(13)));
+        mainPanel.add(new CardLabel(smallImages.get(13), largeImages.get(13)));
         mainPanel.setBorder(new EmptyBorder(25, 0, 0, 0));
         add(mainPanel, BorderLayout.CENTER);
     }
