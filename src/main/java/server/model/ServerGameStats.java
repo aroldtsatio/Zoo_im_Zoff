@@ -1,12 +1,12 @@
 package server.model;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
 public class ServerGameStats {
-    private int points = 0;
 
-    private Map<String, Integer> playerPoints = new HashMap<>();
+    private final Map<String, Integer> playerPoints = new HashMap<>();
 
     public void addPlayer(String playerName) {
         playerPoints.put(playerName, 0);
@@ -23,4 +23,7 @@ public class ServerGameStats {
         return playerPoints.getOrDefault(playerName, 0);
     }
 
+    public Map<String, Integer> getAllPoints() {
+        return Collections.unmodifiableMap(playerPoints);
+    }
 }
