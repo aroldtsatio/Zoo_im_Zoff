@@ -1,15 +1,13 @@
 package server.handle;
 
+import java.util.Map;
+
 import packets.Packet;
 import packets.client.ingame.PassRoundPacket;
 import packets.client.ingame.PlayCardsPacket;
-import packets.client.pregame.LeaveGamePacket;
 import server.model.ServerGameSession;
 import server.model.ServerPlayer;
 import shared.CardsOnTable;
-import shared.Deck;
-import packets.server.ingame.TrickPacket;
-
 
 public class InGameHandler {
     private final ServerGameSession gameSession;
@@ -20,14 +18,15 @@ public class InGameHandler {
 
     public void handlePacketFromPlayer(Packet packet, ServerPlayer player){
         int playerId = player.getClientId();
+
         if (packet instanceof PlayCardsPacket playCardsPacket){
 
             CardsOnTable cardsOnTable = new CardsOnTable();
             cardsOnTable.set(
-                playCardsPacket.cardId,
-                playCardsPacket.numCards,
-                playCardsPacket.numChameleons,
-                playCardsPacket.numMosquitos
+                    playCardsPacket.cardId,
+                    playCardsPacket.numCards,
+                    playCardsPacket.numChameleons,
+                    playCardsPacket.numMosquitos
             );
 
             System.out.println("Player " + player.getName() + " played: " + cardsOnTable);
@@ -45,36 +44,38 @@ public class InGameHandler {
 
                 this.broadcastPlayCardsPacket(cardsOnTable);
                 this.broadcastCurrentTurn();
-            } 
-        }else if(packet instanceof PassRoundPacket){            
+            }
+        }
+        else if(packet instanceof PassRoundPacket){
             if(gameSession.getCurrentPlayerId() != playerId){
                 System.out.println("Player " + player.getName() + " tried to play not on his turn");
-            }else if (!gameSession.canPassTurn(playerId)) {
+            }
+            else if (!gameSession.canPassTurn(playerId)) {
                 System.out.println("Invalid move from player " + player.getName());
                 player.invalidMove();
-            } else {
+            }
+            else {
                 System.out.println("Player " + player.getName() + " passed his turn");
 
                 this.gameSession.playerPassedTurn();
-
                 this.broadcastPassTurnPacket();
 
                 if(this.gameSession.startedNewStack()){
+                    this.gameSession.finishTrickAndGetPoints();
 
-                    int points = this.gameSession.finishTrickAndGetPoints();
+                    String winnerName = this.gameSession.getLastPlayedPlayerName();
+                    Map<String, Integer> scores = this.gameSession.getAllPoints();
 
                     this.gameSession.getPlayersInSession().forEach(p -> {
-                        p.notifyTrickPoints(points);
+                        p.notifyTrickPoints(winnerName, scores);
                     });
 
                     this.broadcastNewStackPacket(this.gameSession.getCurrentPlayerId());
                 }
 
-
                 this.broadcastCurrentTurn();
-            }         
+            }
         }
-
     }
 
     public void broadcastPlayCardsPacket(CardsOnTable cardsOnTable){
