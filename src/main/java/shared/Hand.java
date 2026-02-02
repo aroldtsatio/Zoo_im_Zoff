@@ -30,10 +30,10 @@ public class Hand {
             this.hand.remove(cards.getCard().getId());
         }
         for(int i = 0; i < cards.getNumMosquitos(); i++){
-            this.hand.remove(Deck.MUECKE);
+            this.hand.remove(Integer.valueOf(Deck.MUECKE)); // Integer.valueOf to delete the value and not the index
         }
         if (cards.getNumChameleons() == 1){ // because there is one Chameleon
-            this.hand.remove(Deck.CHAMAELEON);
+            this.hand.remove(Integer.valueOf(Deck.CHAMAELEON));
         }
         
    }
