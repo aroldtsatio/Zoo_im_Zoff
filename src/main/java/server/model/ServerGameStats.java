@@ -1,15 +1,29 @@
 package server.model;
 
+import shared.Deck;
+
+import java.sql.Array;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.List;
+import java.util.ArrayList;
 
 public class ServerGameStats {
 
+    private final Map<String, List<Integer>> wonCards = new HashMap<>(); //für Löwe/Igel Auswertung bei Teamregeln
     private final Map<String, Integer> playerPoints = new HashMap<>();
 
     public void addPlayer(String playerName) {
-        playerPoints.put(playerName, 0);
+        wonCards.putIfAbsent(playerName, new ArrayList<>()); //putIfAbsent als fix?, bei put Fehler
+        playerPoints.putIfAbsent(playerName, 0);
+    }
+
+    public void addWonCards(String playerName, List<Integer> cardIds) {
+        if (!wonCards.containsKey(playerName)) {
+            addPlayer(playerName);
+        }
+        wonCards.get(playerName).addAll(cardIds);
     }
 
     public void addPoints(String playerName, int points) {
@@ -17,6 +31,42 @@ public class ServerGameStats {
                 playerName,
                 playerPoints.getOrDefault(playerName, 0) + points
         );
+    }
+
+    public int calculateFinalRoundScore(String playerName, List<Integer> handCards) {
+        List<Integer> stack = wonCards.getOrDefault(playerName, new ArrayList<>());
+
+        int calculatedPoints = playerPoints.getOrDefault(playerName, 0);
+        int lionCount = 0;
+        boolean hasHedgehog = false;
+
+        for (int cardId : stack) {
+            if (cardId == Deck.LOEWE) lionCount ++;
+            if (cardId == Deck.IGEL) hasHedgehog = true;
+        }
+
+        // >= 2 Löwen im Tierstapel TeamRegel
+        if (lionCount >= 2) {
+            calculatedPoints += lionCount;
+        }
+
+        // kein Igel im Tierstapel Teamregel
+        if (!hasHedgehog) {
+            calculatedPoints -= 1;
+        }
+
+        // Löwen auf Hand Teamregel
+        if (handCards != null && !handCards.isEmpty()) {
+            for (int cardId : handCards) {
+                if (cardId == Deck.LOEWE) {
+                    calculatedPoints -= 1;
+                }
+            }
+        }
+
+        playerPoints.put(playerName, calculatedPoints);
+
+        return calculatedPoints;
     }
 
     public int getPoints(String playerName) {
