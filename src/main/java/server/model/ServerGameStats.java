@@ -76,4 +76,12 @@ public class ServerGameStats {
     public Map<String, Integer> getAllPoints() {
         return Collections.unmodifiableMap(playerPoints);
     }
+
+    public void prepareNextRound() {
+        for (List<Integer> stack: wonCards.values()) {
+            stack.clear();
+        }
+
+        playerPoints.replaceAll((n, v) -> 0);
+    }
 }

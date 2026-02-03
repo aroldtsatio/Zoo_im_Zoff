@@ -32,6 +32,10 @@ public class ServerGameSession {
     private final int size;
     private ServerGameStats gameStats;
     private int activePlayerCount = 0;
+    private boolean isExchangePhase = false;
+    private Map<Integer, Boolean> playersWhoExchanged = new ConcurrentHashMap<>();
+    private int roundNumber = 0;
+    private List<Integer> finishingOrder = new ArrayList<>();
 
     public ServerGameSession(ServerPlayer admin, String lobbyName, int lobbySize){
         this.admin = admin;
@@ -85,9 +89,15 @@ public class ServerGameSession {
     }
 
     public void startGame(){
-        gameHandler = new InGameHandler(this);
-        this.activePlayerCount = getPlayersCount(); //Spieler mit Karten in Hand von 0 auf Anzahl Spieler setzen, die im Game sind
+        gameHandler = new InGameHandler(this); //this.?
 
+        this.roundNumber = 1;
+        this.finishingOrder.clear();
+
+        this.gameStats = new ServerGameStats();
+        this.playersInSession.values().forEach(p -> this.gameStats.addPlayer(p.getName()));
+
+        this.activePlayerCount = getPlayersCount(); //Spieler mit Karten in Hand von 0 auf Anzahl Spieler setzen, die im Game sind
         ArrayList<ArrayList<Integer>> cardsInHands = Deck.dealCards(getPlayersCount());
         int i = 0;
         for(int playerId : playersInSession.keySet()){
@@ -104,12 +114,38 @@ public class ServerGameSession {
         this.currentPlayer = this.playersInSession.get(this.currentPlayerId);
 
         this.gameStarted = true;
-
-        this.gameStats = new ServerGameStats();
-        this.playersInSession.values().forEach(p -> this.gameStats.addPlayer(p.getName()));
-
         this.lastPlayedPlayerId = -1;
         this.currentCardsOnTable.clear();
+
+        System.out.println("Round 1");
+    }
+
+    public void startNextRound(){
+        this.roundNumber++;
+        System.out.println("Round " + (this.roundNumber));
+
+        this.gameStats.prepareNextRound();
+
+        this.currentCardsOnTable.clear();
+        this.cardsInCurrentTrick.clear();
+        this.lastPlayedPlayerId = -1;
+
+        this.activePlayerCount = getPlayersCount();
+
+        ArrayList<ArrayList<Integer>> cardsInHands = Deck.dealCards(getPlayersCount());
+        int i = 0;
+        for(int playerId : playerIds){
+            playerHands.put(playerId, new Hand(cardsInHands.get(i)));
+            i++;
+        }
+
+        //Startspieler, jetzt erstmal Gewinner
+        this.currentPlayerId = finishingOrder.get(0);
+
+        this.currentPlayerIndex = playerIds.indexOf(this.currentPlayerId);
+        this.currentPlayer = playersInSession.get(this.currentPlayerId);
+
+        startExchangePhase();
     }
 
     public InGameHandler getInGameHandler(){
@@ -129,6 +165,11 @@ public class ServerGameSession {
     }
 
     public boolean canPlayCards(int playerId, CardsOnTable cards){
+        //bei Tausch, dürfen keine karten momentan gespielt werden
+        if (this.isExchangePhase){
+            return false;
+        }
+
         return playerHands.get(playerId).containsCards(cards)
                 && GameRules.canPlayCard(currentCardsOnTable, cards);
     }
@@ -184,10 +225,16 @@ public class ServerGameSession {
 
         if (playerHands.get(playerId).getCards().isEmpty()) {
             System.out.println("Player " + playerId + " has finished!");
+            this.finishingOrder.add(playerId);
+
             ServerPlayer player = playersInSession.get(playerId);
 
-            int finalPoints = gameStats.calculateFinalRoundScore(player.getName(), null); //Berechnung am Ende, null (keine Handkarten), also keine Minuspunkte)
-            System.out.println("Final Score for " + player.getName() + ": " +finalPoints);
+            if (this.roundNumber > 1) {
+                int finalPoints = gameStats.calculateFinalRoundScore(player.getName(), null); //Berechnung am Ende, null (keine Handkarten), also keine Minuspunkte)
+                System.out.println("Final Score for " + player.getName() + ": " +finalPoints);
+            } else {
+                System.out.println("Round 1:  Only position");
+            }
 
             this.activePlayerCount--;
 
@@ -251,9 +298,24 @@ public class ServerGameSession {
             if (!hand.getCards().isEmpty()) {
                 int loserId = entry.getKey();
                 ServerPlayer loser = playersInSession.get(loserId);
-                int points = gameStats.calculateFinalRoundScore(loser.getName(), hand.getCards());
-                System.out.println("Loser is " + loser.getName() + " with Score:" + points);
+
+                this.finishingOrder.add(loserId);
+
+                if (this.roundNumber > 1) {
+                    int points = gameStats.calculateFinalRoundScore(loser.getName(), hand.getCards());
+                    System.out.println("Loser is " + loser.getName() + " with Score:" + points);
+                } else {
+                    System.out.println("Round 1 ended. " + loser.getName() + " is the loser");
+                }
             }
         }
+
+        startNextRound();
+    }
+
+    public void startExchangePhase() { //start von Tauschphase, nach Austeilen ausrufen
+        this.isExchangePhase = true;
+        this.playersWhoExchanged.clear(); //falls wir neue Runde starten können, kann hier gecleart werden.
+        System.out.println("Starting exchange phase");
     }
 }
