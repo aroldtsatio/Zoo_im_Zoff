@@ -318,4 +318,44 @@ public class ServerGameSession {
         this.playersWhoExchanged.clear(); //falls wir neue Runde starten können, kann hier gecleart werden.
         System.out.println("Starting exchange phase");
     }
+
+    public void endExchangePhase() {
+        this.isExchangePhase = false;
+        this.finishingOrder.clear();
+        System.out.println("Ending exchange phase");
+    }
+
+    public boolean performCardExchange(int senderId, ArrayList<Integer> cardIds) {
+        if (!isExchangePhase) return false;
+        if (playersWhoExchanged.containsKey(senderId)) return false; //bereits getauscht
+        if (cardIds == null || cardIds.size() != 2) return false; //zwei tauschen
+
+        int partnerId = getPartnerIdBasedOnRank(senderId);
+        if (partnerId == -1) return false;
+
+        if (!isSenderAllowedToGive(senderId)) return false;
+
+        cardExchange(senderId, partnerId, cardIds);
+        playersWhoExchanged.put(senderId, true);
+
+        int neededExchanges = getPlayersCount() / 2;
+        if (playersWhoExchanged.size() >= neededExchanges) {
+            endExchangePhase();
+        }
+
+        return true;
+    }
+
+    public int getPartnerIdBasedOnRank(int senderId) {
+        int rankIndex = finishingOrder.indexOf(senderId);
+        if (rankIndex == -1) return -1;
+
+        int partnerIndex = (getPlayersCount() - 1) - rankIndex;
+
+        return finishingOrder.get(partnerIndex);
+    }
+
+    private boolean isSenderAllowedToGive(int senderId) {return true;} //platzhalter erst
+
+    private void cardExchange(int senderId, int partnerId, ArrayList<Integer> cardIds) {}
 }
