@@ -21,6 +21,11 @@ public class Hand {
         return names;
     }
 
+    public void addCards(ArrayList<Integer> newCards){
+        this.hand.addAll(newCards);
+        Collections.sort(hand);
+    }
+
     public void removeCard(int cardId){
         hand.remove(cardId);
     }
