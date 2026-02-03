@@ -355,7 +355,27 @@ public class ServerGameSession {
         return finishingOrder.get(partnerIndex);
     }
 
-    private boolean isSenderAllowedToGive(int senderId) {return true;} //platzhalter erst
+    private boolean isSenderAllowedToGive(int senderId) {
+        int rankIndex = finishingOrder.indexOf(senderId);
+        if  (rankIndex == -1) return false;
 
-    private void cardExchange(int senderId, int partnerId, ArrayList<Integer> cardIds) {}
+        return rankIndex >= (getPlayersCount() / 2); //Der Kleine des Teams daf nur sende. Sein Index also gleich/größer als die Hälfte
+    }
+
+    private void cardExchange(int fromPlayerId, int toPlayerId, ArrayList<Integer> cardIds) {
+        Hand senderHand = playerHands.get(fromPlayerId);
+        Hand receiverHand = playerHands.get(toPlayerId);
+
+        if (senderHand != null && receiverHand != null) {
+            for (int cardId : cardIds) {
+                senderHand.removeCard(cardId);
+            }
+            receiverHand.addCards(cardIds);
+            System.out.println("Card exchanged from " + fromPlayerId + " to " + toPlayerId);
+        }
+    }
+
+    public int getPartnerOf(int playerId) {
+        return getPartnerIdBasedOnRank(playerId);
+    }
 }
