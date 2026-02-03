@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
+import java.util.List;
 
 import server.handle.InGameHandler;
 import shared.CardsOnTable;
@@ -17,6 +18,7 @@ public class ServerGameSession {
     private Map<Integer, ServerPlayer> playersInSession = new ConcurrentHashMap<>();
     private Map<Integer, Hand> playerHands = new ConcurrentHashMap<>();
     private ArrayList<Integer> playerIds = new ArrayList<>();
+    private List<Integer> cardsInCurrentTrick = new ArrayList<>();
 
     private boolean gameStarted = false;
     private int currentPlayerId;
@@ -29,6 +31,7 @@ public class ServerGameSession {
     private final String name;
     private final int size;
     private ServerGameStats gameStats;
+    private int activePlayerCount = 0;
 
     public ServerGameSession(ServerPlayer admin, String lobbyName, int lobbySize){
         this.admin = admin;
@@ -83,6 +86,7 @@ public class ServerGameSession {
 
     public void startGame(){
         gameHandler = new InGameHandler(this);
+        this.activePlayerCount = getPlayersCount(); //Spieler mit Karten in Hand von 0 auf Anzahl Spieler setzen, die im Game sind
 
         ArrayList<ArrayList<Integer>> cardsInHands = Deck.dealCards(getPlayersCount());
         int i = 0;
@@ -136,6 +140,13 @@ public class ServerGameSession {
     private void playCards(CardsOnTable cards){
         this.currentCardsOnTable.set(cards);
 
+        int cardId = cards.getCard().getId();
+        int count = cards.getTotalCards();
+
+        for (int i = 0; i < count; i++) {
+            this.cardsInCurrentTrick.add(cardId);
+        }
+
         for(int i = 0; i < cards.getNumCards(); i++){
             this.playerHands.get(currentPlayerId).removeCard(cards.getCard().getId());
         }
@@ -160,8 +171,30 @@ public class ServerGameSession {
         }
     }
 
+    /*
     public void playerPlayedCards(int playerId, CardsOnTable cardsOnTable){
         this.playCards(cardsOnTable);
+        this.lastPlayedPlayerId = playerId;
+        this.nextPlayer();
+    }
+    */
+
+    public void playerPlayedCards(int playerId, CardsOnTable cardsOnTable){
+        this.playCards(cardsOnTable);
+
+        if (playerHands.get(playerId).getCards().isEmpty()) {
+            System.out.println("Player " + playerId + " has finished!");
+            ServerPlayer player = playersInSession.get(playerId);
+
+            int finalPoints = gameStats.calculateFinalRoundScore(player.getName(), null); //Berechnung am Ende, null (keine Handkarten), also keine Minuspunkte)
+            System.out.println("Final Score for " + player.getName() + ": " +finalPoints);
+
+            this.activePlayerCount--;
+
+            if (this.activePlayerCount <= 1) {
+                finishRoundForLoser();
+            }
+        }
         this.lastPlayedPlayerId = playerId;
         this.nextPlayer();
     }
@@ -194,6 +227,8 @@ public class ServerGameSession {
 
         String winnerName = winner.getName();
         gameStats.addPoints(winnerName, 1);
+        gameStats.addWonCards(winnerName, new ArrayList<>(cardsInCurrentTrick));
+        cardsInCurrentTrick.clear();
 
         return gameStats.getPoints(winnerName);
     }
@@ -205,5 +240,20 @@ public class ServerGameSession {
     public String getLastPlayedPlayerName() {
         ServerPlayer winner = playersInSession.get(lastPlayedPlayerId);
         return winner != null ? winner.getName() : null;
+    }
+
+    public void finishRoundForLoser() {
+        System.out.println("Last Player left");
+
+        //Der Spieler, der noch Karten hat, damit ihm für jeden Löwen punkt abgezogen wird (Teamregel)
+        for (Map.Entry<Integer, Hand> entry : playerHands.entrySet()) {
+            Hand hand = entry.getValue();
+            if (!hand.getCards().isEmpty()) {
+                int loserId = entry.getKey();
+                ServerPlayer loser = playersInSession.get(loserId);
+                int points = gameStats.calculateFinalRoundScore(loser.getName(), hand.getCards());
+                System.out.println("Loser is " + loser.getName() + " with Score:" + points);
+            }
+        }
     }
 }
