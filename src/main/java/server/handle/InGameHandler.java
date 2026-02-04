@@ -3,6 +3,7 @@ package server.handle;
 import java.util.Map;
 
 import packets.Packet;
+import packets.client.ingame.ExchangeCardsPacket;
 import packets.client.ingame.PassRoundPacket;
 import packets.client.ingame.PlayCardsPacket;
 import server.model.ServerGameSession;
@@ -46,21 +47,19 @@ public class InGameHandler {
                 this.broadcastCurrentTurn();
             }
         }
-        else if(packet instanceof PassRoundPacket){
-            if(gameSession.getCurrentPlayerId() != playerId){
+        else if(packet instanceof PassRoundPacket) {
+            if (gameSession.getCurrentPlayerId() != playerId) {
                 System.out.println("Player " + player.getName() + " tried to play not on his turn");
-            }
-            else if (!gameSession.canPassTurn(playerId)) {
+            } else if (!gameSession.canPassTurn(playerId)) {
                 System.out.println("Invalid move from player " + player.getName());
                 player.invalidMove();
-            }
-            else {
+            } else {
                 System.out.println("Player " + player.getName() + " passed his turn");
 
                 this.gameSession.playerPassedTurn();
                 this.broadcastPassTurnPacket();
 
-                if(this.gameSession.startedNewStack()){
+                if (this.gameSession.startedNewStack()) {
                     this.gameSession.finishTrickAndGetPoints();
 
                     String winnerName = this.gameSession.getLastPlayedPlayerName();
@@ -76,7 +75,31 @@ public class InGameHandler {
                 this.broadcastCurrentTurn();
             }
         }
+        else if (packet instanceof ExchangeCardsPacket exchangeCardsPacket){
+            System.out.println("Player " + player.getName() + " wants to exchange cards.");
+            boolean success = gameSession.performCardExchange(playerId, exchangeCardsPacket.cardIds);
+
+            if(!success){
+                System.out.println("Player " + player.getName() + " tried to exchange cards failed");
+                player.invalidMove(); //kann man hier invalidMove() nutzen? vergleiche mit instanceof PassRoundPacket
+            }
+            else {
+                System.out.println("Player " + player.getName() + " exchanged ");
+                player.notifyHandUpdate(gameSession.getPlayerHands().get(playerId));
+
+                if (!gameSession.isExchangePhase() && gameSession.getRoundNumber() > 1) { //geht Spiel weiter? prüfen
+                    this.broadcastGameContinue();
+                }
+            }
+        }
     }
+
+    public void broadcastGameContinue() {
+        String startingPlayerName = this.gameSession.getCurrentPlayerName();
+        this.gameSession.getPlayersInSession().forEach(player -> {
+            player.notifyCurrentTurn(startingPlayerName); //notifyCurrentTurn wird auch bei PreGameHandler genutzt, bei broadcastGameStart
+        });
+        }
 
     public void broadcastPlayCardsPacket(CardsOnTable cardsOnTable){
         this.gameSession.getPlayersInSession().forEach(player -> {
