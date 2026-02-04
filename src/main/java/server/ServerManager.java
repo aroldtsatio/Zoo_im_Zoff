@@ -50,10 +50,9 @@ public final class ServerManager {
         ServerPlayer player = players.remove(playerName);
 
         if (player != null && player.getGameSession() != null) {
-            player.getGameSession().removePlayer(player);
+            PreGameHandler.handlePlayerLeaving(player);
         }
 
-        PreGameHandler.handlePlayerLeaving(player);
     }
 
     public static int getClientCount(){
