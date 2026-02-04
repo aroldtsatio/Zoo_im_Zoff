@@ -24,6 +24,8 @@ import server.networking.Client;
 import shared.CardsOnTable;
 import shared.Hand;
 import shared.LobbyData;
+import packets.server.ingame.StartExchangePacket;
+import packets.server.ingame.UpdateHandPacket;
 
 public class ServerPlayer {
     private final Client client;
@@ -153,4 +155,14 @@ public class ServerPlayer {
     public void notifyTrickPoints(String winnerName, Map<String, Integer> scores){
         this.client.send(new packets.server.ingame.TrickPacket(winnerName, scores));
     }
+
+    public void notifyExchangeStart(String partnerName, boolean amISender) {
+        this.client.send(new packets.server.ingame.StartExchangePacket(partnerName, amISender));
+    }
+
+    public void notifyHandUpdate(Hand hand){
+        this.client.send(new packets.server.ingame.UpdateHandPacket(hand.getCards()));
+    }
+
+
 }

@@ -378,4 +378,12 @@ public class ServerGameSession {
     public int getPartnerOf(int playerId) {
         return getPartnerIdBasedOnRank(playerId);
     }
+
+    public boolean isExchangePhase() {
+        return this.isExchangePhase;
+    }
+
+    public int getRoundNumber() {
+        return this.roundNumber;
+    }
 }
