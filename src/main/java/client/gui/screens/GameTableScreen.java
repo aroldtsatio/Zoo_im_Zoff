@@ -48,6 +48,8 @@ public class GameTableScreen extends GameScreen {
     private final ArrayList<JButton> selectedCardsButtons = new ArrayList<>();
     private final ArrayList<ImageIcon> cardImages = new ArrayList<>();
     private int totalPoints = 0;
+    private boolean exchangeMode = false;
+
 
     private JPanel mainPanel;       //Hauptpanel
     private JPanel playerHandPanel; //Panel der eigenen Hand ("issue: Es können nur die eigenen Karten gesehen werden")
@@ -315,6 +317,10 @@ public class GameTableScreen extends GameScreen {
     }
 
     private void selectCard(JButton cardButton, Card card){
+        if (exchangeMode && !selectedCards.isEmpty()) {
+            NotificationPanel.showMessage(this, "You can only exchange one card.");
+            return;
+        }
         if (!this.selectedCards.isEmpty()){
             this.selectedCardsButtons.add(cardButton);
             if (this.selectedCards.getCardId() == card.getId()) {
@@ -524,6 +530,7 @@ public class GameTableScreen extends GameScreen {
                     this,
                     "Exchange phase started. Choose cards to send to " + partnerName
             );
+            exchangeMode = true;
             buttonsPanel.showExchangeButton();
             buttonsPanel.disablePlayCardsButton();
             buttonsPanel.disablePassButton();
@@ -537,6 +544,9 @@ public class GameTableScreen extends GameScreen {
     }
 
     public void onUpdateHand(ArrayList<Integer> cards) {
+        exchangeMode = false;
+        buttonsPanel.hideExchangeButton();
+
         this.playerHand = new PlayerHand(cards);
 
         createCards();
@@ -552,6 +562,12 @@ public class GameTableScreen extends GameScreen {
 
 
     private void sendExchangeCards() {
+
+        if (selectedCards.isEmpty()) {
+            NotificationPanel.showMessage(this, "Please select card to exchange.");
+            return;
+        }
+
         ArrayList<Integer> cardIds = new ArrayList<>();
 
         int cardId = selectedCards.getCardId();
@@ -560,6 +576,7 @@ public class GameTableScreen extends GameScreen {
         for (int i = 0; i < amount; i++) {
             cardIds.add(cardId);
         }
+        cardIds.add(selectedCards.getCardId());
 
         client.sendObject(new ExchangeCardsPacket(cardIds));
 
