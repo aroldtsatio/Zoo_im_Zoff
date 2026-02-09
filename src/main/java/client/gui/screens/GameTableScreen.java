@@ -524,7 +524,9 @@ public class GameTableScreen extends GameScreen {
                     this,
                     "Exchange phase started. Choose cards to send to " + partnerName
             );
-            // später Button „Exchange“ aktivieren
+            buttonsPanel.showExchangeButton();
+            buttonsPanel.disablePlayCardsButton();
+            buttonsPanel.disablePassButton();
         } else {
             NotificationPanel.showMessage(
                     this,
