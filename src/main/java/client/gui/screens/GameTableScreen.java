@@ -531,6 +531,17 @@ public class GameTableScreen extends GameScreen {
         }
     }
 
+    public void onUpdateHand(ArrayList<Integer> cards) {
+        this.playerHand = new PlayerHand(cards);
+
+        createCards();
+
+        updateCards();
+
+        NotificationPanel.showMessage(this, "Hand updated.");
+    }
+
+
 
 
 }

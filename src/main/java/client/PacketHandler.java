@@ -9,13 +9,7 @@ import packets.server.connection.ConfirmConnectionPacket;
 import packets.server.connection.ConfirmLoggingPacket;
 import packets.server.connection.ConnectPlayerPacket;
 import packets.server.connection.ConnectionErrorPacket;
-import packets.server.ingame.CardPlayedPacket;
-import packets.server.ingame.CurrentPlayerPacket;
-import packets.server.ingame.InitialHandPacket;
-import packets.server.ingame.InvalidCardPacket;
-import packets.server.ingame.StartedNewStackPacket;
-import packets.server.ingame.TrickPacket;
-import packets.server.ingame.TurnPassedPacket;
+import packets.server.ingame.*;
 import packets.server.pregame.JoinedLobbyPacket;
 import packets.server.pregame.ActiveLobbiesPacket;
 import packets.server.pregame.InvalidLobbyPacket;
@@ -25,7 +19,7 @@ import packets.server.pregame.PlayerJoinedLobbyPacket;
 import packets.server.pregame.PlayerLeftLobbyPacket;
 import packets.server.pregame.PlayersInLobbyPacket;
 import shared.CardsOnTable;
-import packets.server.ingame.StartExchangePacket;
+
 
 
 
@@ -117,6 +111,12 @@ public class PacketHandler
                 gameTable.onStartExchange(p.partnerName, p.amISender);
             }
         }
+        else if (packet instanceof UpdateHandPacket p) {
+            if (gameTable != null) {
+                gameTable.onUpdateHand(p.cards);
+            }
+        }
+
         else if(packet instanceof CurrentPlayerPacket current){
             System.out.println("It's now " + current.name + "'s turn.");
             gameTable.setActivePlayer(current.name);
