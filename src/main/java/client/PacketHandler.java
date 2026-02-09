@@ -25,6 +25,8 @@ import packets.server.pregame.PlayerJoinedLobbyPacket;
 import packets.server.pregame.PlayerLeftLobbyPacket;
 import packets.server.pregame.PlayersInLobbyPacket;
 import shared.CardsOnTable;
+import packets.server.ingame.StartExchangePacket;
+
 
 
 public class PacketHandler
@@ -109,6 +111,11 @@ public class PacketHandler
         }
         else if(packet instanceof InitialHandPacket initialHandPacket){
             gameTable.initCards(initialHandPacket.cards);
+        }
+        else if (packet instanceof StartExchangePacket p) {
+            if (gameTable !=null) {
+                gameTable.onStartExchange(p.partnerName, p.amISender);
+            }
         }
         else if(packet instanceof CurrentPlayerPacket current){
             System.out.println("It's now " + current.name + "'s turn.");

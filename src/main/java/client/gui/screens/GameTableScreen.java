@@ -512,5 +512,25 @@ public class GameTableScreen extends GameScreen {
         this.gameHeaderPanel.updateTeamScores(scores);
     }
 
+    public void onStartExchange(String partnerName, boolean amISender) {
+        this.partnerName = partnerName;
+        this.gameHeaderPanel.updatePartner(partnerName);
+
+        if (amISender) {
+            NotificationPanel.showMessage(
+                    this,
+                    "Exchange phase started. Choose cards to send to " + partnerName
+            );
+            // später Button „Exchange“ aktivieren
+        } else {
+            NotificationPanel.showMessage(
+                    this,
+                    "Waiting for partner " + partnerName + " to exchange cards..."
+            );
+            setIsActive(false);
+        }
+    }
+
+
 
 }
