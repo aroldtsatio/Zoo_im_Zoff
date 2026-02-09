@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import packets.client.ingame.ExchangeCardsPacket;
 import packets.client.ingame.PassRoundPacket;
 import packets.client.ingame.PlayCardsPacket;
 import packets.client.pregame.LeaveGamePacket;
@@ -159,6 +160,8 @@ public class GameTableScreen extends GameScreen {
         buttonsPanel.createPassButton(e -> this.passTurn());
         buttonsPanel.createPlayCardsButton(e -> this.playCards());
         buttonsPanel.createLeaveButton(e -> this.leaveGame());
+        buttonsPanel.createExchangeButton(e -> sendExchangeCards());
+
     }
 
     private void startGame(){
@@ -544,6 +547,25 @@ public class GameTableScreen extends GameScreen {
     public void onGameMessage(String message, boolean isError) {
         NotificationPanel.showMessage(this, message);
     }
+
+
+    private void sendExchangeCards() {
+        ArrayList<Integer> cardIds = new ArrayList<>();
+
+        int cardId = selectedCards.getCardId();
+        int amount = selectedCards.getNumCards();
+
+        for (int i = 0; i < amount; i++) {
+            cardIds.add(cardId);
+        }
+
+        client.sendObject(new ExchangeCardsPacket(cardIds));
+
+
+        setIsActive(false);
+        NotificationPanel.showMessage(this, "Cards sent to partner.");
+    }
+
 
 
 
