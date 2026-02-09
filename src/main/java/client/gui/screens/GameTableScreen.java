@@ -508,4 +508,9 @@ public class GameTableScreen extends GameScreen {
         gameHeaderPanel.updateOpponentTeam(playerName, c, partner);
     }
 
+    public void setScores(Map<String, Integer> scores) {
+        this.gameHeaderPanel.updateTeamScores(scores);
+    }
+
+
 }
