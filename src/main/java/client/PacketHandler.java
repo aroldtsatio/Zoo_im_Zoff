@@ -116,7 +116,11 @@ public class PacketHandler
                 gameTable.onUpdateHand(p.cards);
             }
         }
-
+        else if (packet instanceof GameMessagePacket msg) {
+            if (gameTable != null) {
+                gameTable.onGameMessage(msg.message, msg.isError);
+            }
+        }
         else if(packet instanceof CurrentPlayerPacket current){
             System.out.println("It's now " + current.name + "'s turn.");
             gameTable.setActivePlayer(current.name);

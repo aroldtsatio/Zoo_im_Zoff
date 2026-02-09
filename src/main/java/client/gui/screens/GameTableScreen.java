@@ -541,6 +541,11 @@ public class GameTableScreen extends GameScreen {
         NotificationPanel.showMessage(this, "Hand updated.");
     }
 
+    public void onGameMessage(String message, boolean isError) {
+        NotificationPanel.showMessage(this, message);
+    }
+
+
 
 
 
