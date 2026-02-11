@@ -164,7 +164,6 @@ public class ServerGameSession {
         for (int playerId : playerIds) {
             ServerPlayer p = playersInSession.get(playerId);
             int partnerId = getPartnerOf(playerId);
-            this.finishingOrder.clear(); // Neue Runde: neue Platzierungen sammeln
 
             //Nur benachrichtigen, wenn der Spieler kein Solo-Spieler (Einzelmücke) ist //notify hier okay?
             if (partnerId != -1) {
@@ -173,12 +172,9 @@ public class ServerGameSession {
 
                 //Phase 1: Die "Kleinen" (!isBig) sind die Sender (true)
                 p.notifyExchangeStart(partnerName, !isBig);
-
-
-
             }
-
         }
+        this.finishingOrder.clear(); // Neue Runde: neue Platzierungen sammeln
     }
 
     public InGameHandler getInGameHandler(){
