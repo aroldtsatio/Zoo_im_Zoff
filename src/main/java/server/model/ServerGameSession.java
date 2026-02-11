@@ -33,6 +33,7 @@ public class ServerGameSession {
     private ServerGameStats gameStats;
     private int activePlayerCount = 0;
     private boolean isExchangePhase = false;
+    private boolean isSecondExchangePhase = false;
     private Map<Integer, Boolean> playersWhoExchanged = new ConcurrentHashMap<>();
     private int roundNumber = 0;
     private List<Integer> finishingOrder = new ArrayList<>();
@@ -127,11 +128,17 @@ public class ServerGameSession {
         this.roundNumber++;
         System.out.println("Round " + (this.roundNumber));
 
+        if (this.roundNumber > 1) { //bevor finishingOrder gecleart für neue Runde etc.
+            assignTeams();
+        }
+
         this.gameStats.prepareNextRound();
 
         this.currentCardsOnTable.clear();
         this.cardsInCurrentTrick.clear();
         this.lastPlayedPlayerId = -1;
+
+        this.finishingOrder.clear();
 
         this.activePlayerCount = getPlayersCount();
 
@@ -149,6 +156,10 @@ public class ServerGameSession {
         this.currentPlayer = playersInSession.get(this.currentPlayerId);
 
         startExchangePhase();
+
+        //TODO: Spieler informieren, wer Partner ist?
+
+        // notifyExchangeStart aus ServerPlayer
     }
 
     public InGameHandler getInGameHandler(){
