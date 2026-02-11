@@ -341,23 +341,52 @@ public class ServerGameSession {
 
     public boolean performCardExchange(int senderId, ArrayList<Integer> cardIds) {
         if (!isExchangePhase) return false;
-        if (playersWhoExchanged.containsKey(senderId)) return false; //bereits getauscht
-        if (cardIds == null || cardIds.size() != 2) return false; //zwei tauschen
+        if (cardIds == null || cardIds.size() != 2) return false;
 
         int partnerId = getPartnerIdBasedOnRank(senderId);
-        if (partnerId == -1) return false;
+        boolean isBig = isBigInTeam.getOrDefault(senderId, false);
 
-        if (!isSenderAllowedToGive(senderId)) return false;
-
-        cardExchange(senderId, partnerId, cardIds);
-        playersWhoExchanged.put(senderId, true);
-
-        int neededExchanges = getPlayersCount() / 2;
-        if (playersWhoExchanged.size() >= neededExchanges) {
-            endExchangePhase();
+        //Phase1: Nur Kleine senden an Große
+        if (!isSecondExchangePhase && !isBig) {
+            cardExchange(senderId, partnerId, cardIds);
+            playersWhoExchanged.put(senderId, true);
+        }
+        //Phase2: Nur Große senden an Kleine zurück
+        else if (isSecondExchangePhase && isBig) {
+            cardExchange(senderId, partnerId, cardIds);
+            playersWhoExchanged.put(senderId, true);
+        } else {
+            return false;
         }
 
+        checkExchangeProgress();
         return true;
+    }
+
+    private void checkExchangeProgress() {
+        int neededExchanges = getPlayersCount() / 2; //Anzahl der Teams
+
+        if (playersWhoExchanged.size() >= neededExchanges) {
+            if (!isSecondExchangePhase) {
+                //Wechsel von Phase 1 zu Phase 2
+                this.isSecondExchangePhase = true;
+                this.playersWhoExchanged.clear();
+                System.out.println("Phase 1 finished. Big players must now return cards.");
+
+                //benachrichtung an großen in ServerGameSession erstmal drin und die notify Methode
+                for (int playerId : playerIds) {
+                    if (isBigInTeam.getOrDefault(playerId, false)) {
+                        int partnerId = getPartnerIdBasedOnRank(playerId);
+                        String partnerName = playersInSession.get(partnerId).getName();
+                        playersInSession.get(playerId).notifyExchangeStart(partnerName, true);
+                    }
+                }
+            } else {
+                //Phase 2 ist beendet, Spiel kann starten
+                endExchangePhase();
+                this.isSecondExchangePhase = false;
+            }
+        }
     }
 
     public int getPartnerIdBasedOnRank(int senderId) {

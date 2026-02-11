@@ -77,6 +77,7 @@ public class InGameHandler {
         }
         else if (packet instanceof ExchangeCardsPacket exchangeCardsPacket){
             System.out.println("Player " + player.getName() + " wants to exchange cards.");
+            int partnerId = gameSession.getPartnerOf(playerId); //PartnerID vor Tausch
             boolean success = gameSession.performCardExchange(playerId, exchangeCardsPacket.cardIds);
 
             if(!success){
@@ -85,7 +86,14 @@ public class InGameHandler {
             }
             else {
                 System.out.println("Player " + player.getName() + " exchanged ");
-                player.notifyHandUpdate(gameSession.getPlayerHands().get(playerId));
+                player.notifyHandUpdate(gameSession.getPlayerHands().get(playerId)); //1. Dem Sender neue Hand schicken
+
+                ServerPlayer partner = gameSession.getPlayersInSession() //Partner neue Hand schicken (Karten erhalten)
+                        .filter(p -> p.getClientId() == partnerId)
+                        .findFirst().orElse(null);
+                if (partner != null) {
+                    partner.notifyHandUpdate(gameSession.getPlayerHands().get(partnerId));
+                }
 
                 if (!gameSession.isExchangePhase() && gameSession.getRoundNumber() > 1) { //geht Spiel weiter? prüfen
                     this.broadcastGameContinue();
