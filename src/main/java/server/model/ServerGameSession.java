@@ -157,9 +157,20 @@ public class ServerGameSession {
 
         startExchangePhase();
 
-        //TODO: Spieler informieren, wer Partner ist?
+        for (int playerId : playerIds) {
+            ServerPlayer p = playersInSession.get(playerId);
+            int partnerId = getPartnerOf(playerId);
 
-        // notifyExchangeStart aus ServerPlayer
+            //Nur benachrichtigen, wenn der Spieler kein Solo-Spieler (Einzelmücke) ist //notify hier okay?
+            if (partnerId != -1) {
+                String partnerName = playersInSession.get(partnerId).getName();
+                boolean isBig = isBigInTeam.getOrDefault(playerId, false);
+
+                //Phase 1: Die "Kleinen" (!isBig) sind die Sender (true)
+                p.notifyExchangeStart(partnerName, !isBig);
+            }
+
+        }
     }
 
     public InGameHandler getInGameHandler(){
@@ -244,6 +255,13 @@ public class ServerGameSession {
             ServerPlayer player = playersInSession.get(playerId);
 
             if (this.roundNumber > 1) {
+                int partnerId = getPartnerOf(playerId);
+                String team = playerTeams.get(partnerId);
+                boolean isSolo = team != null && team.equals(shared.GameRules.SOLO);
+                String partnerName = (partnerId != -1) ? playersInSession.get(partnerId).getName() : null;
+                //Teampunkte Regel um Zwei Karten zu nehmen und zu teilen (unten auf Seite 6 der Regeln)
+                gameStats.distributePointCards(player.getName(), partnerName, isSolo);
+                //Löwen/Igel regeln etc.
                 int finalPoints = gameStats.calculateFinalRoundScore(player.getName(), null); //Berechnung am Ende, null (keine Handkarten), also keine Minuspunkte)
                 System.out.println("Final Score for " + player.getName() + ": " +finalPoints);
             } else {

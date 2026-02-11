@@ -84,4 +84,8 @@ public class ServerGameStats {
 
         playerPoints.replaceAll((n, v) -> 0);
     }
+
+    public void distributePointCards(String playerName, String partnerName, boolean isSolo) {
+        return;
+    }
 }
