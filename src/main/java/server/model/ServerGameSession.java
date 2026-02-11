@@ -134,6 +134,7 @@ public class ServerGameSession {
 
         this.gameStats.prepareNextRound();
 
+        this.gameStats.setupPointStack();
         this.currentCardsOnTable.clear();
         this.cardsInCurrentTrick.clear();
         this.lastPlayedPlayerId = -1;

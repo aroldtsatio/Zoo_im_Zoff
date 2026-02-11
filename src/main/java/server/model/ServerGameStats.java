@@ -13,6 +13,7 @@ public class ServerGameStats {
 
     private final Map<String, List<Integer>> wonCards = new HashMap<>(); //für Löwe/Igel Auswertung bei Teamregeln
     private final Map<String, Integer> playerPoints = new HashMap<>();
+    private List<Integer> pointStack = new ArrayList<>();
 
     public void addPlayer(String playerName) {
         wonCards.putIfAbsent(playerName, new ArrayList<>()); //putIfAbsent als fix?, bei put Fehler
@@ -84,8 +85,27 @@ public class ServerGameStats {
 
         playerPoints.replaceAll((n, v) -> 0);
     }
+    public void setupPointStack() {
+        pointStack.clear();
+        pointStack.addAll(List.of(5, 5, 4, 4, 3, 3, 2, 2));
+    }
 
     public void distributePointCards(String playerName, String partnerName, boolean isSolo) {
-        return;
+        if (pointStack.size() < 2) return;
+
+        //Nimm die zwei höchsten Karten
+        int starCard = pointStack.remove(0);
+        int noStarCard = pointStack.remove(0);
+
+        //Spieler bekommt immer die Sternchen-Karte
+        addPoints(playerName, starCard);
+
+        if (isSolo) {
+            //Einzelmücke: Zweite Karte zählt immer 4
+            addPoints(playerName, 4);
+        } else if (partnerName != null) {
+            //Partner bekommt die Karte ohne Sternchen
+            addPoints(partnerName, noStarCard);
+        }
     }
 }
