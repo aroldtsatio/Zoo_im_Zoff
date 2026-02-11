@@ -562,28 +562,30 @@ public class GameTableScreen extends GameScreen {
 
 
     private void sendExchangeCards() {
-
-        if (selectedCards.isEmpty()) {
-            NotificationPanel.showMessage(this, "Please select card to exchange.");
+        if (selectedCardsButtons.size() != 2) {
+            NotificationPanel.showMessage(this, "Please select exactly 2 cards to exchange.");
             return;
         }
 
         ArrayList<Integer> cardIds = new ArrayList<>();
-
-        int cardId = selectedCards.getCardId();
-        int amount = selectedCards.getNumCards();
-
-        for (int i = 0; i < amount; i++) {
-            cardIds.add(cardId);
+        for (JButton btn : selectedCardsButtons) {
+            Card card = playerCardsButtons.get(btn);
+            if (card != null) {
+                cardIds.add(card.getId());
+            }
         }
-        cardIds.add(selectedCards.getCardId());
 
         client.sendObject(new ExchangeCardsPacket(cardIds));
 
-
         setIsActive(false);
-        NotificationPanel.showMessage(this, "Cards sent to partner.");
+        buttonsPanel.hideExchangeButton();
+
+        selectedCards.clear();
+        selectedCardsButtons.clear();
+
+        NotificationPanel.showMessage(this, "Cards have been sent to your partner.");
     }
+
 
 
 
