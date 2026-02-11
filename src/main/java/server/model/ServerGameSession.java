@@ -37,6 +37,9 @@ public class ServerGameSession {
     private int roundNumber = 0;
     private List<Integer> finishingOrder = new ArrayList<>();
 
+    private Map<Integer, String> playerTeams = new ConcurrentHashMap<>();
+    private Map<Integer, Boolean> isBigInTeam = new ConcurrentHashMap<>();
+
     public ServerGameSession(ServerPlayer admin, String lobbyName, int lobbySize){
         this.admin = admin;
         this.name = lobbyName;
@@ -347,12 +350,16 @@ public class ServerGameSession {
     }
 
     public int getPartnerIdBasedOnRank(int senderId) {
-        int rankIndex = finishingOrder.indexOf(senderId);
-        if (rankIndex == -1) return -1;
+        String team = playerTeams.get(senderId);
+        if (team == null || team.equals(GameRules.SOLO)) return -1;
 
-        int partnerIndex = (getPlayersCount() - 1) - rankIndex;
-
-        return finishingOrder.get(partnerIndex);
+        //Spieler im gleichen Team
+        for (Map.Entry<Integer, String> entry : playerTeams.entrySet()) {
+            if (entry.getValue().equals(team) && !entry.getKey().equals(senderId)) {
+                return entry.getKey();
+            }
+        }
+        return -1;
     }
 
     private boolean isSenderAllowedToGive(int senderId) {
@@ -385,5 +392,50 @@ public class ServerGameSession {
 
     public int getRoundNumber() {
         return this.roundNumber;
+    }
+
+    public void assignTeams() {
+        int count = getPlayersCount();
+        playerTeams.clear();
+        isBigInTeam.clear();
+
+        if (count == 4) {
+            setTeam(0, 2, GameRules.TEAM_RED);
+            setTeam(1, 3, GameRules.TEAM_YELLOW);
+        }
+        else if (count == 5) {
+            setTeam(0, 3, GameRules.TEAM_RED);
+            setTeam(1, 4, GameRules.TEAM_YELLOW);
+            setSolo(2);
+        }
+        else if (count == 6) {
+            setTeam(0, 3, GameRules.TEAM_RED);
+            setTeam(1, 4, GameRules.TEAM_YELLOW);
+            setTeam(2, 5, GameRules.TEAM_BLUE);
+        }
+        else if (count == 7) {
+            setTeam(0, 4, GameRules.TEAM_RED);
+            setTeam(1, 5, GameRules.TEAM_YELLOW);
+            setTeam(2, 6, GameRules.TEAM_BLUE);
+            setSolo(3);
+        }
+    }
+
+    private void setTeam(int bigRankIdx, int smallRankIdx, String teamName) {
+        int bigId = finishingOrder.get(bigRankIdx);
+        int smallId = finishingOrder.get(smallRankIdx);
+
+        playerTeams.put(bigId, teamName);
+        playerTeams.put(smallId, teamName);
+
+        isBigInTeam.put(bigId, true);  //Der besser Platzierte ist der Grpße
+        isBigInTeam.put(smallId, false); //Der schlechter Platzierte ist der Kleine
+    }
+
+    // Hilfsmethode für Einzelspieler (Einzelmücke)
+    private void setSolo(int rankIdx) {
+        int soloId = finishingOrder.get(rankIdx);
+        playerTeams.put(soloId, GameRules.SOLO);
+        isBigInTeam.put(soloId, true); //anders vllt.?
     }
 }
