@@ -127,6 +127,8 @@ public class ServerGameSession {
     public void startNextRound(){
         this.roundNumber++;
         System.out.println("Round " + (this.roundNumber));
+        int nextStarterId = this.finishingOrder.get(0); // Gewinner der letzten Runde
+
 
         if (this.roundNumber > 1) { //bevor finishingOrder gecleart für neue Runde etc.
             assignTeams();
@@ -139,7 +141,7 @@ public class ServerGameSession {
         this.cardsInCurrentTrick.clear();
         this.lastPlayedPlayerId = -1;
 
-        this.finishingOrder.clear();
+
 
         this.activePlayerCount = getPlayersCount();
 
@@ -151,7 +153,8 @@ public class ServerGameSession {
         }
 
         //Startspieler, jetzt erstmal Gewinner
-        this.currentPlayerId = finishingOrder.get(0);
+        this.currentPlayerId = nextStarterId;
+
 
         this.currentPlayerIndex = playerIds.indexOf(this.currentPlayerId);
         this.currentPlayer = playersInSession.get(this.currentPlayerId);
@@ -161,6 +164,7 @@ public class ServerGameSession {
         for (int playerId : playerIds) {
             ServerPlayer p = playersInSession.get(playerId);
             int partnerId = getPartnerOf(playerId);
+            this.finishingOrder.clear(); // Neue Runde: neue Platzierungen sammeln
 
             //Nur benachrichtigen, wenn der Spieler kein Solo-Spieler (Einzelmücke) ist //notify hier okay?
             if (partnerId != -1) {
@@ -169,6 +173,9 @@ public class ServerGameSession {
 
                 //Phase 1: Die "Kleinen" (!isBig) sind die Sender (true)
                 p.notifyExchangeStart(partnerName, !isBig);
+
+
+
             }
 
         }
@@ -349,12 +356,12 @@ public class ServerGameSession {
     public void startExchangePhase() { //start von Tauschphase, nach Austeilen ausrufen
         this.isExchangePhase = true;
         this.playersWhoExchanged.clear(); //falls wir neue Runde starten können, kann hier gecleart werden.
+        this.isSecondExchangePhase = false;
         System.out.println("Starting exchange phase");
     }
 
     public void endExchangePhase() {
         this.isExchangePhase = false;
-        this.finishingOrder.clear();
         System.out.println("Ending exchange phase");
     }
 
@@ -422,10 +429,8 @@ public class ServerGameSession {
     }
 
     private boolean isSenderAllowedToGive(int senderId) {
-        int rankIndex = finishingOrder.indexOf(senderId);
-        if  (rankIndex == -1) return false;
-
-        return rankIndex >= (getPlayersCount() / 2); //Der Kleine des Teams daf nur sende. Sein Index also gleich/größer als die Hälfte
+        // Nur der "Kleine" darf zuerst senden
+        return Boolean.FALSE.equals(isBigInTeam.get(senderId));
     }
 
     private void cardExchange(int fromPlayerId, int toPlayerId, ArrayList<Integer> cardIds) {
