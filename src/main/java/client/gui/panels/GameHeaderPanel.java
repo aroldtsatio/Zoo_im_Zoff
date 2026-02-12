@@ -89,10 +89,18 @@ public class GameHeaderPanel {
 
     public void updateActivePlayer(String activePlayer) {
         this.activePlayerLabel.setText(activePlayer + "'s turn");
-        // TODO
-        // change the color of the active player maybe to new Color(144, 238, 144)
+        this.activePlayerLabel.setFont(UIConfig.TITLE_FONT);
+        this.activePlayerLabel.setForeground(new Color(20, 120, 20));
         this.refresh();
     }
+
+    public void highlightActivePlayer(String activePlayerName) {
+        for (Map.Entry<String, OpponentCard> e : opponents.entrySet()) {
+            e.getValue().setActive(e.getKey().equals(activePlayerName));
+        }
+        refresh();
+    }
+
 
     public void addPlayer(String playerName, boolean isAdmin) {
         OpponentCard card = new OpponentCard(playerName, isAdmin);

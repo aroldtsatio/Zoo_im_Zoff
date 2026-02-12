@@ -129,6 +129,16 @@ public class OpponentCard extends JPanel {
         updateLabel();
     }
 
+    public void setActive(boolean active) {
+        if (active) {
+            this.setBorder(BorderFactory.createLineBorder(new Color(50, 200, 50), 4));
+        } else {
+            this.setBorder(BorderFactory.createLineBorder(Color.BLACK, 2));
+        }
+        repaint();
+    }
+
+
 
 
 }
