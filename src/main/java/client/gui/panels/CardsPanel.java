@@ -36,7 +36,7 @@ public class CardsPanel extends JLayeredPane
         }
 
         int centerY = 60;
-        int startX  = (getWidth() - (CARD_WIDTH + (count - 1) * spacing));
+        int startX  = (getWidth() - (CARD_WIDTH + (count - 1) * spacing) - spacing / 2);
 
         for (int i = 0; i < count; i++)
         {
