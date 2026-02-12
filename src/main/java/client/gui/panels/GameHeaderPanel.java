@@ -24,17 +24,34 @@ public class GameHeaderPanel {
     private String lobbyId;
     private String adminName;
     private JLabel scoreLabel;
+    private JLabel teamLabel;
+    private JLabel partnerLabel;
+    private JLabel teamScoreLabel;
+
 
     public GameHeaderPanel(JPanel root) {
         this.opponents = new HashMap<>();
 
 
+        this.teamLabel = new JLabel("Team: -");
+        this.teamLabel.setFont(UIConfig.MAIN_FONT);
+        this.teamLabel.setHorizontalAlignment(SwingConstants.CENTER);
 
+        this.partnerLabel = new JLabel("Partner: -");
+        this.partnerLabel.setFont(UIConfig.MAIN_FONT);
+        this.partnerLabel.setHorizontalAlignment(SwingConstants.CENTER);
+
+        this.teamScoreLabel = new JLabel("Teams: -");
+        this.teamScoreLabel.setFont(UIConfig.MAIN_FONT);
+        this.teamScoreLabel.setHorizontalAlignment(SwingConstants.CENTER);
 
         this.gameHeaderPanel = new JPanel();
         this.gameHeaderPanel.setBackground(Color.WHITE);
         this.gameHeaderPanel.setPreferredSize(new Dimension (1200, 100));
-        this.gameHeaderPanel.setLayout(new GridLayout(1,7, 10, 0));
+        this.gameHeaderPanel.setLayout(new GridLayout(1,0, 10, 0));
+        this.gameHeaderPanel.add(this.teamLabel);
+        this.gameHeaderPanel.add(this.partnerLabel);
+        this.gameHeaderPanel.add(this.teamScoreLabel);
 
         this.scoreLabel = new JLabel("Points: 0");
         this.scoreLabel.setFont(UIConfig.MAIN_FONT);
@@ -86,7 +103,11 @@ public class GameHeaderPanel {
     }
 
     public void replacePlayerWithBot(String playerName) {
-        this.opponents.get(playerName).replaceWithBot();
+        OpponentCard card = this.opponents.get(playerName);
+        if (card != null) {
+            card.replaceWithBot();
+            refresh();
+        }
     }
 
     public void onGameStart() {
@@ -99,6 +120,45 @@ public class GameHeaderPanel {
         refresh();
     }
 
+    public void updateMyTeam(String team) {
+        this.teamLabel.setText("Team: " + team);
+        refresh();
+    }
+
+    public void updatePartner(String partnerName) {
+        this.partnerLabel.setText("Partner: " + partnerName);
+        refresh();
+    }
+
+    public void updateTeamScores(Map<String, Integer> scores) {
+        if (scores == null || scores.isEmpty()) {
+            this.teamScoreLabel.setText("Teams: -");
+            refresh();
+            return;
+        }
+
+
+        Integer r = scores.getOrDefault("RED", 0);
+        Integer y = scores.getOrDefault("YELLOW", 0);
+        Integer p = scores.getOrDefault("PURPLE", 0);
+        Integer s = scores.getOrDefault("SOLO", 0);
+
+        String text = "Teams: R=" + r + " | Y=" + y + " | P=" + p;
+        if (s != 0) text += " | S=" + s;
+
+        this.teamScoreLabel.setText(text);
+        refresh();
+    }
+
+    public void updateOpponentTeam(String playerName, Color teamColor, boolean isPartner) {
+        OpponentCard card = this.opponents.get(playerName);
+        if (card == null) return;
+
+        card.setTeamColor(teamColor);
+        card.setPartner(isPartner);
+    
+        refresh();
+    }
     public void updateAllPoints(Map<String, Integer> playerPoints, String myName) {
 
         // update my points label
@@ -114,7 +174,6 @@ public class GameHeaderPanel {
                 card.setPoints(pts);
             }
         });
-
         refresh();
     }
 

@@ -42,4 +42,17 @@ public class UIConfig {
             System.err.println("Could not set Global Font: " + e.getMessage());
         }
     }
+
+    public static Color getTeamColor(String team) {
+        if (team == null) return new Color(173, 216, 230); // fallback: light blue
+
+        return switch (team.toUpperCase()) {
+            case "RED" -> new Color(220, 60, 60);
+            case "YELLOW" -> new Color(240, 220, 60);
+            case "PURPLE" -> new Color(150, 80, 200);
+            case "SOLO" -> new Color(160, 160, 160);
+            default -> new Color(173, 216, 230);
+        };
+    }
+
 }

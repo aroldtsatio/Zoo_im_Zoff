@@ -12,6 +12,8 @@ public final class ButtonsPanel extends JPanel{
     private final JButton passButton = new JButton("Pass");
     private final JButton playCardsButton = new JButton("Play Card(s)");
     private final JButton leaveButton = new JButton("Leave Game");
+    private final JButton exchangeButton = new JButton("Exchange");
+
 
     private final JPanel eastContainer = new JPanel(new FlowLayout(FlowLayout.RIGHT));
 
@@ -43,7 +45,25 @@ public final class ButtonsPanel extends JPanel{
         leaveButton.addActionListener(listener);
         this.add(leaveButton, BorderLayout.WEST);
     }
-    
+
+    public void createExchangeButton(ActionListener listener) {
+        exchangeButton.addActionListener(listener);
+        eastContainer.add(exchangeButton);
+        exchangeButton.setVisible(false);
+        updateButtonPanel();
+    }
+    public void showExchangeButton() {
+        exchangeButton.setVisible(true);
+        updateButtonPanel();
+    }
+
+    public void hideExchangeButton() {
+        exchangeButton.setVisible(false);
+        updateButtonPanel();
+    }
+
+
+
     // should be done after adding or removing the button
     private void updateButtonPanel() {
         this.eastContainer.revalidate();

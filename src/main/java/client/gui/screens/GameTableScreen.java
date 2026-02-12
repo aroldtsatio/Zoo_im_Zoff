@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import packets.client.ingame.ExchangeCardsPacket;
 import javax.imageio.ImageIO;
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
@@ -55,6 +56,10 @@ public class GameTableScreen extends GameScreen {
     private final Map<JButton, Card> playerCardsButtons = new LinkedHashMap<>();
     private final CardsOnTable selectedCards = new CardsOnTable();
     private final ArrayList<JButton> selectedCardsButtons = new ArrayList<>();
+    private final ArrayList<ImageIcon> cardImages = new ArrayList<>();
+    private int totalPoints = 0;
+    private boolean exchangeMode = false;
+
     private final ArrayList<ImageIcon> largeImages = new ArrayList<>();
     private final ArrayList<ImageIcon> smallImages = new ArrayList<>();
 
@@ -63,6 +68,11 @@ public class GameTableScreen extends GameScreen {
     private GameHeaderPanel gameHeaderPanel;
     private CardsPanel      cardsPanel;
     private final ButtonsPanel buttonsPanel = new ButtonsPanel();
+
+    public String myTeam;
+    public String partnerName;
+    public Map<String, String> playerTeams;
+
 
     public GameTableScreen(NavigationController controller, Client client, int playerCount) {
         super(controller);
@@ -194,6 +204,8 @@ public class GameTableScreen extends GameScreen {
         buttonsPanel.createPassButton(e -> this.passTurn());
         buttonsPanel.createPlayCardsButton(e -> this.playCards());
         buttonsPanel.createLeaveButton(e -> this.leaveGame());
+        buttonsPanel.createExchangeButton(e -> sendExchangeCards());
+
     }
 
     private void startGame(){
@@ -373,6 +385,11 @@ public class GameTableScreen extends GameScreen {
     }
 
     private void selectCard(JButton cardButton, Card card){
+        if (exchangeMode && selectedCardsButtons.size() >= 2) {
+            NotificationPanel.showMessage(this, "You can only exchange 2 cards.");
+            return;
+        }
+
         if (!this.selectedCards.isEmpty()){
             this.selectedCardsButtons.add(cardButton);
             if (this.selectedCards.getCardId() == card.getId()) {
@@ -560,6 +577,9 @@ public class GameTableScreen extends GameScreen {
     public void setActivePlayer(String activePlayerName) {
         this.activePlayerName = activePlayerName;
         this.gameHeaderPanel.updateActivePlayer(activePlayerName);
+        this.exchangeMode = false;
+        this.buttonsPanel.hideExchangeButton();
+
         setIsActive(this.playerName.equals(this.activePlayerName));
     }
 
@@ -596,4 +616,91 @@ public class GameTableScreen extends GameScreen {
         gameHeaderPanel.updateAllPoints(playerPoints, this.playerName);
     }
 
+    public void updateMyTeam(String team) {
+        gameHeaderPanel.updateMyTeam(team);
+    }
+
+    public void updatePartner(String partnerName) {
+        gameHeaderPanel.updatePartner(partnerName);
+    }
+
+    public void updateTeamScores(Map<String, Integer> teamScores) {
+        gameHeaderPanel.updateTeamScores(teamScores);
+    }
+
+
+    public void updateOpponentTeam(String playerName, String team) {
+        Color c = UIConfig.getTeamColor(team);
+        boolean partner = playerName.equals(this.partnerName);
+        gameHeaderPanel.updateOpponentTeam(playerName, c, partner);
+    }
+
+    public void setScores(Map<String, Integer> scores) {
+        this.gameHeaderPanel.updateTeamScores(scores);
+    }
+
+    public void onStartExchange(String partnerName, boolean amISender) {
+        this.partnerName = partnerName;
+        this.gameHeaderPanel.updatePartner(partnerName);
+
+        if (amISender) {
+            NotificationPanel.showMessage(
+                    this,
+                    "Exchange phase started. Choose cards to send to " + partnerName
+            );
+            exchangeMode = true;
+            buttonsPanel.showExchangeButton();
+            buttonsPanel.disablePlayCardsButton();
+            buttonsPanel.disablePassButton();
+        } else {
+            NotificationPanel.showMessage(
+                    this,
+                    "Waiting for partner " + partnerName + " to exchange cards..."
+            );
+            setIsActive(false);
+        }
+    }
+
+    public void onUpdateHand(ArrayList<Integer> cards) {
+        exchangeMode = false;
+        buttonsPanel.hideExchangeButton();
+
+        this.playerHand = new PlayerHand(cards);
+
+        createCards();
+
+        updateCards();
+
+        NotificationPanel.showMessage(this, "Hand updated.");
+    }
+
+    public void onGameMessage(String message, boolean isError) {
+        NotificationPanel.showMessage(this, message);
+    }
+
+
+    private void sendExchangeCards() {
+        if (selectedCardsButtons.size() != 2) {
+            NotificationPanel.showMessage(this, "Please select exactly 2 cards to exchange.");
+            return;
+        }
+
+        ArrayList<Integer> cardIds = new ArrayList<>();
+        for (JButton btn : selectedCardsButtons) {
+            Card card = playerCardsButtons.get(btn);
+            if (card != null) {
+                cardIds.add(card.getId());
+            }
+        }
+
+        client.sendObject(new ExchangeCardsPacket(cardIds));
+
+        setIsActive(false);
+        buttonsPanel.hideExchangeButton();
+
+        selectedCards.clear();
+        selectedCardsButtons.clear();
+
+        NotificationPanel.showMessage(this, "Cards have been sent to your partner.");
+    }
 }

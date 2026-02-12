@@ -2,8 +2,8 @@ package server.model;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import java.util.List;
 
 import server.handle.InGameHandler;
 import shared.CardsOnTable;
@@ -13,10 +13,10 @@ import shared.Hand;
 
 public class ServerGameSession {
     private InGameHandler gameHandler;
-    // private final int playerHostId;
-    private Map<Integer, ServerPlayer> playersInSession = new ConcurrentHashMap<>(); 
+    private Map<Integer, ServerPlayer> playersInSession = new ConcurrentHashMap<>();
     private Map<Integer, Hand> playerHands = new ConcurrentHashMap<>();
-    private ArrayList<Integer> playerIds = new ArrayList<>(); // used for turn taking
+    private ArrayList<Integer> playerIds = new ArrayList<>();
+    private List<Integer> cardsInCurrentTrick = new ArrayList<>();
     private final Set<Integer> finishedPlayers = new HashSet<>();
 
 
@@ -24,14 +24,23 @@ public class ServerGameSession {
     private int currentPlayerId;
     private int currentPlayerIndex;
     private ServerPlayer currentPlayer;
-    private final CardsOnTable currentCardsOnTable = new CardsOnTable(); 
-    private int lastPlayedPlayerId;
+    private final CardsOnTable currentCardsOnTable = new CardsOnTable();
+    private int lastPlayedPlayerId = -1;
 
     private final ServerPlayer admin;
     private final String name;
     private final int size;
     private ServerGameStats gameStats;
-    
+    private int activePlayerCount = 0;
+    private boolean isExchangePhase = false;
+    private boolean isSecondExchangePhase = false;
+    private Map<Integer, Boolean> playersWhoExchanged = new ConcurrentHashMap<>();
+    private int roundNumber = 0;
+    private List<Integer> finishingOrder = new ArrayList<>();
+
+    private Map<Integer, String> playerTeams = new ConcurrentHashMap<>();
+    private Map<Integer, Boolean> isBigInTeam = new ConcurrentHashMap<>();
+
     public ServerGameSession(ServerPlayer admin, String lobbyName, int lobbySize){
         this.admin = admin;
         this.name = lobbyName;
@@ -65,18 +74,18 @@ public class ServerGameSession {
     public void removePlayer(ServerPlayer player) {
         System.out.println("lobby (" + this.name + "): player " + player.getName() + " left");
         playersInSession.remove(player.getClientId());
-        
-        // TODO:
-        // handle gameStats when a player left
+
+        // TODO: handle gameStats when a player left
     }
 
-    // Stream is more efficient
     public Stream<ServerPlayer> getPlayersInSession(){
         return playersInSession.values().stream();
     }
 
     public String[] getPlayerNames() {
-        return playersInSession.values().stream().map(player -> player.getName()).toArray(String[]::new);
+        return playersInSession.values().stream()
+                .map(p -> p.getName())
+                .toArray(String[]::new);
     }
 
     public boolean isGameStarted() {
@@ -87,6 +96,13 @@ public class ServerGameSession {
         finishedPlayers.clear();
         gameHandler = new InGameHandler(this);
 
+        this.roundNumber = 1;
+        this.finishingOrder.clear();
+
+        this.gameStats = new ServerGameStats();
+        this.playersInSession.values().forEach(p -> this.gameStats.addPlayer(p.getName()));
+
+        this.activePlayerCount = getPlayersCount(); //Spieler mit Karten in Hand von 0 auf Anzahl Spieler setzen, die im Game sind
         ArrayList<ArrayList<Integer>> cardsInHands = Deck.dealCards(getPlayersCount());
         int i = 0;
         for(int playerId : playersInSession.keySet()){
@@ -103,6 +119,76 @@ public class ServerGameSession {
         this.currentPlayer = this.playersInSession.get(this.currentPlayerId);
 
         this.gameStarted = true;
+        this.lastPlayedPlayerId = -1;
+        this.currentCardsOnTable.clear();
+
+        System.out.println("Round 1");
+    }
+
+    public void startNextRound(){
+        this.roundNumber++;
+        System.out.println("Round " + (this.roundNumber));
+        int nextStarterId = this.finishingOrder.get(0); // Gewinner der letzten Runde
+
+
+        if (this.roundNumber > 1) { //bevor finishingOrder gecleart für neue Runde etc.
+            assignTeams();
+        }
+
+        this.gameStats.prepareNextRound();
+
+        this.gameStats.setupPointStack();
+        this.currentCardsOnTable.clear();
+        this.cardsInCurrentTrick.clear();
+        this.lastPlayedPlayerId = -1;
+
+
+
+        this.activePlayerCount = getPlayersCount();
+
+        ArrayList<ArrayList<Integer>> cardsInHands = Deck.dealCards(getPlayersCount());
+        int i = 0;
+        for(int playerId : playerIds){
+            playerHands.put(playerId, new Hand(cardsInHands.get(i)));
+            i++;
+        }
+
+        //Startspieler, jetzt erstmal Gewinner
+        this.currentPlayerId = nextStarterId;
+
+
+        this.currentPlayerIndex = playerIds.indexOf(this.currentPlayerId);
+        this.currentPlayer = playersInSession.get(this.currentPlayerId);
+
+        startExchangePhase();
+
+        for (int playerId : playerIds) {
+            ServerPlayer p = playersInSession.get(playerId);
+            int partnerId = getPartnerOf(playerId);
+            String team = playerTeams.get(playerId);
+
+            //Sonderregel Einzelmücke: Stapel mit 2 Karten beginnen //wir vereinfachen, also wird automatisch ausgewählt
+            if (team != null && team.equals(GameRules.SOLO)) {
+                Hand h = playerHands.get(playerId);
+                List<Integer> startCards = new ArrayList<>();
+                //Die ersten 2 Karten der Hand in den Stapel legen
+                for (int j = 0; j < 2 && !h.getCards().isEmpty(); j++) {
+                    int cardId = h.getCards().get(0);
+                    h.removeCard(cardId);
+                    startCards.add(cardId);
+                }
+                gameStats.addWonCards(p.getName(), startCards); //den gewonnenem stapel hinzufpgen (Tierstapel in regeln)
+                p.notifyHandUpdate(h); //Client über die nun kleinere Hand informieren
+            }
+            //Team-Spieler über Tauschpartner informieren
+            else if (partnerId != -1) {
+                String partnerName = playersInSession.get(partnerId).getName();
+                boolean isBig = isBigInTeam.getOrDefault(playerId, false);
+                //Phase 1: Die "Kleinen" (!isBig) dürfen zuerst Karten senden
+                p.notifyExchangeStart(partnerName, !isBig);
+            }
+        }
+        this.finishingOrder.clear(); // Neue Runde: neue Platzierungen sammeln
 
     }
 
@@ -123,9 +209,13 @@ public class ServerGameSession {
     }
 
     public boolean canPlayCards(int playerId, CardsOnTable cards){
-        System.out.println(playerHands.get(playerId).containsCards(cards));
-        System.out.println(GameRules.canPlayCard(currentCardsOnTable, cards));
-        return playerHands.get(playerId).containsCards(cards) && GameRules.canPlayCard(currentCardsOnTable, cards);
+        //bei Tausch, dürfen keine karten momentan gespielt werden
+        if (this.isExchangePhase){
+            return false;
+        }
+
+        return playerHands.get(playerId).containsCards(cards)
+                && GameRules.canPlayCard(currentCardsOnTable, cards);
     }
 
     public boolean canPassTurn(int playerId){
@@ -134,29 +224,86 @@ public class ServerGameSession {
 
     private void playCards(CardsOnTable cards){
         this.currentCardsOnTable.set(cards);
-        for(int i = 0; i < currentCardsOnTable.getNumCards(); i++){
-            this.playerHands.get(currentPlayerId).removeCard(currentCardsOnTable.getCard().getId());
-        }
-    }
 
+        int cardId = cards.getCard().getId();
+        int count = cards.getTotalCards();
+
+        for (int i = 0; i < count; i++) {
+            this.cardsInCurrentTrick.add(cardId);
+        }
+
+        this.playerHands.get(currentPlayerId).removeCards(cards);
+    }
+    /*
     private void nextPlayer(){
         this.currentPlayerIndex = (this.currentPlayerIndex + 1) % getPlayersCount();
         this.currentPlayerId = this.playerIds.get(this.currentPlayerIndex);
         this.currentPlayer = this.playersInSession.get(this.currentPlayerId);
 
-        if(this.currentPlayerId == this.lastPlayedPlayerId){
+        if(this.lastPlayedPlayerId != -1 && this.currentPlayerId == this.lastPlayedPlayerId){
             System.out.println("=== TRICK FINISHED ===");
             System.out.println("Last played player: " + this.lastPlayedPlayerId);
             System.out.println("Next player: " + this.currentPlayerId);
             this.currentCardsOnTable.clear();
         }
     }
+    */
+
+    private void nextPlayer() {
+        int attempts = 0;
+        do {
+            this.currentPlayerIndex = (this.currentPlayerIndex + 1) % getPlayersCount();
+            this.currentPlayerId = this.playerIds.get(this.currentPlayerIndex);
+            attempts++;
+        } while (playerHands.get(currentPlayerId).getCards().isEmpty() && attempts < getPlayersCount());
+
+        this.currentPlayer = this.playersInSession.get(this.currentPlayerId);
+
+        if (this.lastPlayedPlayerId != -1 && this.currentPlayerId == this.lastPlayedPlayerId) {
+            System.out.println("Trick finished");
+            this.currentCardsOnTable.clear();
+        }
+    }
+
+
+    /*
+    public void playerPlayedCards(int playerId, CardsOnTable cardsOnTable){
+        this.playCards(cardsOnTable);
+        this.lastPlayedPlayerId = playerId;
+        this.nextPlayer();
+    }
+    */
 
     public void playerPlayedCards(int playerId, CardsOnTable cardsOnTable){
         this.playCards(cardsOnTable);
 
-        this.lastPlayedPlayerId = playerId;
+        if (playerHands.get(playerId).getCards().isEmpty()) {
+            System.out.println("Player " + playerId + " has finished!");
+            this.finishingOrder.add(playerId);
 
+            ServerPlayer player = playersInSession.get(playerId);
+
+            if (this.roundNumber > 1) {
+                int partnerId = getPartnerOf(playerId);
+                String team = playerTeams.get(partnerId);
+                boolean isSolo = team != null && team.equals(shared.GameRules.SOLO); //TODO: Reicht die abfrage für solo?
+                String partnerName = (partnerId != -1) ? playersInSession.get(partnerId).getName() : null;
+                //Teampunkte Regel um Zwei Karten zu nehmen und zu teilen (unten auf Seite 6 der Regeln)
+                gameStats.distributePointCards(player.getName(), partnerName, isSolo);
+                //Löwen/Igel regeln etc.
+                int finalPoints = gameStats.calculateFinalRoundScore(player.getName(), null); //Berechnung am Ende, null (keine Handkarten), also keine Minuspunkte)
+                System.out.println("Final Score for " + player.getName() + ": " +finalPoints);
+            } else {
+                System.out.println("Round 1:  Only position");
+            }
+
+            this.activePlayerCount--;
+
+            if (this.activePlayerCount <= 1) {
+                finishRoundForLoser();
+            }
+        }
+        this.lastPlayedPlayerId = playerId;
         this.nextPlayer();
     }
 
@@ -176,6 +323,206 @@ public class ServerGameSession {
         return this.currentCardsOnTable.isEmpty();
     }
 
+    public int finishTrickAndGetPoints() {
+        if (lastPlayedPlayerId == -1) {
+            return 0;
+        }
+
+        ServerPlayer winner = playersInSession.get(lastPlayedPlayerId);
+        if (winner == null) {
+            return 0;
+        }
+
+        String winnerName = winner.getName();
+        gameStats.addPoints(winnerName, 1);
+        gameStats.addWonCards(winnerName, new ArrayList<>(cardsInCurrentTrick));
+        cardsInCurrentTrick.clear();
+
+        return gameStats.getPoints(winnerName);
+    }
+
+    public Map<String, Integer> getAllPoints() {
+        return gameStats.getAllPoints();
+    }
+
+    public String getLastPlayedPlayerName() {
+        ServerPlayer winner = playersInSession.get(lastPlayedPlayerId);
+        return winner != null ? winner.getName() : null;
+    }
+
+    public void finishRoundForLoser() {
+        System.out.println("Last Player left");
+
+        //Der Spieler, der noch Karten hat, damit ihm für jeden Löwen punkt abgezogen wird (Teamregel)
+        for (Map.Entry<Integer, Hand> entry : playerHands.entrySet()) {
+            Hand hand = entry.getValue();
+            if (!hand.getCards().isEmpty()) {
+                int loserId = entry.getKey();
+                ServerPlayer loser = playersInSession.get(loserId);
+
+                this.finishingOrder.add(loserId);
+
+                if (this.roundNumber > 1) {
+                    int points = gameStats.calculateFinalRoundScore(loser.getName(), hand.getCards());
+                    System.out.println("Loser is " + loser.getName() + " with Score:" + points);
+                } else {
+                    System.out.println("Round 1 ended. " + loser.getName() + " is the loser");
+                }
+            }
+        }
+
+        startNextRound();
+    }
+
+    public void startExchangePhase() { //start von Tauschphase, nach Austeilen ausrufen
+        this.isExchangePhase = true;
+        this.playersWhoExchanged.clear(); //falls wir neue Runde starten können, kann hier gecleart werden.
+        this.isSecondExchangePhase = false;
+        System.out.println("Starting exchange phase");
+    }
+
+    public void endExchangePhase() {
+        this.isExchangePhase = false;
+        System.out.println("Ending exchange phase");
+    }
+
+    public boolean performCardExchange(int senderId, ArrayList<Integer> cardIds) {
+        if (!isExchangePhase) return false;
+        if (cardIds == null || cardIds.size() != 2) return false;
+
+        int partnerId = getPartnerIdBasedOnRank(senderId);
+        boolean isBig = isBigInTeam.getOrDefault(senderId, false);
+
+        //Phase1: Nur Kleine senden an Große
+        if (!isSecondExchangePhase && !isBig) {
+            cardExchange(senderId, partnerId, cardIds);
+            playersWhoExchanged.put(senderId, true);
+        }
+        //Phase2: Nur Große senden an Kleine zurück
+        else if (isSecondExchangePhase && isBig) {
+            cardExchange(senderId, partnerId, cardIds);
+            playersWhoExchanged.put(senderId, true);
+        } else {
+            return false;
+        }
+
+        checkExchangeProgress();
+        return true;
+    }
+
+    private void checkExchangeProgress() {
+        int neededExchanges = getPlayersCount() / 2; //Anzahl der Teams
+
+        if (playersWhoExchanged.size() >= neededExchanges) {
+            if (!isSecondExchangePhase) {
+                //Wechsel von Phase 1 zu Phase 2
+                this.isSecondExchangePhase = true;
+                this.playersWhoExchanged.clear();
+                System.out.println("Phase 1 finished. Big players must now return cards.");
+
+                //benachrichtung an großen in ServerGameSession erstmal drin und die notify Methode
+                for (int playerId : playerIds) {
+                    if (isBigInTeam.getOrDefault(playerId, false)) {
+                        int partnerId = getPartnerIdBasedOnRank(playerId);
+                        String partnerName = playersInSession.get(partnerId).getName();
+                        playersInSession.get(playerId).notifyExchangeStart(partnerName, true);
+                    }
+                }
+            } else {
+                //Phase 2 ist beendet, Spiel kann starten
+                endExchangePhase();
+                this.isSecondExchangePhase = false;
+            }
+        }
+    }
+
+    public int getPartnerIdBasedOnRank(int senderId) {
+        String team = playerTeams.get(senderId);
+        if (team == null || team.equals(GameRules.SOLO)) return -1;
+
+        //Spieler im gleichen Team
+        for (Map.Entry<Integer, String> entry : playerTeams.entrySet()) {
+            if (entry.getValue().equals(team) && !entry.getKey().equals(senderId)) {
+                return entry.getKey();
+            }
+        }
+        return -1;
+    }
+
+    private boolean isSenderAllowedToGive(int senderId) {
+        // Nur der "Kleine" darf zuerst senden
+        return Boolean.FALSE.equals(isBigInTeam.get(senderId));
+    }
+
+    private void cardExchange(int fromPlayerId, int toPlayerId, ArrayList<Integer> cardIds) {
+        Hand senderHand = playerHands.get(fromPlayerId);
+        Hand receiverHand = playerHands.get(toPlayerId);
+
+        if (senderHand != null && receiverHand != null) {
+            for (int cardId : cardIds) {
+                senderHand.removeCard(cardId);
+            }
+            receiverHand.addCards(cardIds);
+            System.out.println("Card exchanged from " + fromPlayerId + " to " + toPlayerId);
+        }
+    }
+
+    public int getPartnerOf(int playerId) {
+        return getPartnerIdBasedOnRank(playerId);
+    }
+
+    public boolean isExchangePhase() {
+        return this.isExchangePhase;
+    }
+
+    public int getRoundNumber() {
+        return this.roundNumber;
+    }
+
+    public void assignTeams() {
+        int count = getPlayersCount();
+        playerTeams.clear();
+        isBigInTeam.clear();
+
+        if (count == 4) {
+            setTeam(0, 2, GameRules.TEAM_RED);
+            setTeam(1, 3, GameRules.TEAM_YELLOW);
+        }
+        else if (count == 5) {
+            setTeam(0, 3, GameRules.TEAM_RED);
+            setTeam(1, 4, GameRules.TEAM_YELLOW);
+            setSolo(2);
+        }
+        else if (count == 6) {
+            setTeam(0, 3, GameRules.TEAM_RED);
+            setTeam(1, 4, GameRules.TEAM_YELLOW);
+            setTeam(2, 5, GameRules.TEAM_BLUE);
+        }
+        else if (count == 7) {
+            setTeam(0, 4, GameRules.TEAM_RED);
+            setTeam(1, 5, GameRules.TEAM_YELLOW);
+            setTeam(2, 6, GameRules.TEAM_BLUE);
+            setSolo(3);
+        }
+    }
+
+    private void setTeam(int bigRankIdx, int smallRankIdx, String teamName) {
+        int bigId = finishingOrder.get(bigRankIdx);
+        int smallId = finishingOrder.get(smallRankIdx);
+
+        playerTeams.put(bigId, teamName);
+        playerTeams.put(smallId, teamName);
+
+        isBigInTeam.put(bigId, true);  //Der besser Platzierte ist der Grpße
+        isBigInTeam.put(smallId, false); //Der schlechter Platzierte ist der Kleine
+    }
+
+    // Hilfsmethode für Einzelspieler (Einzelmücke)
+    private void setSolo(int rankIdx) {
+        int soloId = finishingOrder.get(rankIdx);
+        playerTeams.put(soloId, GameRules.SOLO);
+        isBigInTeam.put(soloId, true); //anders vllt.?
+    }
     public boolean isGameOver() {
         long playersWithCards = playerHands.values().stream()
                 .filter(hand -> !hand.isEmpty())
