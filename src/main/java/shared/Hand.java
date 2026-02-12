@@ -27,8 +27,8 @@ public class Hand {
     }
 
     public void removeCard(int cardId){
-        hand.remove(cardId);
-    }
+        hand.remove(Integer.valueOf(cardId));
+    } //Integer.valueOf hinzugefügt anstatt nur cardId für vllt. temporary bugfix auf unserem Branch (?)
 
     public void removeCards(CardsOnTable cards){
         for(int i = 0; i < cards.getNumCards(); i++){
