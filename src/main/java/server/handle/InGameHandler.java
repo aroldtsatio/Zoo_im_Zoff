@@ -166,7 +166,7 @@ public class InGameHandler {
 
         gameSession.getPlayersInSession().forEach(p -> {
             System.out.println("SERVER: Send TrickPacket to " + p.getName());
-            p.notifyTrickPoints(pointsMap);
+            p.notifyTrickPoints(finishedPlayer.getName(), pointsMap);
         });
     }
 
