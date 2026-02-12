@@ -250,19 +250,17 @@ public class ServerGameSession {
     */
 
     private void nextPlayer() {
-        int attempts = 0;
+        int count = 0;
         do {
             this.currentPlayerIndex = (this.currentPlayerIndex + 1) % getPlayersCount();
             this.currentPlayerId = this.playerIds.get(this.currentPlayerIndex);
-            attempts++;
-        } while (playerHands.get(currentPlayerId).getCards().isEmpty() && attempts < getPlayersCount());
+            this.currentPlayer = this.playersInSession.get(this.currentPlayerId);
 
-        this.currentPlayer = this.playersInSession.get(this.currentPlayerId);
-
-        if (this.lastPlayedPlayerId != -1 && this.currentPlayerId == this.lastPlayedPlayerId) {
-            System.out.println("Trick finished");
-            this.currentCardsOnTable.clear();
-        }
+            if (this.currentPlayerId == this.lastPlayedPlayerId) {
+                this.currentCardsOnTable.clear();
+            }
+            count++;
+        } while (playerHands.get(this.currentPlayerId).isEmpty() && count <= getPlayersCount());
     }
 
 
