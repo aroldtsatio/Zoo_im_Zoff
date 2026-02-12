@@ -164,13 +164,26 @@ public class ServerGameSession {
         for (int playerId : playerIds) {
             ServerPlayer p = playersInSession.get(playerId);
             int partnerId = getPartnerOf(playerId);
+            String team = playerTeams.get(playerId);
 
-            //Nur benachrichtigen, wenn der Spieler kein Solo-Spieler (Einzelmücke) ist //notify hier okay?
-            if (partnerId != -1) {
+            //Sonderregel Einzelmücke: Stapel mit 2 Karten beginnen //wir vereinfachen, also wird automatisch ausgewählt
+            if (team != null && team.equals(GameRules.SOLO)) {
+                Hand h = playerHands.get(playerId);
+                List<Integer> startCards = new ArrayList<>();
+                //Die ersten 2 Karten der Hand in den Stapel legen
+                for (int j = 0; j < 2 && !h.getCards().isEmpty(); j++) {
+                    int cardId = h.getCards().get(0);
+                    h.removeCard(cardId);
+                    startCards.add(cardId);
+                }
+                gameStats.addWonCards(p.getName(), startCards); //den gewonnenem stapel hinzufpgen (Tierstapel in regeln)
+                p.notifyHandUpdate(h); //Client über die nun kleinere Hand informieren
+            }
+            //Team-Spieler über Tauschpartner informieren
+            else if (partnerId != -1) {
                 String partnerName = playersInSession.get(partnerId).getName();
                 boolean isBig = isBigInTeam.getOrDefault(playerId, false);
-
-                //Phase 1: Die "Kleinen" (!isBig) sind die Sender (true)
+                //Phase 1: Die "Kleinen" (!isBig) dürfen zuerst Karten senden
                 p.notifyExchangeStart(partnerName, !isBig);
             }
         }
@@ -227,7 +240,7 @@ public class ServerGameSession {
             this.playerHands.get(currentPlayerId).removeCard(Deck.MUECKE);
         }
     }
-
+    /*
     private void nextPlayer(){
         this.currentPlayerIndex = (this.currentPlayerIndex + 1) % getPlayersCount();
         this.currentPlayerId = this.playerIds.get(this.currentPlayerIndex);
@@ -240,6 +253,24 @@ public class ServerGameSession {
             this.currentCardsOnTable.clear();
         }
     }
+    */
+
+    private void nextPlayer() {
+        int attempts = 0;
+        do {
+            this.currentPlayerIndex = (this.currentPlayerIndex + 1) % getPlayersCount();
+            this.currentPlayerId = this.playerIds.get(this.currentPlayerIndex);
+            attempts++;
+        } while (playerHands.get(currentPlayerId).getCards().isEmpty() && attempts < getPlayersCount());
+
+        this.currentPlayer = this.playersInSession.get(this.currentPlayerId);
+
+        if (this.lastPlayedPlayerId != -1 && this.currentPlayerId == this.lastPlayedPlayerId) {
+            System.out.println("Trick finished");
+            this.currentCardsOnTable.clear();
+        }
+    }
+
 
     /*
     public void playerPlayedCards(int playerId, CardsOnTable cardsOnTable){
@@ -261,7 +292,7 @@ public class ServerGameSession {
             if (this.roundNumber > 1) {
                 int partnerId = getPartnerOf(playerId);
                 String team = playerTeams.get(partnerId);
-                boolean isSolo = team != null && team.equals(shared.GameRules.SOLO);
+                boolean isSolo = team != null && team.equals(shared.GameRules.SOLO); //TODO: Reicht die abfrage für solo?
                 String partnerName = (partnerId != -1) ? playersInSession.get(partnerId).getName() : null;
                 //Teampunkte Regel um Zwei Karten zu nehmen und zu teilen (unten auf Seite 6 der Regeln)
                 gameStats.distributePointCards(player.getName(), partnerName, isSolo);
