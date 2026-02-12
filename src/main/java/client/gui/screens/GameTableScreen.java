@@ -461,6 +461,9 @@ public class GameTableScreen extends GameScreen {
     public void setActivePlayer(String activePlayerName) {
         this.activePlayerName = activePlayerName;
         this.gameHeaderPanel.updateActivePlayer(activePlayerName);
+        this.exchangeMode = false;
+        this.buttonsPanel.hideExchangeButton();
+
         setIsActive(this.playerName.equals(this.activePlayerName));
     }
 
