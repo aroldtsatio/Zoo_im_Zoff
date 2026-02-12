@@ -317,10 +317,11 @@ public class GameTableScreen extends GameScreen {
     }
 
     private void selectCard(JButton cardButton, Card card){
-        if (exchangeMode && !selectedCards.isEmpty()) {
-            NotificationPanel.showMessage(this, "You can only exchange one card.");
+        if (exchangeMode && selectedCardsButtons.size() >= 2) {
+            NotificationPanel.showMessage(this, "You can only exchange 2 cards.");
             return;
         }
+
         if (!this.selectedCards.isEmpty()){
             this.selectedCardsButtons.add(cardButton);
             if (this.selectedCards.getCardId() == card.getId()) {
