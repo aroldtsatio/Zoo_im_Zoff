@@ -168,6 +168,9 @@ public class ServerPlayer {
     public void notifyHandUpdate(Hand hand){
         this.client.send(new packets.server.ingame.UpdateHandPacket(hand.getCards()));
     }
+    public void notifyTeamInfo(String myTeam, String partnerName, Map<String, String> playerTeams) {
+        this.client.send(new TeamInfoPacket(myTeam, partnerName, playerTeams));
+    }
 
 
 }

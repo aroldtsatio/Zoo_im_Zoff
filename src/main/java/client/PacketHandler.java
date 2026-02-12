@@ -63,6 +63,16 @@ public class PacketHandler
         {
             // TODO: (@Fede) handle player disconnect in lobby
         }
+        else if (packet instanceof TeamInfoPacket t) {
+            if (gameTable != null) {
+                gameTable.updateMyTeam(t.myTeam);
+                gameTable.updatePartner(t.partnerName);
+
+                t.playerTeams.forEach((player, team) -> {
+                    gameTable.updateOpponentTeam(player, team);
+                });
+            }
+        }
         else if(packet instanceof ConnectionErrorPacket err){
             System.out.println(err.error);
             if (login != null) {

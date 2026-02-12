@@ -125,72 +125,112 @@ public class ServerGameSession {
         System.out.println("Round 1");
     }
 
-    public void startNextRound(){
+    public void startNextRound() {
         this.roundNumber++;
         System.out.println("Round " + (this.roundNumber));
-        int nextStarterId = this.finishingOrder.get(0); // Gewinner der letzten Runde
 
+        // Winner of last round starts the next round
+        int nextStarterId = this.finishingOrder.get(0);
 
-        if (this.roundNumber > 1) { //bevor finishingOrder gecleart für neue Runde etc.
-            assignTeams();
+        //Teams must be assigned BEFORE we send any team info to clients
+        if (this.roundNumber > 1) {
+            assignTeams(); // <-- IMPORTANT: first assign, then notify
         }
+
 
         this.gameStats.prepareNextRound();
 
+        Map<String, Integer> resetScores = this.gameStats.getAllPoints();
+        this.getPlayersInSession().forEach(pl -> pl.notifyTrickPoints("NEW ROUND", resetScores));
+
+
         this.gameStats.setupPointStack();
+
+
         this.currentCardsOnTable.clear();
         this.cardsInCurrentTrick.clear();
         this.lastPlayedPlayerId = -1;
 
 
-
         this.activePlayerCount = getPlayersCount();
-
         ArrayList<ArrayList<Integer>> cardsInHands = Deck.dealCards(getPlayersCount());
         int i = 0;
-        for(int playerId : playerIds){
+        for (int playerId : playerIds) {
             playerHands.put(playerId, new Hand(cardsInHands.get(i)));
             i++;
         }
 
-        //Startspieler, jetzt erstmal Gewinner
+        //Set starting player for the new round
         this.currentPlayerId = nextStarterId;
-
-
         this.currentPlayerIndex = playerIds.indexOf(this.currentPlayerId);
         this.currentPlayer = playersInSession.get(this.currentPlayerId);
 
+        //If team mode (round > 1): send TeamInfo to each client
+        if (this.roundNumber > 1) {
+            // Build map: playerName -> team
+            Map<String, String> nameTeams = new HashMap<>();
+            for (int id : playerIds) {
+                ServerPlayer pl = playersInSession.get(id);
+                if (pl != null) {
+                    nameTeams.put(pl.getName(), playerTeams.get(id));
+                }
+            }
+
+            // Send each player: myTeam, partnerName, and all playerTeams
+            for (int id : playerIds) {
+                ServerPlayer pl = playersInSession.get(id);
+                if (pl == null) continue;
+
+                String myTeam = playerTeams.get(id);
+
+                int partnerId = getPartnerOf(id);
+                String partnerName = (partnerId != -1 && playersInSession.get(partnerId) != null)
+                        ? playersInSession.get(partnerId).getName()
+                        : "-";
+
+                pl.notifyTeamInfo(myTeam, partnerName, nameTeams);
+            }
+        }
+
+        //Start exchange phase
         startExchangePhase();
 
+        //Solo rule + notify exchange start for team players
         for (int playerId : playerIds) {
             ServerPlayer p = playersInSession.get(playerId);
+            if (p == null) continue;
+
             int partnerId = getPartnerOf(playerId);
             String team = playerTeams.get(playerId);
 
-            //Sonderregel Einzelmücke: Stapel mit 2 Karten beginnen //wir vereinfachen, also wird automatisch ausgewählt
-            if (team != null && team.equals(GameRules.SOLO)) {
+            // SOLO: start stack with up to 2 cards (simplified: auto take first 2)
+            if (this.roundNumber > 1 && team != null && team.equals(GameRules.SOLO)) {
                 Hand h = playerHands.get(playerId);
                 List<Integer> startCards = new ArrayList<>();
-                //Die ersten 2 Karten der Hand in den Stapel legen
+
                 for (int j = 0; j < 2 && !h.getCards().isEmpty(); j++) {
                     int cardId = h.getCards().get(0);
                     h.removeCard(cardId);
                     startCards.add(cardId);
                 }
-                gameStats.addWonCards(p.getName(), startCards); //den gewonnenem stapel hinzufpgen (Tierstapel in regeln)
-                p.notifyHandUpdate(h); //Client über die nun kleinere Hand informieren
+
+                gameStats.addWonCards(p.getName(), startCards);
+                p.notifyHandUpdate(h);
             }
-            //Team-Spieler über Tauschpartner informieren
-            else if (partnerId != -1) {
+            // TEAM: notify exchange partner + who is sender (small sends first)
+            else if (this.roundNumber > 1 && partnerId != -1) {
                 String partnerName = playersInSession.get(partnerId).getName();
                 boolean isBig = isBigInTeam.getOrDefault(playerId, false);
-                //Phase 1: Die "Kleinen" (!isBig) dürfen zuerst Karten senden
+
+                //small players send first => amISender = true when !isBig
                 p.notifyExchangeStart(partnerName, !isBig);
             }
         }
-        this.finishingOrder.clear(); // Neue Runde: neue Platzierungen sammeln
 
+        //Clear finishing order for the new round ranking
+        this.finishingOrder.clear();
     }
+
 
     public InGameHandler getInGameHandler(){
         return gameHandler;
