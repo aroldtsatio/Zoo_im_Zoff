@@ -1,39 +1,49 @@
 package client.gui.screens;
 
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Point;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.io.File;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 import packets.client.ingame.ExchangeCardsPacket;
+import javax.imageio.ImageIO;
+import javax.swing.BorderFactory;
+import javax.swing.ImageIcon;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JLayeredPane;
+import javax.swing.JPanel;
+import javax.swing.Timer;
+import javax.swing.UIManager;
+import javax.swing.border.EmptyBorder;
+
+import client.Client;
+import client.game.PlayerHand;
+import client.gui.CardButton;
+import client.gui.NavigationController;
+import client.gui.ScreenID;
+import client.gui.UIConfig;
+import client.gui.panels.ButtonsPanel;
+import client.gui.panels.CardsPanel;
+import client.gui.panels.GameHeaderPanel;
+import client.gui.panels.NotificationPanel;
 import packets.client.ingame.PassRoundPacket;
 import packets.client.ingame.PlayCardsPacket;
 import packets.client.pregame.LeaveGamePacket;
 import packets.client.pregame.StartGamePacket;
 import shared.Card;
-import shared.Deck;
 import shared.CardsOnTable;
+import shared.Deck;
 import shared.GameRules;
-import client.Client;
-import client.game.PlayerHand;
-import client.gui.NavigationController;
-import client.gui.ScreenID;
-import client.gui.UIConfig;
-import client.gui.panels.ButtonsPanel;
-import client.gui.panels.NotificationPanel;
-
-import javax.imageio.ImageIO;
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
-
-import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.io.File;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
-import java.util.ArrayList;
-
-import client.gui.panels.GameHeaderPanel;
 
 public class GameTableScreen extends GameScreen {
     private Client     client;
@@ -50,11 +60,13 @@ public class GameTableScreen extends GameScreen {
     private int totalPoints = 0;
     private boolean exchangeMode = false;
 
+    private final ArrayList<ImageIcon> largeImages = new ArrayList<>();
+    private final ArrayList<ImageIcon> smallImages = new ArrayList<>();
 
-    private JPanel mainPanel;       //Hauptpanel
-    private JPanel playerHandPanel; //Panel der eigenen Hand ("issue: Es können nur die eigenen Karten gesehen werden")
+    private JPanel          playerHandPanel;
+    private JLayeredPane    mainPanel;
     private GameHeaderPanel gameHeaderPanel;
-    private JPanel cardsPanel;
+    private CardsPanel      cardsPanel;
     private final ButtonsPanel buttonsPanel = new ButtonsPanel();
 
     public String myTeam;
@@ -96,35 +108,75 @@ public class GameTableScreen extends GameScreen {
 
         for(int cardId = 0; cardId < 13; ++cardId)
         {
-            String cardPath = path + "/assets/" + cardId + "_downscaled.png";
+            String smallPath = path + "/assets/" + cardId + "_downscaled.png";
+            String largePath = path + "/assets/" + cardId + "_doublesize.png";
             try
             {
-                cardImages.add(new ImageIcon(ImageIO.read(new File(cardPath))));
+                smallImages.add(new ImageIcon(ImageIO.read(new File(smallPath))));
             }
             catch(Exception e)
             {
-                System.out.println("could not load file from path: " + cardPath);
+                System.out.println("could not load file from path: " + smallPath);
+                e.printStackTrace();
+            }
+            try
+            {
+                largeImages.add(new ImageIcon(ImageIO.read(new File(largePath))));
+            }
+            catch(Exception e)
+            {
+                System.out.println("could not load file from path: " + largePath);
                 e.printStackTrace();
             }
         }
 
-        String cardPath = path + "/assets/missing_card_downscaled.png";
+        String smallPath = path + "/assets/missing_card_downscaled.png";
         try
         {
-            cardImages.add(new ImageIcon(ImageIO.read(new File(cardPath))));
+            smallImages.add(new ImageIcon(ImageIO.read(new File(smallPath))));
         }
         catch(Exception e)
         {
-            System.out.println("could not load file from path: " + cardPath);
+            System.out.println("could not load file from path: " + smallPath);
+            e.printStackTrace();
+        }
+        String largePath = path + "/assets/missing_card_doublesize.png";
+        try
+        {
+            largeImages.add(new ImageIcon(ImageIO.read(new File(largePath))));
+        }
+        catch(Exception e)
+        {
+            System.out.println("could not load file from path: " + largePath);
             e.printStackTrace();
         }
 
-        mainPanel = new JPanel();
+        mainPanel = new JLayeredPane();
+        CardButton cardButton = new CardButton(smallImages.get(13), largeImages.get(13));
+
+        cardButton.addMouseListener(new MouseAdapter()
+        {
+            @Override
+            public void mouseEntered(MouseEvent e)
+            {
+                cardButton.grow();
+                mainPanel.repaint();
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e)
+            {
+                cardButton.shrink();
+                mainPanel.repaint();
+            }
+        });
+
         mainPanel.setBackground(Color.LIGHT_GRAY);
-        mainPanel.setPreferredSize(new Dimension(1200, 500));
-        mainPanel.add(new JLabel(cardImages.get(13)));
+        mainPanel.setPreferredSize(new Dimension(1200, 525));
+        mainPanel.setLayout(new FlowLayout(FlowLayout.CENTER));
+        mainPanel.add(cardButton);
+
         mainPanel.setBorder(new EmptyBorder(25, 0, 0, 0));
-        //TESTING:
         add(mainPanel, BorderLayout.CENTER);
     }
 
@@ -137,22 +189,12 @@ public class GameTableScreen extends GameScreen {
 
         this.initButtons();
 
-        cardsPanel = new JPanel();
+        cardsPanel = new CardsPanel();
+        cardsPanel.setOpaque(true);
         cardsPanel.setBackground(Color.WHITE);
-        // TODO: (@Fede): implement custom Layout that does the good bits of FlowLayout, while being scrollable
-        // cardsPanel.setLayout(new CustomWrapLayout());
-
-        JScrollPane scrollPane = new JScrollPane(cardsPanel);
-        scrollPane.setViewportView(cardsPanel);
-        scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
-        scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
-        cardsPanel.setAutoscrolls(true);
-
-        //TESTING:
 
         playerHandPanel.add(this.buttonsPanel, BorderLayout.NORTH);
         playerHandPanel.add(cardsPanel, BorderLayout.CENTER);
-        // playerHandPanel.add(scrollPane, BorderLayout.CENTER);
 
         add(playerHandPanel, BorderLayout.SOUTH);
     }
@@ -235,7 +277,6 @@ public class GameTableScreen extends GameScreen {
         playerHand = new PlayerHand(cardsId);
         System.out.println("Cards received: " + playerHand.getCardsName());
 
-        cardsPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 10, 10));
         createCards();
     }
 
@@ -246,11 +287,38 @@ public class GameTableScreen extends GameScreen {
         for(int cardId : playerHand.getCards())
         {
             Card card = Deck.getCard(cardId);
-            JButton cardButton = new JButton();
+            CardButton cardButton = new CardButton(smallImages.get(cardId), largeImages.get(cardId));
+
+            cardButton.addMouseListener(new MouseAdapter()
+            {
+                Point og_loc;
+
+                @Override
+                public void mouseEntered(MouseEvent e)
+                {
+                    og_loc   = cardButton.getLocation();
+                    cardButton.grow();
+                    cardButton.setLocation(
+                        og_loc.x - 20,
+                        og_loc.y - 80
+                    );
+                    cardsPanel.setComponentZOrder(cardButton, 0);
+                    cardsPanel.repaint();
+                }
+
+                @Override
+                public void mouseExited(MouseEvent e)
+                {
+                    cardButton.shrink();
+                    cardButton.setLocation(og_loc);
+                    cardsPanel.setComponentZOrder(cardButton, cardButton.baseZ);
+                    cardsPanel.repaint();
+                }
+            });
 
             try
             {
-                cardButton.setIcon(cardImages.get(cardId));
+                cardButton.setIcon(smallImages.get(cardId));
             }
             catch(Exception e)
             {
@@ -268,12 +336,12 @@ public class GameTableScreen extends GameScreen {
             cardButton.addActionListener(e -> shake(cardButton));
         }
 
+        cardsPanel.layoutHand();
         cardsPanel.revalidate();
         cardsPanel.repaint();
     }
 
     public void updateCards() {
-
         int[] playableCardsList;
 
         if (this.isActive){
@@ -328,7 +396,7 @@ public class GameTableScreen extends GameScreen {
                 this.selectedCards.increment();
             } else if (card.getId() == Deck.CHAMAELEON) {
                 this.selectedCards.addChameleon();
-            } else if (card.getId() == Deck.MUECKE && this.selectedCards.getCardId() == Deck.ELEFANT && this.selectedCards.getNumCards() - 2*this.selectedCards.getNumMosquitos() > 0) {
+            } else if (card.getId() == Deck.MUECKE && this.selectedCards.getCardId() == Deck.ELEFANT) {
                 // card chosen is Muecke and there is enough elefants
                 this.selectedCards.addMosquito();
             } else {
@@ -344,27 +412,27 @@ public class GameTableScreen extends GameScreen {
     }
 
     private void unselectCard(JButton cardButton, Card card){
-        if (this.selectedCards.getNumCards() > 1){
+        this.selectedCardsButtons.remove(cardButton);
 
-            this.selectedCardsButtons.remove(cardButton);
-
-            if (this.selectedCards.getCardId() == card.getId()){
-                this.selectedCards.decrement();
-            }else if(card.getId() == Deck.CHAMAELEON){
-                this.selectedCards.removeChameleon();
-            }else if(card.getId() == Deck.MUECKE){
-                this.selectedCards.removeMosquito();
-            }else{
-                System.err.println("now allowed to remove card: " + card);
-                this.selectedCardsButtons.add(cardButton);
-            }
+        if (card.getId() == this.selectedCards.getCardId()){
+            this.selectedCards.decrement();
+        }else if(card.getId() == Deck.CHAMAELEON){
+            this.selectedCards.removeChameleon();
+        }else if(card.getId() == Deck.MUECKE){
+            this.selectedCards.removeMosquito();
         }else{
+            System.err.println("now allowed to remove card: " + card);
+            this.selectedCardsButtons.add(cardButton);
+        }
+
+
+        boolean unselectingToErrorState = this.selectedCards.getTotalCards() < this.selectedCards.getNumMosquitos() * 2;
+        if (this.selectedCards.getNumCards() == 0 || unselectingToErrorState){
             this.selectedCards.clear();
             this.selectedCardsButtons.clear();
         }
-        if(this.selectedCards.isEmpty()){
-           this.buttonsPanel.disablePassButton();
-        }
+
+
         this.updateCards();
     }
 
@@ -407,15 +475,10 @@ public class GameTableScreen extends GameScreen {
         timer.start();
     }
 
-    // TODO: (@Daniel || @Arold): we need to show the last played card(s) on the table. (1 elephant, 2 shrimp, etc)
     public void cardWasPlayed(CardsOnTable cards) {
         this.cardsOnTable.set(cards);
 
         this.updateMainPanel();
-
-        // TODO:
-        // create enemyCards of EnemyHand
-        // packet PlayCardPacket should send the player that played the card to update `enemyCards`
     }
 
     public void removePlayedCards() {
@@ -426,28 +489,81 @@ public class GameTableScreen extends GameScreen {
 
     private void updateMainPanel(){
         mainPanel.removeAll();
+
         for(int i = 0; i < cardsOnTable.getNumCards(); ++i)
         {
-            JLabel lbl = new JLabel(cardImages.get(cardsOnTable.getCard().getId()));
-            lbl.setLayout(new FlowLayout(FlowLayout.CENTER, 0, 0));
+            int id = cardsOnTable.getCard().getId();
+            CardButton cardButton = new CardButton(smallImages.get(id), largeImages.get(id));
+            cardButton.setLayout(new FlowLayout(FlowLayout.CENTER, 0, 0));
 
-            mainPanel.add(lbl);
+            cardButton.addMouseListener(new MouseAdapter()
+            {
+                @Override
+                public void mouseEntered(MouseEvent e)
+                {
+                    cardButton.grow();
+                    mainPanel.repaint();
+                }
+
+                @Override
+                public void mouseExited(MouseEvent e)
+                {
+                    cardButton.shrink();
+                    mainPanel.repaint();
+                }
+            });
+
+            mainPanel.add(cardButton);
         }
 
         for(int i = 0; i < cardsOnTable.getNumMosquitos(); ++i)
         {
-            JLabel lbl = new JLabel(cardImages.get(11));
-            lbl.setLayout(new FlowLayout(FlowLayout.CENTER, 0, 0));
+            CardButton cardButton = new CardButton(smallImages.get(11), largeImages.get(11));
+            cardButton.setLayout(new FlowLayout(FlowLayout.CENTER, 0, 0));
 
-            mainPanel.add(lbl);
+            cardButton.addMouseListener(new MouseAdapter()
+            {
+                @Override
+                public void mouseEntered(MouseEvent e)
+                {
+                    cardButton.grow();
+                    mainPanel.repaint();
+                }
+
+                @Override
+                public void mouseExited(MouseEvent e)
+                {
+                    cardButton.shrink();
+                    mainPanel.repaint();
+                }
+            });
+
+            mainPanel.add(cardButton);
         }
 
         for(int i = 0; i < cardsOnTable.getNumChameleons(); ++i)
         {
-            JLabel lbl = new JLabel(cardImages.get(12));
-            lbl.setLayout(new FlowLayout(FlowLayout.CENTER, 0, 0));
+            CardButton cardButton = new CardButton(smallImages.get(12), largeImages.get(12));
+            cardButton.setLayout(new FlowLayout(FlowLayout.CENTER, 0, 0));
 
-            mainPanel.add(lbl);
+            cardButton.addMouseListener(new MouseAdapter()
+            {
+                @Override
+                public void mouseEntered(MouseEvent e)
+                {
+                    cardButton.grow();
+                    mainPanel.repaint();
+                }
+
+                @Override
+                public void mouseExited(MouseEvent e)
+                {
+                    cardButton.shrink();
+                    mainPanel.repaint();
+                }
+            });
+
+            mainPanel.add(cardButton);
         }
 
         mainPanel.revalidate();
@@ -496,10 +612,8 @@ public class GameTableScreen extends GameScreen {
         this.reset();
     }
 
-    public void updatePointsInHeader(int points) {
-
-        totalPoints += points;
-        gameHeaderPanel.updateScore(totalPoints);
+    public void updateAllPoints(Map<String, Integer> playerPoints) {
+        gameHeaderPanel.updateAllPoints(playerPoints, this.playerName);
     }
 
     public void updateMyTeam(String team) {
@@ -589,11 +703,4 @@ public class GameTableScreen extends GameScreen {
 
         NotificationPanel.showMessage(this, "Cards have been sent to your partner.");
     }
-
-
-
-
-
-
-
 }

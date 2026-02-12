@@ -9,6 +9,11 @@ import packets.client.ingame.PlayCardsPacket;
 import server.model.ServerGameSession;
 import server.model.ServerPlayer;
 import shared.CardsOnTable;
+import shared.Deck;
+import packets.server.ingame.TrickPacket;
+
+import java.util.Map;
+
 
 public class InGameHandler {
     private final ServerGameSession gameSession;
@@ -43,6 +48,8 @@ public class InGameHandler {
                 System.out.println("Card was accepted");
                 this.gameSession.playerPlayedCards(playerId, cardsOnTable);
 
+                this.checkEmptyHandAndAwardPoints();
+
                 this.broadcastPlayCardsPacket(cardsOnTable);
                 this.broadcastCurrentTurn();
             }
@@ -57,6 +64,9 @@ public class InGameHandler {
                 System.out.println("Player " + player.getName() + " passed his turn");
 
                 this.gameSession.playerPassedTurn();
+
+                this.checkEmptyHandAndAwardPoints();
+
                 this.broadcastPassTurnPacket();
 
                 if (this.gameSession.startedNewStack()) {
@@ -68,6 +78,10 @@ public class InGameHandler {
                     this.gameSession.getPlayersInSession().forEach(p -> {
                         p.notifyTrickPoints(winnerName, scores);
                     });
+                    if (this.gameSession.isGameOver()) {
+                        System.out.println("=== GAME OVER ===");
+                        return;
+                    }
 
                     this.broadcastNewStackPacket(this.gameSession.getCurrentPlayerId());
                 }
@@ -136,4 +150,26 @@ public class InGameHandler {
         });
         System.out.println("it's " + this.gameSession.getCurrentPlayerName() + " turn");
     }
+
+    private void checkEmptyHandAndAwardPoints() {
+        Integer finishedPlayerId = gameSession.consumeNewFinishedPlayerId();
+
+        if (finishedPlayerId == null) return;
+
+        ServerPlayer finishedPlayer = gameSession.getPlayerById(finishedPlayerId);
+        if (finishedPlayer == null) return;
+
+        System.out.println("SERVER: " + finishedPlayer.getName() + " has no more cards -> award points");
+
+        // TODO: später echte Punktekarte ziehen (2-7). Für jetzt: +1
+        Map<String, Integer> pointsMap = gameSession.awardPointToPlayer(finishedPlayer.getName(), 1);
+
+        gameSession.getPlayersInSession().forEach(p -> {
+            System.out.println("SERVER: Send TrickPacket to " + p.getName());
+            p.notifyTrickPoints(pointsMap);
+        });
+    }
+
+
+
 }

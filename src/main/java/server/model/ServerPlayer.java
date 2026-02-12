@@ -12,6 +12,7 @@ import packets.server.ingame.InitialHandPacket;
 import packets.server.ingame.InvalidCardPacket;
 import packets.server.ingame.StartedNewStackPacket;
 import packets.server.ingame.TurnPassedPacket;
+import packets.server.ingame.TrickPacket;
 import packets.server.pregame.JoinedLobbyPacket;
 import packets.server.pregame.ActiveLobbiesPacket;
 import packets.server.pregame.InvalidLobbyPacket;
@@ -26,6 +27,8 @@ import shared.Hand;
 import shared.LobbyData;
 import packets.server.ingame.StartExchangePacket;
 import packets.server.ingame.UpdateHandPacket;
+
+import packets.server.ingame.*;
 
 public class ServerPlayer {
     private final Client client;
@@ -48,6 +51,7 @@ public class ServerPlayer {
         if (!(obj instanceof ServerPlayer other))
             return false;
 
+        // Using Objects.equals is for safety
         return Objects.equals(this.getClientId(), other.getClientId());
     }
 
@@ -131,6 +135,7 @@ public class ServerPlayer {
         return this.gameSession;
     }
 
+
     public void invalidMove(){
         this.client.send(new InvalidCardPacket());
     }
@@ -153,7 +158,7 @@ public class ServerPlayer {
     }
 
     public void notifyTrickPoints(String winnerName, Map<String, Integer> scores){
-        this.client.send(new packets.server.ingame.TrickPacket(winnerName, scores));
+        this.client.send(new TrickPacket(winnerName, scores));
     }
 
     public void notifyExchangeStart(String partnerName, boolean amISender) {

@@ -56,7 +56,7 @@ java -jar ./target/Client-runnable.jar -l
 
 There is also a bash script, so if on linux, simply run:
 ```shell
-./run
+./run Client -l
 ```
 
 To run the server locally hosted on your machine, run:

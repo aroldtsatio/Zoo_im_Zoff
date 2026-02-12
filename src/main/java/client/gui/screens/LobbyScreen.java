@@ -249,6 +249,7 @@ public class LobbyScreen extends GameScreen{
     }
     
     public void onLobbyPacket() {
+        this.stopRefreshing();
         controller.showScreen(ScreenID.GAMETABLE);
     }
 

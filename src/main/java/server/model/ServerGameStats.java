@@ -14,6 +14,8 @@ public class ServerGameStats {
     private final Map<String, List<Integer>> wonCards = new HashMap<>(); //für Löwe/Igel Auswertung bei Teamregeln
     private final Map<String, Integer> playerPoints = new HashMap<>();
     private List<Integer> pointStack = new ArrayList<>();
+    private final java.util.Set<Integer> finishedPlayers = new java.util.HashSet<>();
+
 
     public void addPlayer(String playerName) {
         wonCards.putIfAbsent(playerName, new ArrayList<>()); //putIfAbsent als fix?, bei put Fehler

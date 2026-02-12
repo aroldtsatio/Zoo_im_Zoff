@@ -20,8 +20,8 @@ import packets.server.pregame.PlayerLeftLobbyPacket;
 import packets.server.pregame.PlayersInLobbyPacket;
 import shared.CardsOnTable;
 
-
-
+import javax.swing.*;
+import java.util.Map;
 
 public class PacketHandler
 {
@@ -46,8 +46,10 @@ public class PacketHandler
         this.gameTable = gameTable;
     }
 
-    public void receivePacket(Object packet)
-    {
+    public void receivePacket(Object packet) {
+        SwingUtilities.invokeLater(() -> handlePacket(packet));
+    }
+    private void handlePacket(Object packet) {
         if(packet instanceof ConnectPlayerPacket conn)
         {
             System.out.println("A new player has joined your lobby:");
@@ -141,10 +143,12 @@ public class PacketHandler
         else if(packet instanceof TurnPassedPacket) {
             gameTable.turnWasPassed();
         }
-        else if(packet instanceof TrickPacket trickPacket){
+        else if (packet instanceof TrickPacket trickPacket) {
             System.out.println("CLIENT: Trick finished. Winner = " + trickPacket.winnerName);
+            trickPacket.scores.forEach((n, p) -> System.out.println(n + " => " + p));
+
             if (gameTable != null) {
-                gameTable.setScores(trickPacket.scores);
+                gameTable.updateAllPoints(trickPacket.scores);
             }
         }
         else if(packet instanceof StartedNewStackPacket){

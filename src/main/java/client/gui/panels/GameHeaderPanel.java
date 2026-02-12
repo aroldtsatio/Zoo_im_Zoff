@@ -156,6 +156,24 @@ public class GameHeaderPanel {
 
         card.setTeamColor(teamColor);
         card.setPartner(isPartner);
+    
+        refresh();
+    }
+    public void updateAllPoints(Map<String, Integer> playerPoints, String myName) {
+
+        // update my points label
+        Integer myPoints = playerPoints.get(myName);
+        if (myPoints != null) {
+            updateScore(myPoints);
+        }
+
+        // update each opponent card
+        playerPoints.forEach((name, pts) -> {
+            OpponentCard card = opponents.get(name);
+            if (card != null) {
+                card.setPoints(pts);
+            }
+        });
         refresh();
     }
 

@@ -9,9 +9,17 @@ public class GameRules {
 
     public static boolean canPlayCard(CardsOnTable cardsOnTable, CardsOnTable cardsToPlay){
         if (cardsToPlay.isEmpty()) return false;
-
-        if (cardsOnTable.isEmpty())
-            return cardsToPlay.getCardId() != Deck.CHAMAELEON; // card is not chameleon
+        if (cardsToPlay.getCardId() == Deck.ELEFANT && cardsToPlay.getTotalCards() < cardsToPlay.getNumMosquitos() * 2){
+             // playing elefant(s) with not enough mosquitos
+            return false;
+        }
+        if (cardsToPlay.getCardId() != Deck.ELEFANT && cardsToPlay.getNumMosquitos() != 0) {
+            // playing mosquitos as elephants with no elephants
+            return  false;
+        }
+        if (cardsOnTable.isEmpty()){
+            return cardsToPlay.getCardId() != Deck.CHAMAELEON; // starting to play with a chameleon alone
+        }
 
         boolean canBeatWithStrongerCards = cardsOnTable.isAnEnemey(cardsToPlay.getCard().getId())
                 && cardsOnTable.getTotalCards() == cardsToPlay.getTotalCards();

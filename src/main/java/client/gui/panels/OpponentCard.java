@@ -19,6 +19,7 @@ public class OpponentCard extends JPanel {
     private Color teamColor = null;
     private boolean isPartner = false;
     private final boolean isAdmin;
+    private int points = 0;
 
 
     public OpponentCard(String playerName, boolean isAdmin) {
@@ -55,9 +56,9 @@ public class OpponentCard extends JPanel {
                 + partnerTag
                 + playerName
                 + "<br>Cards: " + cardCount
+                + "<br>Points: " + points
                 + "</center></html>");
     }
-
 
     private void applyStyle() {
 
@@ -123,5 +124,11 @@ public class OpponentCard extends JPanel {
         this.playerName = playerName;
         updateLabel();
     }
+    public void setPoints(int points) {
+        this.points = points;
+        updateLabel();
+    }
+
+
 
 }
