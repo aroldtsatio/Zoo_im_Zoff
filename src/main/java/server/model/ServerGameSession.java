@@ -232,15 +232,7 @@ public class ServerGameSession {
             this.cardsInCurrentTrick.add(cardId);
         }
 
-        for(int i = 0; i < cards.getNumCards(); i++){
-            this.playerHands.get(currentPlayerId).removeCard(cards.getCard().getId());
-        }
-        for(int i = 0; i < cards.getNumChameleons(); i++){
-            this.playerHands.get(currentPlayerId).removeCard(Deck.CHAMAELEON);
-        }
-        for(int i = 0; i < cards.getNumMosquitos(); i++){
-            this.playerHands.get(currentPlayerId).removeCard(Deck.MUECKE);
-        }
+        this.playerHands.get(currentPlayerId).removeCards(cards);
     }
     /*
     private void nextPlayer(){
