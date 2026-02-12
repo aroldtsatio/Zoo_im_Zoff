@@ -32,7 +32,7 @@ public class Hand {
 
     public void removeCards(CardsOnTable cards){
         for(int i = 0; i < cards.getNumCards(); i++){
-            this.hand.remove(cards.getCard().getId());
+            this.hand.remove(Integer.valueOf(cards.getCard().getId()));
         }
         for(int i = 0; i < cards.getNumMosquitos(); i++){
             this.hand.remove(Integer.valueOf(Deck.MUECKE)); // Integer.valueOf to delete the value and not the index
