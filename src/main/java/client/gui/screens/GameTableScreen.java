@@ -73,7 +73,6 @@ public class GameTableScreen extends GameScreen {
     public String partnerName;
     public Map<String, String> playerTeams;
 
-
     public GameTableScreen(NavigationController controller, Client client, int playerCount) {
         super(controller);
         this.client      = client;
@@ -371,14 +370,14 @@ public class GameTableScreen extends GameScreen {
                     playableCardsList[card.getId()]--;
             }
 
-            if (selected) {
-                cardButton.setBackground(Color.lightGray);
+            if(selected) {
+                cardButton.setBackground(new Color(0, 25, 255));
                 this.replaceListenersInButton(cardButton, e -> this.unselectCard(cardButton, card));
             }else if (playable) {
-                cardButton.setBackground(new Color(140, 200, 255));
+                cardButton.setBackground(new Color(25, 255, 0));
                 this.replaceListenersInButton(cardButton, e -> this.selectCard(cardButton, card));
             } else {
-                cardButton.setBackground(new Color(240, 200, 100));
+                cardButton.setBackground(new Color(100, 90, 100));
                 this.replaceListenersInButton(cardButton, e -> shake(cardButton));
             }
         }
@@ -425,13 +424,11 @@ public class GameTableScreen extends GameScreen {
             this.selectedCardsButtons.add(cardButton);
         }
 
-
         boolean unselectingToErrorState = this.selectedCards.getTotalCards() < this.selectedCards.getNumMosquitos() * 2;
         if (this.selectedCards.getNumCards() == 0 || unselectingToErrorState){
             this.selectedCards.clear();
             this.selectedCardsButtons.clear();
         }
-
 
         this.updateCards();
     }
@@ -629,7 +626,6 @@ public class GameTableScreen extends GameScreen {
         gameHeaderPanel.updateTeamScores(teamScores);
     }
 
-
     public void updateOpponentTeam(String playerName, String team) {
         Color c = UIConfig.getTeamColor(team);
         boolean partner = playerName.equals(this.partnerName);
@@ -678,7 +674,6 @@ public class GameTableScreen extends GameScreen {
     public void onGameMessage(String message, boolean isError) {
         NotificationPanel.showMessage(this, message);
     }
-
 
     private void sendExchangeCards() {
         if (selectedCardsButtons.size() != 2) {
